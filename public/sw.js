@@ -1,22 +1,9 @@
-/* Service Worker do SLN-CAF: abre a aplicação sem internet.
- *
- * - Ficheiros estáticos (`/_next/static`, ícones, imagens, fontes): cache-first.
- * - Páginas (navegações): network-first, com a última cópia guardada como
- *   recurso e `/offline.html` se a página nunca foi aberta.
- * - Pedidos RSC do router do Next.js: só rede. Se falharem, o Next faz uma
- *   navegação normal, que este SW serve a partir da cache.
- * - A API (outro domínio) não passa por aqui: os dados vêm do IndexedDB.
- *
- * A versão vem do URL de registo (`/sw.js?v=<build>`), por isso cada build
- * novo instala caches novas e apaga as antigas.
- */
 const VERSION = new URL(self.location.href).searchParams.get("v") || "dev";
 const STATIC_CACHE = `sln-caf-static-${VERSION}`;
 const PAGES_CACHE = `sln-caf-pages-${VERSION}`;
 const OFFLINE_URL = "/offline.html";
 const NAVIGATION_TIMEOUT_MS = 4000;
 
-/** Páginas guardadas na instalação, para abrirem offline mesmo sem visita prévia. */
 const APP_ROUTES = [
   "/",
   "/login",
@@ -61,7 +48,6 @@ const STATIC_FILES = [
 const STATIC_PATTERN = /^\/(_next\/static\/|icons\/|images\/|logo|auth\/|favicon\.ico)/;
 const ASSET_IN_HTML = /\/_next\/static\/[^"'\s)\\]+/g;
 
-/** Respostas com redirect não podem servir navegações: copia-as. */
 async function storable(response) {
   if (!response.redirected) return response;
   const body = await response.clone().blob();
@@ -77,7 +63,6 @@ async function precacheRoute(route, pages, statics) {
   if (!response.ok) return;
   await pages.put(route, await storable(response.clone()));
 
-  // Guarda também os JS/CSS de que a página precisa para arrancar.
   const html = await response.text();
   const assets = [...new Set(html.match(ASSET_IN_HTML) || [])];
   await Promise.allSettled(
@@ -146,12 +131,11 @@ async function networkFirstPage(event) {
       }
       return response;
     });
-  network.catch(() => undefined); // evita "unhandled rejection" quando se usa a cache
+  network.catch(() => undefined);
 
   try {
     return await Promise.race([network, timeout(NAVIGATION_TIMEOUT_MS)]);
   } catch {
-    // Rede lenta ou inexistente: usa a cópia guardada; sem cópia, espera pela rede.
     const cached = await fromCache();
     if (cached) return cached;
     try {

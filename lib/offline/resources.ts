@@ -20,7 +20,6 @@ export const OFFLINE_RESOURCES = {
 
 export type ResourceConfig = {
   path: string;
-  /** O endpoint suporta `?updated_since=` + tombstones (pull incremental). */
   delta?: boolean;
 };
 
@@ -28,10 +27,6 @@ export type ResourceName = keyof typeof OFFLINE_RESOURCES;
 
 export const RESOURCE_NAMES = Object.keys(OFFLINE_RESOURCES) as ResourceName[];
 
-/**
- * Ativa o pull incremental em todos os recursos (quando o backend implementar
- * `updated_since`). Por recurso, usar `delta: true` acima.
- */
 const DELTA_FOR_ALL = process.env.NEXT_PUBLIC_SYNC_DELTA === "true";
 
 export function resourceConfig(name: ResourceName): ResourceConfig {
@@ -46,7 +41,6 @@ export function detailPath(name: ResourceName, id: string): string {
   return `${OFFLINE_RESOURCES[name].path}${encodeURIComponent(id)}/`;
 }
 
-/** Recursos cujos GET de listagem não passam pela cache HTTP (já têm tabela). */
 export function isReplicatedPath(path: string): boolean {
   const pathname = path.split("?")[0];
   return RESOURCE_NAMES.some((name) => pathname === OFFLINE_RESOURCES[name].path);

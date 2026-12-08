@@ -2,13 +2,9 @@
 
 import type { ResourceName } from "./resources";
 
-/** Eventos internos da camada offline (sem dependências circulares). */
 type OfflineEvents = {
-  /** Uma operação foi acrescentada à `sync_queue`. */
   enqueued: void;
-  /** Uma ronda de sincronização terminou; `resources` mudaram no servidor. */
   synced: { pushed: number; resources: ResourceName[] };
-  /** Uma operação foi recusada pelo servidor e não será repetida sozinha. */
   rejected: { resource: ResourceName; action: string; message: string };
 };
 

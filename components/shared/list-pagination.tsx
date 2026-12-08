@@ -37,29 +37,30 @@ export function ListPagination({
   );
 
   return (
-    <div className="flex h-[52px] items-center gap-4 border-t px-6">
-      <p className="flex-1 text-xs text-muted-foreground">
+    <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-2 sm:px-6">
+      <p className="text-xs text-muted-foreground" aria-live="polite">
         {first}–{last} de {total.toLocaleString("pt-PT")} {noun}
         {note && ` · ${note}`}
       </p>
-      <nav aria-label="Paginação" className="flex items-center gap-2">
+      <nav aria-label="Paginação" className="flex items-center gap-1 sm:gap-2">
         <button
           type="button"
           aria-label="Página anterior"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
-          className="text-muted-foreground disabled:opacity-40"
+          className="flex size-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent sm:size-8"
         >
-          <ChevronLeft className="size-4" />
+          <ChevronLeft className="size-4" aria-hidden />
         </button>
         {pages.map((n) => (
           <button
             key={n}
             type="button"
             aria-current={n === page ? "page" : undefined}
+            aria-label={`Página ${n}`}
             onClick={() => onPageChange(n)}
             className={cn(
-              "flex size-[26px] items-center justify-center rounded-sm text-xs transition-colors",
+              "flex size-9 items-center justify-center rounded-md text-xs transition-colors sm:size-8",
               n === page
                 ? "bg-accent font-semibold text-primary"
                 : "text-neutral hover:bg-muted",
@@ -73,9 +74,9 @@ export function ListPagination({
           aria-label="Página seguinte"
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
-          className="text-foreground disabled:opacity-40"
+          className="flex size-9 items-center justify-center rounded-md text-foreground transition-colors hover:bg-muted disabled:opacity-40 disabled:hover:bg-transparent sm:size-8"
         >
-          <ChevronRight className="size-4" />
+          <ChevronRight className="size-4" aria-hidden />
         </button>
       </nav>
     </div>

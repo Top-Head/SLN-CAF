@@ -16,7 +16,6 @@ import { getAuditLogById, type AuditLog } from "@/services/audit-logs";
 
 import { ActionBadge, StatusCode } from "./audit-log-list";
 
-/** Detalhe de um registo (`GET /api/audit/logs/{id}/`), com as alterações. */
 export function AuditLogDialog({
   log,
   onClose,
@@ -50,7 +49,7 @@ export function AuditLogDialog({
 
   return (
     <Dialog open={Boolean(log)} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-[640px]">
+      <DialogContent className="sm:max-w-[640px]">
         {current && (
           <>
             <DialogHeader>

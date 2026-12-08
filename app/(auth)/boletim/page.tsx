@@ -7,10 +7,9 @@ export const metadata = {
   title: "Consultar boletim",
 };
 
-/** Página pública: o encarregado consulta o boletim com o código de acesso. */
 export default function ReportCardPage() {
   return (
-    <main className="relative flex min-h-screen flex-col bg-white">
+    <main className="relative flex min-h-dvh flex-col bg-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[68px] bg-repeat-x"

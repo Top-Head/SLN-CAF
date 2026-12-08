@@ -166,8 +166,6 @@ export function TeacherDialog({
 
     try {
       if (mode === "create") {
-        // Criar professor cria também a conta (com senha): exige ligação,
-        // para a senha nunca ficar guardada na fila local.
         if (!network.isOnline()) {
           setError("Criar um professor precisa de ligação à internet (é criada a conta de acesso).");
           return;
@@ -218,7 +216,7 @@ export function TeacherDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader className="gap-3 text-left">
           <div className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">

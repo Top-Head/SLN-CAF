@@ -22,11 +22,6 @@ import { enrollmentsStore } from "@/stores/use-enrollments.store";
 
 const turmaLabel = (t: Turma) => (t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome);
 
-/**
- * Matricula vários alunos numa turma (um `POST /api/academico/enrollments/`
- * por aluno; a API não tem criação em lote). Só lista alunos sem matrícula
- * ativa, porque cada aluno só pode ter uma.
- */
 export function BulkEnrollDialog({
   open,
   onOpenChange,
@@ -92,7 +87,6 @@ export function BulkEnrollDialog({
     }
 
     setSaving(true);
-    // Por ordem alfabética, para a ordem dos pedidos ser previsível.
     const chosen = students
       .filter((s) => selected.has(s.id))
       .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
@@ -136,7 +130,7 @@ export function BulkEnrollDialog({
 
   return (
     <Dialog open={open} onOpenChange={close}>
-      <DialogContent className="max-h-[90vh] overflow-hidden sm:max-w-[560px]">
+      <DialogContent className="sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UsersRound className="size-5 text-primary" />
@@ -183,7 +177,7 @@ export function BulkEnrollDialog({
             <span>{selected.size} selecionado(s)</span>
           </div>
 
-          <ul className="max-h-[300px] overflow-y-auto rounded-[8px] border">
+          <ul className="max-h-[40dvh] overflow-y-auto rounded-[8px] border sm:max-h-[300px]">
             {visible.map((s) => (
               <li key={s.id} className="border-b last:border-0">
                 <label className="flex cursor-pointer items-center gap-3 px-3 py-2.5 text-sm hover:bg-muted">

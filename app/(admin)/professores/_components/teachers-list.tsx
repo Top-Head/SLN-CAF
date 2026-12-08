@@ -119,9 +119,9 @@ export function TeachersList() {
         </p>
       )}
 
-      <section className="mt-[30px] overflow-hidden rounded-lg border bg-card">
-        <div className="px-6 pt-4">
-          <Table>
+      <section className="mt-5 overflow-hidden rounded-lg border bg-card sm:mt-[30px]">
+        <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+          <Table stack>
             <ListTableHeader columns={COLUMNS} />
             <TableBody>
               {listStatus === "loading" && teachers.length === 0 && (

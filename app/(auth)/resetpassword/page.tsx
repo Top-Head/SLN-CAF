@@ -9,7 +9,7 @@ type ResetPasswordPageProps = {
 
 export default function ResetPasswordPage({ searchParams }: ResetPasswordPageProps) {
   return (
-    <main className="relative flex min-h-screen flex-col bg-white">
+    <main className="relative flex min-h-dvh flex-col bg-white">
       <div
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[68px] bg-repeat-x"
@@ -23,7 +23,7 @@ export default function ResetPasswordPage({ searchParams }: ResetPasswordPagePro
         <BrandLogo />
       </header>
 
-      <section className="relative z-10 flex flex-1 items-center justify-center px-6 pb-24">
+      <section className="relative z-10 flex flex-1 items-center justify-center px-5 pt-8 pb-16 sm:px-6 sm:pb-24">
         <Suspense fallback={<p role="status">A carregar o formulário...</p>}>
           <ResetPasswordForm searchParams={searchParams} />
         </Suspense>

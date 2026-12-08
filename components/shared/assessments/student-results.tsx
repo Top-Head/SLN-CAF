@@ -44,11 +44,6 @@ type Results = {
 
 const EMPTY: Results = { trimester: null, annual: null, promotion: null };
 
-/**
- * Resultados calculados pela API para uma matrícula:
- * trimestre (`results/trimester/`), ano (`results/annual/`) e situação de
- * transição (`results/promotion/`), com registo da decisão final.
- */
 export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
   const { enrollmentOptions, trimesterOptions, schoolYearOptions, enrollmentYear, loading } =
     useAssessmentOptions({ decisions: canDecide });
@@ -313,7 +308,6 @@ function Picker({
   value: string;
   options: SelectOption[];
   loading?: boolean;
-  /** Sem opções conhecidas, permite escrever o identificador. */
   manual?: boolean;
   wide?: boolean;
   onChange: (value: string) => void;

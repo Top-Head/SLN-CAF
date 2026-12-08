@@ -178,14 +178,12 @@ export function MyClasses({
   years?: string[];
   trimesters?: string[];
   initialTrimester?: string;
-  /** Mensagem no lugar da grelha (a carregar, erro). */
   status?: string | null;
 }) {
   const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
   const [selectedYear, setYear] = useState<string | null>(null);
   const [selectedTrimester, setTrimester] = useState<string | null>(null);
-  // Enquanto os dados carregam as opções mudam: usa a primeira até haver escolha.
   const year = selectedYear ?? years[0] ?? "";
   const trimester = selectedTrimester ?? initialTrimester ?? trimesters[0] ?? "";
 
@@ -261,7 +259,7 @@ export function MyClasses({
               onChange={setTrimester}
             />
 
-            <div className="relative min-w-[220px] flex-1 sm:w-64 sm:flex-none">
+            <div className="relative w-full min-w-0 flex-1 sm:w-64 sm:flex-none">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"

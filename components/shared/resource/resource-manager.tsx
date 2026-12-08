@@ -60,34 +60,23 @@ type ResourceManagerProps<T extends { id: string }> = {
     validate?: (values: FormValues) => string | null;
     renderView?: (item: T) => ReactNode;
   };
-  /** Textos dos toasts de sucesso; sem eles usa mensagens genéricas. */
   messages?: {
     created?: (values: FormValues) => string;
     updated?: (item: T, values: FormValues) => string;
     deleted?: (item: T) => string;
   };
   fetchOne?: (id: string, accessToken?: string) => Promise<T>;
-  /** Sem `onCreate` o botão de adicionar não aparece (ex.: recurso só de leitura). */
   onCreate?: (values: FormValues, accessToken?: string) => Promise<unknown>;
-  /** Ações extra por linha (ex.: revogar), mostradas antes do menu. */
   rowActions?: (item: T) => ReactNode;
-  /** Conteúdo entre o cabeçalho e a pesquisa (ex.: botões de ação em lote, avisos). */
   toolbar?: ReactNode;
-  /** Sem `onUpdate` a acção "Editar" não aparece. */
   onUpdate?: (
     item: T,
     values: FormValues,
     accessToken?: string,
   ) => Promise<unknown>;
-  /** Sem `onDelete` a acção "Eliminar" não aparece. */
   onDelete?: (item: T, accessToken?: string) => Promise<unknown>;
 };
 
-/**
- * Lista CRUD para recursos pequenos (disciplinas, cursos, classes, anos letivos).
- * Carrega todas as páginas da API e faz pesquisa e paginação no cliente,
- * já que estes endpoints não suportam `?search=`.
- */
 export function ResourceManager<T extends { id: string }>({
   title,
   noun,
@@ -160,7 +149,6 @@ export function ResourceManager<T extends { id: string }>({
     }
   }
 
-  // Offline-first: o detalhe vem da cópia local (inclui alterações por sincronizar).
   const loadItem = store.isOffline
     ? async (id: string) => {
         const local = await store.getLocal(id);
@@ -202,9 +190,9 @@ export function ResourceManager<T extends { id: string }>({
         </p>
       )}
 
-      <section className="mt-[30px] overflow-hidden rounded-lg border bg-card">
-        <div className="px-6 pt-4">
-          <Table>
+      <section className="mt-5 overflow-hidden rounded-lg border bg-card sm:mt-[30px]">
+        <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+          <Table stack>
             <ListTableHeader columns={allColumns} />
             <TableBody>
               {(status === "loading" || status === "idle") &&

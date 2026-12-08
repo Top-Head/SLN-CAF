@@ -54,11 +54,6 @@ const COLUMNS = [
 
 const loadTurma = (id: string) => getTurmaById(id, currentAccessToken());
 
-/**
- * Encontra o diretor de turma. Segundo o fluxo académico a API devolve
- * `director_teacher` como UUID do professor; versões anteriores devolviam o
- * nome, por isso aceita os dois.
- */
 function findDirector(teachers: Teacher[], value: string | null) {
   if (!value) return undefined;
   const target = value.trim().toLowerCase();
@@ -72,7 +67,6 @@ function findDirector(teachers: Teacher[], value: string | null) {
 
 const looksLikeUuid = (value: string) => /^[0-9a-f-]{32,36}$/i.test(value.trim());
 
-/** Nome do diretor para mostrar na lista. */
 function directorLabel(teachers: Teacher[], value: string) {
   const teacher = findDirector(teachers, value);
   if (teacher) return teacher.nome;
@@ -95,7 +89,6 @@ export function TurmasList() {
   const courses = useAllCourses();
   const classes = useAllSchoolClasses();
   const years = useAllSchoolYears();
-  // Carrega os professores para mostrar o nome do diretor (a API devolve o UUID).
   const teachers = useTeacherOptions({
     enabled: dialogOpen || turmas.items.some((t) => Boolean(t.director_teacher)),
   });
@@ -163,7 +156,6 @@ export function TurmasList() {
       selected?.director_teacher &&
       !findDirector(teachers.items, selected.director_teacher);
 
-    // Se o diretor atual não foi identificado na lista, não o apaga sem querer.
     if (!unresolvedDirector) payload.director_teacher_id = director || null;
 
     if (dialogMode === "create") {
@@ -222,9 +214,9 @@ export function TurmasList() {
         </p>
       )}
 
-      <section className="mt-[30px] overflow-hidden rounded-lg border bg-card">
-        <div className="px-6 pt-4">
-          <Table>
+      <section className="mt-5 overflow-hidden rounded-lg border bg-card sm:mt-[30px]">
+        <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+          <Table stack>
             <ListTableHeader columns={COLUMNS} />
             <TableBody>
               {turmas.status === "loading" && turmas.items.length === 0 && (
@@ -394,7 +386,6 @@ export function TurmasList() {
   );
 }
 
-/** A API devolve a classe como "10"; mostra "10.ª classe". */
 function formatClassName(value: string) {
   if (!value) return "—";
   return /^\d+$/.test(value.trim()) ? `${value.trim()}.ª classe` : value;

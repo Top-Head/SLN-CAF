@@ -59,7 +59,6 @@ function toPayload(values: Record<string, string>): GradePayload {
   };
 }
 
-/** Notas trimestrais (MAC, PP e PT) — `/api/avaliacoes/grades/`. */
 export function GradesManager() {
   const { enrollmentOptions, subjectOptions, trimesterOptions, loading } =
     useAssessmentOptions();

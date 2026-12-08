@@ -10,10 +10,6 @@ import type {
 import { createEntityListStore } from "@/stores/create-entity-list-store";
 import { teacherOptionsStore } from "@/stores/use-teacher-options.store";
 
-/**
- * Listagem e detalhe de professores, servidos pela tabela local `teachers`
- * (offline-first; ver `teacherOptionsStore`).
- */
 const entities = createEntityListStore<Teacher, TeacherListParams>({
   resource: teacherOptionsStore,
   fetchOne: getTeacherById,

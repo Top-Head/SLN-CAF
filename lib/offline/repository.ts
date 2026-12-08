@@ -7,7 +7,6 @@ import { newId, requireDb } from "./session";
 
 const META_KEYS = ["_sync", "_deleted", "_error", "_localUpdatedAt"] as const;
 
-/** Remove os campos de controlo locais antes de enviar para o servidor. */
 export function stripMeta<T extends Record<string, unknown>>(record: T): Record<string, unknown> {
   const copy: Record<string, unknown> = { ...record };
   for (const key of META_KEYS) delete copy[key];
@@ -16,7 +15,6 @@ export function stripMeta<T extends Record<string, unknown>>(record: T): Record<
 
 function cleanPayload(payload: Record<string, unknown>) {
   const copy = stripMeta(payload);
-  // `undefined` não sobrevive ao JSON; remove já para a fila ficar igual ao pedido.
   for (const [key, value] of Object.entries(copy)) {
     if (value === undefined) delete copy[key];
   }
@@ -52,13 +50,11 @@ export async function localCreate<T>(
   return record as T & LocalRecord;
 }
 
-/** Última operação ainda não enviada para o registo (pode ser fundida). */
 async function lastMergeable(resource: ResourceName, entityId: string) {
   const db = requireDb();
   const items = await db.sync_queue.where({ entityId, status: "pending" }).sortBy("seq");
   const last = items.at(-1);
   if (!last || last.resource !== resource) return undefined;
-  // Só se for a última operação do registo (nenhuma em curso ou falhada depois dela).
   const later = await db.sync_queue
     .where("entityId")
     .equals(entityId)
@@ -98,7 +94,6 @@ export async function localUpdate<T>(
         payload: { ...(previous.payload ?? {}), ...body },
         createdAt: previous.createdAt,
       };
-      // update + replace = replace (o PUT já leva o registo inteiro).
       if (previous.action === "update" && action === "replace") {
         merged.action = "replace";
         merged.payload = body;
@@ -123,11 +118,6 @@ export async function localUpdate<T>(
   return saved as T & LocalRecord;
 }
 
-/**
- * Elimina um registo. Se ainda nunca foi enviado ao servidor, desaparece da
- * fila e da base local sem pedido nenhum; caso contrário fica um tombstone
- * (`_deleted: 1`) até o servidor confirmar.
- */
 export async function localDelete(resource: ResourceName, id: string): Promise<void> {
   const db = requireDb();
 
@@ -147,7 +137,6 @@ export async function localDelete(resource: ResourceName, id: string): Promise<v
       return;
     }
 
-    // Edições ainda por enviar deixam de interessar.
     const unsentEdits = queued.filter(
       (item) => item.status === "pending" && (item.action === "update" || item.action === "replace"),
     );
@@ -177,7 +166,6 @@ export async function localGet<T>(resource: ResourceName, id: string): Promise<(
   const db = requireDb();
   const record = await db.records(resource).get(id);
   if (record) return record as T & LocalRecord;
-  // O registo pode ter sido criado offline e depois receber o ID do servidor.
   const mapping = await db.id_map.get(id);
   if (!mapping) return undefined;
   return (await db.records(resource).get(mapping.serverId)) as (T & LocalRecord) | undefined;

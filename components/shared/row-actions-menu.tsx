@@ -28,8 +28,6 @@ export function RowActionsMenu({
   onDelete,
   triggerClassName,
 }: RowActionsMenuProps) {
-  // Sem handlers mostra todas as acções (modo ilustrativo); com handlers,
-  // mostra só as acções que o recurso suporta.
   const placeholder = !onView && !onEdit && !onDelete;
   const show = (handler?: () => void) => placeholder || Boolean(handler);
 
@@ -38,15 +36,15 @@ export function RowActionsMenu({
       <DropdownMenuTrigger
         aria-label={`Acções de ${label}`}
         className={cn(
-          "flex size-8 items-center justify-center rounded-md border bg-card text-neutral transition-colors hover:bg-muted data-[state=open]:bg-muted",
+          "flex size-10 items-center justify-center rounded-md border bg-card text-neutral transition-colors hover:bg-muted data-[state=open]:bg-muted sm:size-8",
           triggerClassName,
         )}
       >
-        <Ellipsis className="size-4" />
+        <Ellipsis className="size-4" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="flex w-[220px] flex-col gap-1 rounded-lg p-2 shadow-[0_6px_8px_rgb(0_0_0/0.08)]"
+        className="flex w-[min(220px,calc(100vw-2rem))] flex-col gap-1 rounded-lg p-2 shadow-[0_6px_8px_rgb(0_0_0/0.08)]"
       >
         {show(onView) && (
           <DropdownMenuItem className={itemClass} onSelect={onView}>

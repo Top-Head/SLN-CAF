@@ -33,7 +33,6 @@ const COLUMNS = [
 export const isExpired = (row: StudentAccessCode) =>
   new Date(row.expires_at).getTime() <= Date.now();
 
-
 type AccessCodesTableProps = {
   rows: StudentAccessCode[];
   revealed: Set<string>;
@@ -68,7 +67,6 @@ export function AccessCodesTable({
       setCopiedId(row.student.id);
       notify.success(`Código de ${row.student.nome} copiado.`);
     } catch {
-      // Sem permissão para a área de transferência: revela para copiar à mão.
       onToggleReveal(row.student.id);
       notify.info("Não foi possível copiar automaticamente. O código foi revelado para copiar à mão.");
     }
@@ -118,8 +116,8 @@ export function AccessCodesTable({
         </label>
       </ListTabs>
 
-      <div className="px-6 pt-4">
-        <Table>
+      <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+        <Table stack>
           <ListTableHeader columns={COLUMNS} />
           <TableBody>
             {rows.map((row, i) => {

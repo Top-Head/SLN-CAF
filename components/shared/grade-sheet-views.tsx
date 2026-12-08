@@ -27,8 +27,8 @@ export function GradeSheetViews<T extends string>({
   onQueryChange,
 }: GradeSheetViewsProps<T>) {
   return (
-    <div className="flex h-[62px] items-center justify-between gap-4 border-b border-catalog-border px-5">
-      <div role="tablist" className="flex h-full gap-6">
+    <div className="flex flex-col gap-2 border-b border-catalog-border px-4 pb-3 sm:h-[62px] sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-5 sm:pb-0">
+      <div role="tablist" className="flex h-[52px] shrink-0 gap-6 overflow-x-auto scrollbar-none sm:h-full">
         {views.map(({ key, label, count, badge }) => {
           const active = value === key;
           return (
@@ -57,7 +57,7 @@ export function GradeSheetViews<T extends string>({
           );
         })}
       </div>
-      <label className="flex h-[34px] w-[242px] items-center gap-2 rounded-md border border-catalog-border px-2.5">
+      <label className="flex h-10 w-full items-center gap-2 rounded-md border border-catalog-border px-2.5 sm:h-[34px] sm:w-[242px]">
         <Search className="size-[15px] shrink-0 text-catalog-faint" />
         <input
           type="search"

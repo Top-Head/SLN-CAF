@@ -6,7 +6,6 @@ import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
 import { formatGrade, PASS_GRADE } from "@/lib/utils/format-grade";
 
-/** Uma linha: uma turma (visão da escola) ou uma disciplina (visão da turma). */
 export type PerformanceRow = {
   name: string;
   detail: string;
@@ -22,7 +21,6 @@ type PerformanceTableProps = {
   rows: PerformanceRow[];
   labels: { name: string; average: string; passed: string; failed: string; rate: string };
   link: { href: string; label: string };
-  /** Taxa mínima para verde e para laranja; abaixo fica vermelho. */
   thresholds?: { good: number; warning: number };
 };
 
@@ -67,7 +65,7 @@ export function PerformanceTable({
         </Link>
       </div>
 
-      <Table>
+      <Table stack>
         <ListTableHeader columns={columns} />
         <TableBody>
           {rows.map((row) => {

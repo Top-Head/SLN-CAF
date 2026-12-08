@@ -26,37 +26,24 @@ export type ResourceListParams = { page?: number } & Record<
 >;
 
 export type ResourceState<T, P extends ResourceListParams> = {
-  /** Página atual da listagem. */
   items: T[];
   count: number;
-  /** Tamanho de página do servidor, inferido de uma página com `next`. */
   pageSize: number | null;
   params: P;
-  /** Chave estável dos parâmetros pedidos (página + filtros). */
   paramsKey: string | null;
   listStatus: ResourceStatus;
   listError: string | null;
-  /** Todos os registos (todas as páginas), para selects e mapas id → nome. */
   all: T[];
   allStatus: ResourceStatus;
   allError: string | null;
-  /** Registos eliminados localmente, à espera de confirmação do servidor. */
   deleted: T[];
 };
 
-/**
- * Recurso replicado na base local (offline-first): leituras vêm do IndexedDB,
- * o servidor só atualiza a cópia local em segundo plano.
- */
 type OfflineOptions<T, P extends ResourceListParams> = {
   resource: ResourceName;
-  /** Filtro local equivalente aos filtros da API (por omissão: igualdade campo a campo). */
   filter?: (item: T, params: P) => boolean;
-  /** Campos usados por `?search=` (por omissão: todos os campos de texto). */
   searchText?: (item: T) => string[];
-  /** Ordem da listagem local. */
   compare?: (a: T, b: T) => number;
-  /** Tamanho de página da listagem local. */
   pageSize?: number;
 };
 
@@ -86,13 +73,12 @@ function accessToken() {
 const LOCAL_PAGE_SIZE = 10;
 const CONTROL_PARAMS = new Set(["page", "page_size", "search", "ordering"]);
 
-/** Filtro local por omissão: `?campo=valor` ⇔ `item.campo == valor`. */
 function defaultFilter<T>(item: T, params: ResourceListParams): boolean {
   const record = item as Record<string, unknown>;
   return Object.entries(params).every(([key, value]) => {
     if (CONTROL_PARAMS.has(key) || value === undefined || value === "") return true;
     const field = record[key];
-    if (field === undefined) return true; // campo não replicado: não filtra
+    if (field === undefined) return true;
     return String(field) === String(value);
   });
 }
@@ -103,13 +89,6 @@ function defaultSearchText<T>(item: T): string[] {
   );
 }
 
-/**
- * Cria uma store externa (useSyncExternalStore) para um recurso paginado da API.
- *
- * Com `offline`, a store é offline-first: lê da tabela local, faz pull em
- * segundo plano e expõe `create`/`update`/`replace`/`remove` otimistas que
- * gravam localmente e registam a operação na `sync_queue`.
- */
 export function createResourceStore<T, P extends ResourceListParams>({
   fetchPage,
   errorMessage,
@@ -149,11 +128,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
   const getState = () => state;
   const getServerState = () => initialState;
 
-  // -------------------------------------------------------------------------
-  // Modo offline-first
-  // -------------------------------------------------------------------------
-
-  /** Última leitura da tabela local (`null` = ainda não lida). */
   let localRows: T[] | null = null;
   let liveSubscription: Subscription | null = null;
   let liveDb: unknown = null;
@@ -180,11 +154,9 @@ export function createResourceStore<T, P extends ResourceListParams>({
     };
   }
 
-  /** Estado visível a partir da cópia local + estado do último pull. */
   function render() {
     if (localRows === null) return;
     const empty = localRows.length === 0;
-    // Sem dados locais e ainda sem pull concluído: continua a carregar ou falhou.
     const status: ResourceStatus =
       empty && !synced ? (pulling ? "loading" : pullError ? "error" : "loading") : "success";
     const error = status === "error" ? pullError : null;
@@ -245,10 +217,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
     }
     render();
   }
-
-  // -------------------------------------------------------------------------
-  // Leituras
-  // -------------------------------------------------------------------------
 
   async function fetchList(params: P = {} as P): Promise<Paginated<T> | null> {
     const normalized = { ...params, page: params.page ?? 1 } as P;
@@ -345,13 +313,8 @@ export function createResourceStore<T, P extends ResourceListParams>({
     return request;
   }
 
-  /**
-   * Depois de uma mutação ou para refrescar: num recurso offline sincroniza em
-   * segundo plano (a cópia local já está atualizada); nos outros recarrega da API.
-   */
   async function invalidate() {
     if (ensureLive()) {
-      // Envia a fila (que no fim faz pull do que mudou) e refresca se estiver velho.
       void syncEngine.sync();
       await pullInBackground();
       return;
@@ -381,39 +344,30 @@ export function createResourceStore<T, P extends ResourceListParams>({
     listeners.forEach((listener) => listener());
   }
 
-  // -------------------------------------------------------------------------
-  // Mutações otimistas (só recursos offline)
-  // -------------------------------------------------------------------------
-
   function requireOffline(): ResourceName {
     if (!offline) throw new Error("Este recurso não suporta alterações offline.");
     ensureLive();
     return offline.resource;
   }
 
-  /** Cria localmente (UUID do cliente) e enfileira o POST. */
   function create(payload: object): Promise<T & LocalRecord> {
     return localCreate<T>(requireOffline(), payload as Record<string, unknown>);
   }
 
-  /** Edita localmente e enfileira o PATCH. */
   function update(id: string, patch: object): Promise<T & LocalRecord> {
     return localUpdate<T>(requireOffline(), id, patch as Record<string, unknown>);
   }
 
-  /** Substitui localmente e enfileira o PUT. */
   function replace(id: string, payload: object): Promise<T & LocalRecord> {
     return localUpdate<T>(requireOffline(), id, payload as Record<string, unknown>, {
       replace: true,
     });
   }
 
-  /** Elimina localmente e enfileira o DELETE. */
   function remove(id: string): Promise<void> {
     return localDelete(requireOffline(), id);
   }
 
-  /** Registo da cópia local (inclui alterações ainda não sincronizadas). */
   async function getLocal(id: string): Promise<T | undefined> {
     if (!offline || !getDb()) return undefined;
     return localGet<T>(offline.resource, id);
@@ -424,8 +378,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
   }
 
   if (typeof window !== "undefined") {
-    // Os dados dependem de quem tem sessão (ex.: turmas do professor):
-    // descarta a cache ao terminar sessão ou ao mudar de utilizador.
     let sessionKey: string | null | undefined;
     authStore.subscribe(() => {
       const auth = authStore.getState();
@@ -437,8 +389,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
       sessionKey = next;
     });
 
-    // Endpoints calculados pelo servidor (mini-pautas, estatísticas, …) mudam
-    // quando as alterações offline chegam ao servidor: recarrega-os.
     if (!offline) {
       onOfflineEvent("synced", ({ pushed }) => {
         if (pushed > 0 && state !== initialState) void invalidate();
@@ -454,7 +404,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
     invalidate,
     reset,
     useResourceState,
-    /** `true` se o recurso é replicado localmente (offline-first). */
     isOffline: Boolean(offline),
     create,
     update,

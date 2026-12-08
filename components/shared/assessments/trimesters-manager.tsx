@@ -19,10 +19,6 @@ const yearOf = (t: Trimester) =>
     ? `${t.school_year_detail.ano_inicio}/${t.school_year_detail.ano_fim}`
     : "—";
 
-/**
- * Trimestres de cada ano letivo (`/api/avaliacoes/trimesters/`).
- * Fechar um trimestre bloqueia o lançamento de notas nesse trimestre.
- */
 export function TrimestersManager() {
   const { schoolYearOptions } = useAssessmentOptions();
 

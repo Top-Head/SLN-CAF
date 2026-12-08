@@ -13,7 +13,6 @@ const SERVER_STATUS: SyncStatus = {
   lastError: null,
 };
 
-/** Estado da ligação e da fila de sincronização (`sync_queue`). */
 export function useSyncStatus(): SyncStatus {
   return useSyncExternalStore(
     syncEngine.subscribeStatus,

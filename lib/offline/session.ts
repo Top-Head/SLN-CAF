@@ -6,12 +6,10 @@ import { authStore } from "@/stores/use-auth.store";
 
 import { openDatabaseFor, type OfflineDatabase } from "./db";
 
-/** UUID v4 gerado no cliente para registos criados offline. */
 export function newId(): string {
   return uuidv4();
 }
 
-/** Chave da sessão atual (um utilizador = uma base local), ou `null` sem sessão. */
 export function sessionKey(): string | null {
   authStore.hydrate();
   const { accessToken, user } = authStore.getState();
@@ -19,7 +17,6 @@ export function sessionKey(): string | null {
   return String(user?.id ?? user?.email ?? "default");
 }
 
-/** Base local do utilizador com sessão (abre/troca conforme a sessão). */
 export function getDb(): OfflineDatabase | null {
   return openDatabaseFor(sessionKey());
 }

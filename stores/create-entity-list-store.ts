@@ -28,11 +28,6 @@ export type EntityListView<T> = {
   listError: string | null;
 } & DetailState<T>;
 
-/**
- * Lista paginada + registo selecionado (estudantes, professores) sobre uma
- * store de recurso offline-first: a listagem, a pesquisa e o detalhe vêm da
- * base local; o servidor só é contactado se o registo não existir localmente.
- */
 export function createEntityListStore<T extends { id: string }, P extends ResourceListParams>({
   resource,
   fetchOne,

@@ -34,11 +34,6 @@ const selectClass =
 
 const asText = (value: string | null) => (value === null ? "" : formatDecimal(value));
 
-/**
- * Folha de lançamento por turma-disciplina: os alunos e o `enrollment_id`
- * vêm da mini-pauta (`/api/teacher/mini-pautas/`) e as notas são gravadas em
- * `/api/avaliacoes/grades/` (cria, corrige por PATCH ou elimina se ficar vazia).
- */
 export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisciplina?: string }) {
   const classes = useTeacherClasses();
   const trimesters = useAllTrimesters();
@@ -59,7 +54,6 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
   const current = options.find((o) => o.id === selectedId) ?? options[0] ?? null;
   const turmaDisciplinaId = current?.id ?? "";
 
-  // Trimestres do ano letivo da turma (o nome do ano vem como "2026/2027").
   const yearTrimesters = trimesters.items
     .filter((t) => {
       const d = t.school_year_detail;
@@ -77,8 +71,6 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
       : null,
   );
   const students: MiniPautaStudent[] = miniPauta?.alunos ?? [];
-  // Regras em vigor no ano letivo da turma: a versão com o `effective_from`
-  // mais alto que não ultrapasse o ano de início (como faz a API).
   const startYear = Number(current?.ano_letivo?.split("/")[0]) || new Date().getFullYear();
   const inForce = <R extends { effective_from?: number }>(rules: R[]) =>
     rules
@@ -92,14 +84,11 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
     : undefined;
   const max = scale ? Number(scale.max_value) : (current?.classe ?? 7) <= 6 ? 10 : 20;
   const passing = scale ? Number(scale.passing_value) : max / 2;
-  // PT desativado pela regra da classe; sem regras carregadas, usa o seed
-  // (6.ª e 9.ª classe, 3.º trimestre).
   const ptDisabled = classRule
     ? classRule.pt_disabled_trimester != null && classRule.pt_disabled_trimester === numero
     : (current?.classe === 6 || current?.classe === 9) && numero === 3;
   const isDisabled = (component: GradeComponent) => component === "PT" && ptDisabled;
 
-  /** Nota eliminada neste dispositivo e ainda não confirmada pelo servidor. */
   const deletedLocally = (enrollment: string, component: GradeComponent) =>
     grades.deleted.some(
       (g) =>
@@ -109,7 +98,6 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
         (g.component ?? "MAC") === component,
     );
 
-  /** Nota já gravada para o aluno/componente neste trimestre. */
   const existing = (enrollment: string, component: GradeComponent): Grade | undefined =>
     grades.items.find(
       (g) =>
@@ -119,10 +107,6 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
         (g.component ?? "MAC") === component,
     );
 
-  /**
-   * Valor mostrado: edição em curso → nota da base local (inclui o que ainda
-   * não foi sincronizado) → valor da mini-pauta (calculada pelo servidor).
-   */
   const valueOf = (student: MiniPautaStudent, component: (typeof COMPONENTS)[number]) => {
     const edited = edits[student.enrollment_id]?.[component.key];
     if (edited !== undefined) return edited;
@@ -170,8 +154,6 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
     let saved = 0;
     const failures: string[] = [];
 
-    // Offline-first: grava na base local (o ecrã atualiza logo) e enfileira
-    // cada operação na sync_queue; o envio ao servidor é feito em segundo plano.
     for (const change of changes) {
       const grade = existing(change.enrollment, change.component);
       const decimal = toDecimal(change.value);
@@ -219,10 +201,41 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
 
   const loading = classes.status === "loading" || classes.status === "idle" || status === "loading";
 
+  const emptyMessage = loading
+    ? "A carregar os estudantes..."
+    : options.length === 0
+      ? "Ainda não tem turmas e disciplinas atribuídas. A direcção tem de lhe atribuir uma disciplina numa turma (turma-disciplina)."
+      : "Esta turma ainda não tem estudantes com matrícula ativa. A direcção tem de matricular os alunos na turma.";
+
+  const gradeInput = (student: (typeof students)[number], c: (typeof COMPONENTS)[number], size: string) => {
+    const value = valueOf(student, c);
+    const edited = edits[student.enrollment_id]?.[c.key] !== undefined;
+    const bad = value.trim() !== "" && (!isDecimal(value) || Number(toDecimal(value)) > max);
+    return (
+      <input
+        value={value}
+        onChange={(event) => setValue(student.enrollment_id, c.key, event.target.value)}
+        disabled={closed || saving || isDisabled(c.key)}
+        title={isDisabled(c.key) ? "PT não se aplica neste trimestre" : undefined}
+        inputMode="decimal"
+        maxLength={5}
+        aria-label={`${c.label} de ${student.aluno}`}
+        aria-invalid={bad || undefined}
+        placeholder="—"
+        className={cn(
+          size,
+          "rounded-md border bg-card text-center text-[13px] outline-none focus:border-primary disabled:bg-muted",
+          edited && "border-info bg-info-soft",
+          bad && "border-negative bg-negative-soft text-negative",
+        )}
+      />
+    );
+  };
+
   return (
-    <div className="flex flex-col gap-6">
-      <section className="flex flex-wrap items-end gap-3 rounded-lg border bg-card px-6 py-4">
-        <label className="relative flex min-w-[240px] flex-1 flex-col gap-2">
+    <div className="flex flex-col gap-6 max-sm:pb-20">
+      <section className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:px-6">
+        <label className="relative flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[240px]">
           <span className="text-xs font-medium text-[#1e1e1e]">Turma e disciplina</span>
           <select
             value={turmaDisciplinaId}
@@ -240,7 +253,7 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
           <ChevronDown className="pointer-events-none absolute right-2.5 bottom-3 size-4 text-muted-foreground" />
         </label>
 
-        <label className="relative flex min-w-[200px] flex-col gap-2">
+        <label className="relative flex min-w-0 flex-col gap-2 sm:min-w-[200px]">
           <span className="text-xs font-medium text-[#1e1e1e]">Trimestre</span>
           <select
             value={numero ?? ""}
@@ -258,12 +271,12 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
           <ChevronDown className="pointer-events-none absolute right-2.5 bottom-3 size-4 text-muted-foreground" />
         </label>
 
-        <div className="flex gap-2">
+        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
           <button
             type="button"
             onClick={() => setEdits({})}
             disabled={changes.length === 0 || saving}
-            className="flex h-10 items-center gap-2 rounded-md border bg-card px-3.5 text-[13px] transition-colors hover:bg-muted disabled:opacity-50"
+            className="flex h-11 flex-1 items-center justify-center gap-2 rounded-md border bg-card px-3.5 text-[13px] transition-colors hover:bg-muted disabled:opacity-50 sm:h-10 sm:flex-none"
           >
             <Undo2 className="size-4 text-muted-foreground" />
             Descartar
@@ -272,7 +285,7 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
             type="button"
             onClick={() => void save()}
             disabled={changes.length === 0 || saving || closed}
-            className="flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+            className="flex h-11 flex-[2] items-center justify-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:h-10 sm:flex-none"
           >
             <Save className="size-4" />
             {saving ? "A guardar..." : `Guardar${changes.length ? ` (${changes.length})` : ""}`}
@@ -304,7 +317,7 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
       )}
 
       <section className="overflow-hidden rounded-lg border bg-card">
-        <header className="flex flex-wrap items-center justify-between gap-3 px-6 py-4">
+        <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-sans text-[15px] font-semibold">
               {miniPauta?.titulo || (current ? `${current.disciplina} · ${current.turma}` : "Folha de lançamento")}
@@ -321,7 +334,49 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
             </Link>
           )}
         </header>
-        <div className="overflow-x-auto border-t">
+        <ul className="flex flex-col gap-3 border-t p-3 md:hidden">
+          {students.map((student) => (
+            <li key={student.enrollment_id} className="rounded-lg border p-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="text-[14px] font-semibold">
+                    <span className="mr-1.5 text-xs font-normal text-muted-foreground">
+                      {String(student.numero).padStart(2, "0")}
+                    </span>
+                    {student.aluno}
+                  </p>
+                  <p className="text-[11px] text-muted-foreground">{student.numero_processo}</p>
+                </div>
+                <p className="shrink-0 text-right text-[11px] text-muted-foreground">
+                  MT
+                  <span
+                    className={cn(
+                      "block text-base font-semibold text-foreground",
+                      student.mt !== null && Number(student.mt) < passing && "text-negative",
+                    )}
+                  >
+                    {student.mt === null ? "—" : formatDecimal(student.mt)}
+                  </span>
+                </p>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2">
+                {COMPONENTS.map((c) => (
+                  <label key={c.key} className="flex flex-col gap-1 text-center">
+                    <span className="text-[11px] font-medium text-muted-foreground">{c.label}</span>
+                    {gradeInput(student, c, "h-11 w-full")}
+                  </label>
+                ))}
+              </div>
+            </li>
+          ))}
+          {students.length === 0 && (
+            <li className="rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+              {emptyMessage}
+            </li>
+          )}
+        </ul>
+
+        <div className="hidden overflow-x-auto border-t md:block">
           <table className="w-full min-w-[640px] text-left text-[13px]">
             <thead className="bg-table-head text-[11px] text-muted-foreground uppercase">
               <tr>
@@ -346,32 +401,11 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
                     <span className="font-medium">{student.aluno}</span>
                     <span className="block text-[11px] text-muted-foreground">{student.numero_processo}</span>
                   </td>
-                  {COMPONENTS.map((c) => {
-                    const value = valueOf(student, c);
-                    const edited = edits[student.enrollment_id]?.[c.key] !== undefined;
-                    const bad =
-                      value.trim() !== "" &&
-                      (!isDecimal(value) || Number(toDecimal(value)) > max);
-                    return (
-                      <td key={c.key} className="px-2 py-2 text-center">
-                        <input
-                          value={value}
-                          onChange={(event) => setValue(student.enrollment_id, c.key, event.target.value)}
-                          disabled={closed || saving || isDisabled(c.key)}
-                          title={isDisabled(c.key) ? "PT não se aplica neste trimestre" : undefined}
-                          inputMode="decimal"
-                          maxLength={5}
-                          aria-label={`${c.label} de ${student.aluno}`}
-                          placeholder="—"
-                          className={cn(
-                            "h-9 w-20 rounded-md border bg-card text-center text-[13px] outline-none focus:border-primary disabled:bg-muted",
-                            edited && "border-info bg-info-soft",
-                            bad && "border-negative bg-negative-soft text-negative",
-                          )}
-                        />
-                      </td>
-                    );
-                  })}
+                  {COMPONENTS.map((c) => (
+                    <td key={c.key} className="px-2 py-2 text-center">
+                      {gradeInput(student, c, "h-9 w-20")}
+                    </td>
+                  ))}
                   <td className="px-4 py-2 text-center font-semibold">
                     {student.mt === null ? (
                       <span className="text-muted-foreground">—</span>
@@ -386,11 +420,7 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
               {students.length === 0 && (
                 <tr>
                   <td colSpan={6} className="px-4 py-10 text-center text-muted-foreground">
-                    {loading
-                      ? "A carregar os estudantes..."
-                      : options.length === 0
-                        ? "Ainda não tem turmas e disciplinas atribuídas. A direcção tem de lhe atribuir uma disciplina numa turma (turma-disciplina)."
-                        : "Esta turma ainda não tem estudantes com matrícula ativa. A direcção tem de matricular os alunos na turma."}
+                    {emptyMessage}
                   </td>
                 </tr>
               )}
