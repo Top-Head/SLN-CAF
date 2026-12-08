@@ -11,6 +11,7 @@ import { getNavigation, isActiveRoute, type Role } from "@/constants/navigation"
 import { cn } from "@/lib/utils";
 
 import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "./mobile-nav";
+import { InstallAppButton } from "./pwa/install-app-dialog";
 
 type SidebarProps = {
   role?: Role;
@@ -134,9 +135,12 @@ function SidebarContent({
         ))}
       </nav>
 
-      {footer && <div className="mt-auto pt-10">{footer}</div>}
+      <div className="mt-auto flex flex-col gap-4 pt-10">
+        <InstallAppButton className="flex h-11 items-center gap-3 rounded-md border border-sidebar-border px-4 text-[13px] text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white" />
+        {footer}
+      </div>
 
-      <span className={cn("text-[10px] text-sidebar-muted", footer ? "pt-4" : "mt-auto pt-10")}>
+      <span className="pt-4 text-[10px] text-sidebar-muted">
         Colégio Árvore da Felicidade
       </span>
     </>
