@@ -16,10 +16,9 @@ import {
 import { getInitials } from "@/lib/utils/get-initials";
 import { matchesSearch } from "@/lib/utils/matches-search";
 import { useTeachers } from "@/hooks/teachers/use-teachers";
-import { deleteTeacher } from "@/services/teachers";
+import { teacherOptionsStore } from "@/stores/use-teacher-options.store";
 import type { Teacher } from "@/services/teachers";
 import { notify } from "@/lib/notify";
-import { authStore } from "@/stores/use-auth.store";
 
 import { TeacherDialog } from "./teacher-dialog";
 
@@ -77,14 +76,10 @@ export function TeachersList() {
       return;
     }
 
-    authStore.hydrate();
     setDeletingId(teacher.id);
 
     try {
-      await deleteTeacher(
-        teacher.id,
-        authStore.getState().accessToken ?? undefined,
-      );
+      await teacherOptionsStore.remove(teacher.id);
       notify.success(`Professor ${teacher.nome} eliminado.`);
 
       if (teachers.length === 1 && page > 1) {

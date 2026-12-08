@@ -5,22 +5,16 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { formatDecimal, isDecimal, toDecimal } from "@/components/shared/assessments/labels";
-import { currentAccessToken } from "@/components/shared/resource/resource-manager";
 import { useAllGrades } from "@/hooks/assessments/use-grades";
 import { useAllClassRules } from "@/hooks/assessments/use-class-rules";
 import { useAllGradingScales } from "@/hooks/assessments/use-grading-scales";
 import { useAllTrimesters } from "@/hooks/assessments/use-trimesters";
 import { useMiniPauta } from "@/hooks/teacher-dashboard/use-mini-pauta";
 import { useTeacherClasses } from "@/hooks/teacher-dashboard/use-teacher-dashboard";
+import { network } from "@/lib/offline";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
-import {
-  createGrade,
-  deleteGrade,
-  patchGrade,
-  type Grade,
-  type GradeComponent,
-} from "@/services/grades";
+import type { Grade, GradeComponent } from "@/services/grades";
 import type { MiniPautaStudent } from "@/services/mini-pautas";
 import { gradesStore } from "@/stores/use-grades.store";
 import { miniPautasStore } from "@/stores/use-mini-pautas.store";
@@ -105,6 +99,16 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
     : (current?.classe === 6 || current?.classe === 9) && numero === 3;
   const isDisabled = (component: GradeComponent) => component === "PT" && ptDisabled;
 
+  /** Nota eliminada neste dispositivo e ainda não confirmada pelo servidor. */
+  const deletedLocally = (enrollment: string, component: GradeComponent) =>
+    grades.deleted.some(
+      (g) =>
+        g.enrollment === enrollment &&
+        g.turma_disciplina === turmaDisciplinaId &&
+        g.trimester === trimester?.id &&
+        (g.component ?? "MAC") === component,
+    );
+
   /** Nota já gravada para o aluno/componente neste trimestre. */
   const existing = (enrollment: string, component: GradeComponent): Grade | undefined =>
     grades.items.find(
@@ -115,8 +119,18 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
         (g.component ?? "MAC") === component,
     );
 
-  const valueOf = (student: MiniPautaStudent, component: (typeof COMPONENTS)[number]) =>
-    edits[student.enrollment_id]?.[component.key] ?? asText(student[component.field]);
+  /**
+   * Valor mostrado: edição em curso → nota da base local (inclui o que ainda
+   * não foi sincronizado) → valor da mini-pauta (calculada pelo servidor).
+   */
+  const valueOf = (student: MiniPautaStudent, component: (typeof COMPONENTS)[number]) => {
+    const edited = edits[student.enrollment_id]?.[component.key];
+    if (edited !== undefined) return edited;
+    const local = existing(student.enrollment_id, component.key);
+    if (local) return asText(local.value);
+    if (deletedLocally(student.enrollment_id, component.key)) return "";
+    return asText(student[component.field]);
+  };
 
   const changes = Object.entries(edits).flatMap(([enrollment, byComponent]) =>
     Object.entries(byComponent).map(([component, value]) => ({
@@ -153,30 +167,28 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
     }
 
     setSaving(true);
-    const token = currentAccessToken();
     let saved = 0;
     const failures: string[] = [];
 
+    // Offline-first: grava na base local (o ecrã atualiza logo) e enfileira
+    // cada operação na sync_queue; o envio ao servidor é feito em segundo plano.
     for (const change of changes) {
       const grade = existing(change.enrollment, change.component);
       const decimal = toDecimal(change.value);
       try {
         if (grade && decimal === null) {
-          await deleteGrade(grade.id, token);
+          await gradesStore.remove(grade.id);
         } else if (grade && decimal !== null) {
           if (Number(grade.value) === Number(decimal)) continue;
-          await patchGrade(grade.id, { value: decimal }, token);
+          await gradesStore.update(grade.id, { value: decimal });
         } else if (decimal !== null) {
-          await createGrade(
-            {
-              enrollment: change.enrollment,
-              turma_disciplina: turmaDisciplinaId,
-              trimester: trimester.id,
-              component: change.component,
-              value: decimal,
-            },
-            token,
-          );
+          await gradesStore.create({
+            enrollment: change.enrollment,
+            turma_disciplina: turmaDisciplinaId,
+            trimester: trimester.id,
+            component: change.component,
+            value: decimal,
+          });
         } else {
           continue;
         }
@@ -189,12 +201,14 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
       }
     }
 
-    await Promise.all([gradesStore.invalidate(), miniPautasStore.invalidate()]);
+    void Promise.all([gradesStore.invalidate(), miniPautasStore.invalidate()]);
     setSaving(false);
 
     if (failures.length === 0) {
       setEdits({});
-      notify.success(saved === 1 ? "1 nota guardada." : `${saved} notas guardadas.`);
+      const what = saved === 1 ? "1 nota guardada" : `${saved} notas guardadas`;
+      if (network.isOnline()) notify.success(`${what}.`);
+      else notify.info(`${what} neste dispositivo. Serão enviadas quando a ligação voltar.`);
     } else {
       notify.error(
         `${failures.length} nota(s) não foram guardadas. ${failures[0]}${failures.length > 1 ? " …" : ""}`,

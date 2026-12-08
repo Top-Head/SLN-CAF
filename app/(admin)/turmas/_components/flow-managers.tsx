@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { ResourceManager, currentAccessToken } from "@/components/shared/resource/resource-manager";
+import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tone";
 import { useAllCourses } from "@/hooks/academic/use-courses";
@@ -25,25 +25,16 @@ import { useAllSubjects } from "@/hooks/academic/use-subjects";
 import { useAllTurmas } from "@/hooks/academic/use-turmas";
 import { useTeacherOptions } from "@/hooks/teachers/use-teacher-options";
 import {
-  createCurriculumSubject,
-  deleteCurriculumSubject,
   getCurriculumSubjectById,
-  patchCurriculumSubject,
   type CurriculumSubject,
 } from "@/services/curriculum-subjects";
 import {
-  createEnrollment,
-  deleteEnrollment,
   getEnrollmentById,
-  patchEnrollment,
   type Enrollment,
   type EnrollmentStatus,
 } from "@/services/enrollments";
 import {
-  createTurmaDisciplina,
-  deleteTurmaDisciplina,
   getTurmaDisciplinaById,
-  patchTurmaDisciplina,
   type TurmaDisciplina,
 } from "@/services/turma-disciplinas";
 import type { Turma } from "@/services/turmas";
@@ -236,10 +227,10 @@ export function EnrollmentsManager() {
           deleted: (e) => `Matrícula de ${e.student_nome} eliminada.`,
         }}
         fetchOne={getEnrollmentById}
-        onCreate={(values, token) => {
+        onCreate={(values) => {
           const turma = turmaOf(values.turma);
           if (!turma) throw new Error("Turma não encontrada.");
-          return createEnrollment(
+          return enrollmentsStore.create(
             {
               student: values.student,
               turma: turma.id,
@@ -247,12 +238,11 @@ export function EnrollmentsManager() {
               numero_ordem: values.numero_ordem ? Number(values.numero_ordem) : null,
               status: values.status as EnrollmentStatus,
             },
-            token,
           );
         }}
-        onUpdate={(e, values, token) => {
+        onUpdate={(e, values) => {
           const turma = turmaOf(values.turma);
-          return patchEnrollment(
+          return enrollmentsStore.update(
             e.id,
             {
               student: values.student,
@@ -261,10 +251,9 @@ export function EnrollmentsManager() {
               numero_ordem: values.numero_ordem ? Number(values.numero_ordem) : null,
               status: values.status as EnrollmentStatus,
             },
-            token,
           );
         }}
-        onDelete={(e, token) => deleteEnrollment(e.id, token)}
+        onDelete={(e) => enrollmentsStore.remove(e.id)}
       />
 
       <BulkEnrollDialog
@@ -272,7 +261,6 @@ export function EnrollmentsManager() {
         onOpenChange={setBulkOpen}
         turmas={turmas}
         students={students.items.filter((s) => !activeStudents.has(s.id))}
-        accessToken={currentAccessToken}
       />
     </>
   );
@@ -396,9 +384,9 @@ export function TurmaDisciplinasManager() {
         deleted: (td) => `${td.subject_nome} retirada da turma ${td.turma_nome}.`,
       }}
       fetchOne={getTurmaDisciplinaById}
-      onCreate={(values, token) => createTurmaDisciplina(payloadOf(values), token)}
-      onUpdate={(td, values, token) => patchTurmaDisciplina(td.id, payloadOf(values), token)}
-      onDelete={(td, token) => deleteTurmaDisciplina(td.id, token)}
+      onCreate={(values) => turmaDisciplinasStore.create(payloadOf(values))}
+      onUpdate={(td, values) => turmaDisciplinasStore.update(td.id, payloadOf(values))}
+      onDelete={(td) => turmaDisciplinasStore.remove(td.id)}
     />
   );
 }
@@ -493,20 +481,18 @@ export function CurriculumManager() {
         deleted: (c) => `${c.subject_nome} retirada do plano de ${c.course_nome} (${c.school_class_numero}.ª).`,
       }}
       fetchOne={getCurriculumSubjectById}
-      onCreate={(values, token) =>
-        createCurriculumSubject(
+      onCreate={(values) =>
+        curriculumSubjectsStore.create(
           { course: values.course, school_class: values.school_class, subject: values.subject },
-          token,
         )
       }
-      onUpdate={(c, values, token) =>
-        patchCurriculumSubject(
+      onUpdate={(c, values) =>
+        curriculumSubjectsStore.update(
           c.id,
           { course: values.course, school_class: values.school_class, subject: values.subject },
-          token,
         )
       }
-      onDelete={(c, token) => deleteCurriculumSubject(c.id, token)}
+      onDelete={(c) => curriculumSubjectsStore.remove(c.id)}
     />
   );
 }

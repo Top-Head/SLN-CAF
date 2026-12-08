@@ -3,6 +3,7 @@
 import { Bell } from "lucide-react";
 import { usePathname } from "next/navigation";
 
+import { SyncStatusIndicator } from "@/components/shared/offline/sync-status-indicator";
 import { getPageTitle, roleFromPath, type Role } from "@/constants/navigation";
 import { useAuth } from "@/hooks/auth/use-auth";
 import type { User } from "@/types/user.types";
@@ -37,6 +38,8 @@ export function Header({ user: fallbackUser, hasNotifications, role }: HeaderPro
       <h1 className="truncate font-sans text-2xl font-bold">{title}</h1>
 
       <div className="flex shrink-0 items-center gap-6">
+        <SyncStatusIndicator />
+
         <button
           type="button"
           aria-label="Notificações"

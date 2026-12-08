@@ -18,7 +18,6 @@ import {
 } from "@/components/ui/select";
 import { notify } from "@/lib/notify";
 import {
-  createPromotionDecision,
   type PromotionStatus,
 } from "@/services/promotion-decisions";
 import {
@@ -280,17 +279,16 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
                 : "Indique o motivo da decisão."
           }
           onSubmit={async (values) => {
-            await createPromotionDecision(
+            await promotionDecisionsStore.create(
               {
                 enrollment,
                 school_year: year,
                 status: values.status as PromotionStatus,
                 reason: values.reason.trim(),
               },
-              currentAccessToken(),
             );
             notify.success("Decisão registada com sucesso.");
-            await promotionDecisionsStore.invalidate();
+            void promotionDecisionsStore.invalidate();
             await load();
           }}
           onOpenChange={setDecisionOpen}

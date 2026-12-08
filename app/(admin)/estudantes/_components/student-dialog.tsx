@@ -28,13 +28,9 @@ import {
 } from "@/components/ui/select";
 import { useStudent } from "@/hooks/students/use-students";
 import { cn } from "@/lib/utils";
-import {
-  createStudent,
-  updateStudent,
-} from "@/services/students";
 import type { Student, StudentGender } from "@/services/students";
 import { notify } from "@/lib/notify";
-import { authStore } from "@/stores/use-auth.store";
+import { studentOptionsStore } from "@/stores/use-student-options.store";
 import { studentsStore } from "@/stores/use-students.store";
 
 type DialogMode = "create" | "edit" | "view";
@@ -128,17 +124,16 @@ export function StudentDialog({
       ...(form.genero !== "none" ? { genero: form.genero } : {}),
     };
 
-    authStore.hydrate();
-    const accessToken = authStore.getState().accessToken ?? undefined;
     setIsPending(true);
     setError(null);
 
     try {
       if (mode === "create") {
-        await createStudent(payload, accessToken);
+        // Offline-first: grava localmente (UUID do cliente) e enfileira o POST.
+        await studentOptionsStore.create(payload);
         notify.success(`Estudante ${nome} cadastrado com sucesso.`);
       } else {
-        await updateStudent(studentId!, payload, accessToken);
+        await studentOptionsStore.replace(studentId!, payload);
         notify.success(`Dados de ${nome} atualizados.`);
       }
 

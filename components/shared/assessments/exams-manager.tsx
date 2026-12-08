@@ -4,10 +4,7 @@ import { BookOpen, FileCheck2, Hash, PenLine, UserRound } from "lucide-react";
 
 import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import {
-  createExamGrade,
-  deleteExamGrade,
   getExamGradeById,
-  patchExamGrade,
   type ExamGrade,
   type ExamGradePayload,
   type ExamType,
@@ -193,9 +190,9 @@ export function ExamsManager() {
         deleted: (e) => `Exame de ${e.student_nome} eliminado.`,
       }}
       fetchOne={getExamGradeById}
-      onCreate={(values, token) => createExamGrade(toPayload(values), token)}
-      onUpdate={(e, values, token) => patchExamGrade(e.id, toPayload(values), token)}
-      onDelete={(e, token) => deleteExamGrade(e.id, token)}
+      onCreate={(values) => examsStore.create(toPayload(values))}
+      onUpdate={(e, values) => examsStore.update(e.id, toPayload(values))}
+      onDelete={(e) => examsStore.remove(e.id)}
     />
   );
 }

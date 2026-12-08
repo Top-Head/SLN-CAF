@@ -38,7 +38,8 @@ import {
 } from "@/components/ui/select";
 import { useTeacher } from "@/hooks/teachers/use-teachers";
 import { cn } from "@/lib/utils";
-import { createTeacher, updateTeacher } from "@/services/teachers";
+import { network } from "@/lib/offline";
+import { createTeacher } from "@/services/teachers";
 import type {
   Teacher,
   TeacherGender,
@@ -46,6 +47,7 @@ import type {
 } from "@/services/teachers";
 import { notify } from "@/lib/notify";
 import { authStore } from "@/stores/use-auth.store";
+import { teacherOptionsStore } from "@/stores/use-teacher-options.store";
 import { teachersStore } from "@/stores/use-teachers.store";
 
 type DialogMode = "create" | "edit" | "view";
@@ -164,6 +166,12 @@ export function TeacherDialog({
 
     try {
       if (mode === "create") {
+        // Criar professor cria também a conta (com senha): exige ligação,
+        // para a senha nunca ficar guardada na fila local.
+        if (!network.isOnline()) {
+          setError("Criar um professor precisa de ligação à internet (é criada a conta de acesso).");
+          return;
+        }
         await createTeacher(
           { ...payload, password: form.password },
           accessToken,
@@ -174,7 +182,7 @@ export function TeacherDialog({
           setError("Não foi possível identificar o professor.");
           return;
         }
-        await updateTeacher(teacherId, payload, accessToken);
+        await teacherOptionsStore.replace(teacherId, payload);
         notify.success(`Dados de ${payload.nome} atualizados.`);
       }
 

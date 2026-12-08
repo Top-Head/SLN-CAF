@@ -7,4 +7,5 @@ import { createResourceStore } from "@/stores/create-resource-store";
 export const schoolClassesStore = createResourceStore<SchoolClass, SchoolClassListParams>({
   fetchPage: getAllSchoolClasses,
   errorMessage: "Não foi possível carregar as classes.",
+  offline: { resource: "school_classes" },
 });

@@ -7,4 +7,5 @@ import { createResourceStore } from "@/stores/create-resource-store";
 export const turmaDisciplinasStore = createResourceStore<TurmaDisciplina, TurmaDisciplinaListParams>({
   fetchPage: getAllTurmaDisciplinas,
   errorMessage: "Não foi possível carregar as disciplinas por turma.",
+  offline: { resource: "turma_disciplinas" },
 });

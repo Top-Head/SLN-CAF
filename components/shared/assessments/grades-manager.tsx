@@ -5,10 +5,7 @@ import { BookOpen, CalendarDays, ClipboardList, Hash, UserRound } from "lucide-r
 import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import { cn } from "@/lib/utils";
 import {
-  createGrade,
-  deleteGrade,
   getGradeById,
-  patchGrade,
   type Grade,
   type GradeComponent,
   type GradePayload,
@@ -179,9 +176,9 @@ export function GradesManager() {
         deleted: (g) => `Nota ${g.component ?? "MAC"} de ${g.student_nome} eliminada.`,
       }}
       fetchOne={getGradeById}
-      onCreate={(values, token) => createGrade(toPayload(values), token)}
-      onUpdate={(g, values, token) => patchGrade(g.id, toPayload(values), token)}
-      onDelete={(g, token) => deleteGrade(g.id, token)}
+      onCreate={(values) => gradesStore.create(toPayload(values))}
+      onUpdate={(g, values) => gradesStore.update(g.id, toPayload(values))}
+      onDelete={(g) => gradesStore.remove(g.id)}
     />
   );
 }
