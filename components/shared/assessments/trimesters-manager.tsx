@@ -5,10 +5,7 @@ import { CalendarDays, CalendarRange, LockKeyhole } from "lucide-react";
 import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import { StatusBadge } from "@/components/shared/status-badge";
 import {
-  createTrimester,
-  deleteTrimester,
   getTrimesterById,
-  patchTrimester,
   type Trimester,
   type TrimesterStatus,
 } from "@/services/trimesters";
@@ -123,28 +120,26 @@ export function TrimestersManager() {
         deleted: (t) => `${trimesterLabel(t)} eliminado.`,
       }}
       fetchOne={getTrimesterById}
-      onCreate={(values, token) =>
-        createTrimester(
+      onCreate={(values) =>
+        trimestersStore.create(
           {
             school_year: values.school_year,
             numero: Number(values.numero),
             status: values.status as TrimesterStatus,
           },
-          token,
         )
       }
-      onUpdate={(t, values, token) =>
-        patchTrimester(
+      onUpdate={(t, values) =>
+        trimestersStore.update(
           t.id,
           {
             school_year: values.school_year,
             numero: Number(values.numero),
             status: values.status as TrimesterStatus,
           },
-          token,
         )
       }
-      onDelete={(t, token) => deleteTrimester(t.id, token)}
+      onDelete={(t) => trimestersStore.remove(t.id)}
     />
   );
 }

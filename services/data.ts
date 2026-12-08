@@ -57,10 +57,6 @@ export function withQuery(
   return query ? `${path}?${query}` : path;
 }
 
-/**
- * Percorre todas as páginas de uma listagem paginada.
- * Útil para preencher selects (cursos, classes, anos letivos, professores).
- */
 export async function fetchAllPages<T>(
   fetchPage: (page: number) => Promise<Paginated<T>>,
   maxPages = 50,
@@ -82,7 +78,27 @@ export type RequestConfig = {
   fallbackErrorMessage?: string;
   /** "blob" devolve o corpo binário (ex.: PDF) em vez de JSON. */
   responseType?: "json" | "blob";
+  offlineCache?: boolean;
 };
+
+/**
+ * Cache de respostas GET usada sem rede (registada pela camada offline, para
+ * este módulo não depender do IndexedDB).
+ */
+export type ResponseCache = {
+  shouldCache(path: string): boolean;
+  read(path: string): Promise<{ data: unknown } | undefined>;
+  write(path: string, data: unknown): Promise<void>;
+};
+
+let responseCache: ResponseCache | null = null;
+
+export function setResponseCache(cache: ResponseCache | null) {
+  responseCache = cache;
+}
+
+/** Tempo máximo de espera por um GET quando já há uma cópia local. */
+const CACHED_GET_TIMEOUT_MS = 8_000;
 
 type AccessTokenRefresher = () => Promise<string | null>;
 
@@ -100,6 +116,7 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "")
 
 const DEFAULT_ERROR_MESSAGE = "Não foi possível concluir o pedido.";
 
+/** `status` 0 = o pedido nem chegou ao servidor (sem rede, DNS, CORS, timeout). */
 export class ApiError extends Error {
   readonly status: number;
   readonly details: unknown;
@@ -162,6 +179,13 @@ function extractErrorMessage(data: unknown, fallback: string): string {
   return fallback;
 }
 
+export function isNetworkError(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 0;
+}
+
+const NETWORK_ERROR_MESSAGE =
+  "Sem ligação ao servidor. As alterações ficam guardadas neste dispositivo.";
+
 async function request<T>(
   method: HttpMethod,
   path: string,
@@ -176,20 +200,77 @@ async function request<T>(
     );
   }
 
+  const cache =
+    method === "GET" &&
+    config.responseType !== "blob" &&
+    config.offlineCache !== false &&
+    responseCache?.shouldCache(path)
+      ? responseCache
+      : null;
+
+  if (!cache) return send<T>(method, path, body, config, isRetry);
+
+  const cached = await cache.read(path).catch(() => undefined);
+  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  if (cached && offline) return cached.data as T;
+
+  try {
+    const fresh = cached
+      ? await withTimeout(send<T>(method, path, body, config, isRetry), CACHED_GET_TIMEOUT_MS)
+      : await send<T>(method, path, body, config, isRetry);
+    void cache.write(path, fresh).catch(() => undefined);
+    return fresh;
+  } catch (error) {
+    if (cached && isNetworkError(error)) return cached.data as T;
+    throw error;
+  }
+}
+
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = setTimeout(
+      () => reject(new ApiError(NETWORK_ERROR_MESSAGE, 0)),
+      ms,
+    );
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      (error: unknown) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    );
+  });
+}
+
+async function send<T>(
+  method: HttpMethod,
+  path: string,
+  body: unknown,
+  config: RequestConfig,
+  isRetry: boolean,
+): Promise<T> {
   const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
 
-  const response = await fetch(new URL(path, `${API_BASE_URL}/`), {
-    method,
-    headers: {
-      Accept: config.responseType === "blob" ? "*/*" : "application/json",
-      ...(body !== undefined && !isFormData ? { "Content-Type": "application/json" } : {}),
-      ...(config.accessToken
-        ? { Authorization: `Bearer ${config.accessToken}` }
-        : {}),
-    },
-    ...(body !== undefined ? { body: isFormData ? (body as BodyInit) : JSON.stringify(body) } : {}),
-    ...(config.cache ? { cache: config.cache } : {}),
-  });
+  let response: Response;
+  try {
+    response = await fetch(new URL(path, `${API_BASE_URL}/`), {
+      method,
+      headers: {
+        Accept: config.responseType === "blob" ? "*/*" : "application/json",
+        ...(body !== undefined && !isFormData ? { "Content-Type": "application/json" } : {}),
+        ...(config.accessToken
+          ? { Authorization: `Bearer ${config.accessToken}` }
+          : {}),
+      },
+      ...(body !== undefined ? { body: isFormData ? (body as BodyInit) : JSON.stringify(body) } : {}),
+      ...(config.cache ? { cache: config.cache } : {}),
+    });
+  } catch (cause) {
+    throw new ApiError(NETWORK_ERROR_MESSAGE, 0, cause);
+  }
 
   if (response.ok && config.responseType === "blob") {
     return (await response.blob()) as T;
@@ -209,13 +290,7 @@ async function request<T>(
       const accessToken = await refresher();
 
       if (accessToken) {
-        return request<T>(
-          method,
-          path,
-          body,
-          { ...config, accessToken },
-          true,
-        );
+        return send<T>(method, path, body, { ...config, accessToken }, true);
       }
 
       throw new ApiError(

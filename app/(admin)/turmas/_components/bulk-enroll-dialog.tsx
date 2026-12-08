@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { notify } from "@/lib/notify";
 import { matchesSearch } from "@/lib/utils/matches-search";
-import { createEnrollment } from "@/services/enrollments";
+
 import type { Student } from "@/services/students";
 import type { Turma } from "@/services/turmas";
 import { enrollmentsStore } from "@/stores/use-enrollments.store";
@@ -32,13 +32,11 @@ export function BulkEnrollDialog({
   onOpenChange,
   turmas,
   students,
-  accessToken,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   turmas: Turma[];
   students: Student[];
-  accessToken: () => string | undefined;
 }) {
   const [turmaId, setTurmaId] = useState("");
   const [query, setQuery] = useState("");
@@ -94,7 +92,6 @@ export function BulkEnrollDialog({
     }
 
     setSaving(true);
-    const token = accessToken();
     // Por ordem alfabética, para a ordem dos pedidos ser previsível.
     const chosen = students
       .filter((s) => selected.has(s.id))
@@ -104,14 +101,13 @@ export function BulkEnrollDialog({
 
     for (const student of chosen) {
       try {
-        await createEnrollment(
+        await enrollmentsStore.create(
           {
             student: student.id,
             turma: turma.id,
             school_year: turma.school_year,
             status: "ATIVA",
           },
-          token,
         );
         created += 1;
       } catch (cause) {
@@ -119,7 +115,7 @@ export function BulkEnrollDialog({
       }
     }
 
-    await enrollmentsStore.invalidate();
+    void enrollmentsStore.invalidate();
     setSaving(false);
 
     if (created > 0) {

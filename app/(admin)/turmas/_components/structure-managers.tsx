@@ -4,21 +4,14 @@ import { CalendarRange, GraduationCap, Layers } from "lucide-react";
 
 import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import {
-  createCourse,
-  deleteCourse,
   getCourseById,
-  patchCourse,
   type Course,
 } from "@/services/courses";
 import {
-  createSchoolClass,
-  deleteSchoolClass,
   getSchoolClassById,
-  patchSchoolClass,
   type SchoolClass,
 } from "@/services/school-classes";
 import {
-  createSchoolYear,
   getSchoolYearById,
   type SchoolYear,
 } from "@/services/school-years";
@@ -83,11 +76,11 @@ export function CoursesManager() {
         deleted: (course) => `Curso "${course.nome}" eliminado.`,
       }}
       fetchOne={getCourseById}
-      onCreate={(values, token) => createCourse({ nome: values.nome }, token)}
-      onUpdate={(course, values, token) =>
-        patchCourse(course.id, { nome: values.nome }, token)
+      onCreate={(values) => coursesStore.create({ nome: values.nome })}
+      onUpdate={(course, values) =>
+        coursesStore.update(course.id, { nome: values.nome })
       }
-      onDelete={(course, token) => deleteCourse(course.id, token)}
+      onDelete={(course) => coursesStore.remove(course.id)}
     />
   );
 }
@@ -188,26 +181,24 @@ export function SchoolClassesManager() {
         deleted: (c) => `${schoolClassLabel(c)} eliminada.`,
       }}
       fetchOne={getSchoolClassById}
-      onCreate={(values, token) =>
-        createSchoolClass(
+      onCreate={(values) =>
+        schoolClassesStore.create(
           {
             numero: parseClassNumber(values.numero)!,
             is_initiation: values.is_initiation === "true",
           },
-          token,
         )
       }
-      onUpdate={(c, values, token) =>
-        patchSchoolClass(
+      onUpdate={(c, values) =>
+        schoolClassesStore.update(
           c.id,
           {
             numero: parseClassNumber(values.numero)!,
             is_initiation: values.is_initiation === "true",
           },
-          token,
         )
       }
-      onDelete={(c, token) => deleteSchoolClass(c.id, token)}
+      onDelete={(c) => schoolClassesStore.remove(c.id)}
     />
   );
 }
@@ -304,13 +295,12 @@ export function SchoolYearsManager() {
           `Ano letivo ${values.ano_inicio}/${values.ano_fim} criado com sucesso.`,
       }}
       fetchOne={getSchoolYearById}
-      onCreate={(values, token) =>
-        createSchoolYear(
+      onCreate={(values) =>
+        schoolYearsStore.create(
           {
             ano_inicio: parseYear(values.ano_inicio)!,
             ano_fim: parseYear(values.ano_fim)!,
           },
-          token,
         )
       }
     />

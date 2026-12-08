@@ -4,10 +4,7 @@ import { BookOpen } from "lucide-react";
 
 import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import {
-  createSubject,
-  deleteSubject,
   getSubjectById,
-  patchSubject,
   type Subject,
 } from "@/services/subjects";
 import { subjectsStore } from "@/stores/use-subjects.store";
@@ -65,11 +62,11 @@ export function SubjectsList() {
         deleted: (subject) => `Disciplina "${subject.nome}" eliminada.`,
       }}
       fetchOne={getSubjectById}
-      onCreate={(values, token) => createSubject({ nome: values.nome }, token)}
-      onUpdate={(subject, values, token) =>
-        patchSubject(subject.id, { nome: values.nome }, token)
+      onCreate={(values) => subjectsStore.create({ nome: values.nome })}
+      onUpdate={(subject, values) =>
+        subjectsStore.update(subject.id, { nome: values.nome })
       }
-      onDelete={(subject, token) => deleteSubject(subject.id, token)}
+      onDelete={(subject) => subjectsStore.remove(subject.id)}
     />
   );
 }

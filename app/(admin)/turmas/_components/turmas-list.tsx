@@ -31,10 +31,7 @@ import { useTeacherOptions } from "@/hooks/teachers/use-teacher-options";
 import { notify } from "@/lib/notify";
 import type { Teacher } from "@/services/teachers";
 import {
-  createTurma,
-  deleteTurma,
   getTurmaById,
-  updateTurma,
   type Turma,
   type TurmaPayload,
 } from "@/services/turmas";
@@ -141,10 +138,10 @@ export function TurmasList() {
     setDeletingId(turma.id);
 
     try {
-      await deleteTurma(turma.id, currentAccessToken());
+      await turmasStore.remove(turma.id);
       notify.success(`Turma ${turma.nome} eliminada.`);
       if (turmas.items.length === 1 && page > 1) setPage(page - 1);
-      else await turmasStore.invalidate();
+      else void turmasStore.invalidate();
     } catch (cause) {
       notify.error(cause, "Não foi possível eliminar a turma.");
     } finally {
@@ -169,12 +166,11 @@ export function TurmasList() {
     // Se o diretor atual não foi identificado na lista, não o apaga sem querer.
     if (!unresolvedDirector) payload.director_teacher_id = director || null;
 
-    const token = currentAccessToken();
     if (dialogMode === "create") {
-      await createTurma(payload, token);
+      await turmasStore.create(payload);
       notify.success(`Turma ${payload.nome} criada com sucesso.`);
     } else if (selected) {
-      await updateTurma(selected.id, payload, token);
+      await turmasStore.replace(selected.id, payload);
       notify.success(`Turma ${payload.nome} atualizada.`);
       if (unresolvedDirector) {
         notify.info(
@@ -183,7 +179,7 @@ export function TurmasList() {
       }
     }
 
-    await turmasStore.invalidate();
+    void turmasStore.invalidate();
   }
 
   return (

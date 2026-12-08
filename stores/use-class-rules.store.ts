@@ -7,4 +7,5 @@ import { createResourceStore } from "@/stores/create-resource-store";
 export const classRulesStore = createResourceStore<ClassRule, ClassRuleListParams>({
   fetchPage: getAllClassRules,
   errorMessage: "Não foi possível carregar as regras de classe.",
+  offline: { resource: "class_rules" },
 });

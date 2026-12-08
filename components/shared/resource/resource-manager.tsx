@@ -8,6 +8,7 @@ import { ListPagination } from "@/components/shared/list-pagination";
 import { ListTableHeader } from "@/components/shared/list-table-header";
 import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { SearchCard } from "@/components/shared/search-card";
+import { SyncBadge } from "@/components/shared/offline/sync-badge";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useResourceAll } from "@/hooks/resources/use-resource";
 import { notify } from "@/lib/notify";
@@ -151,7 +152,7 @@ export function ResourceManager<T extends { id: string }>({
       notify.success(
         messages?.deleted?.(item) ?? `${getLabel(item)} eliminado com sucesso.`,
       );
-      await store.invalidate();
+      void store.invalidate();
     } catch (cause) {
       notify.error(cause, `Não foi possível eliminar ${getLabel(item)}.`);
     } finally {
@@ -159,9 +160,17 @@ export function ResourceManager<T extends { id: string }>({
     }
   }
 
-  const loadItem = fetchOne
-    ? (id: string) => fetchOne(id, currentAccessToken())
-    : undefined;
+  // Offline-first: o detalhe vem da cópia local (inclui alterações por sincronizar).
+  const loadItem = store.isOffline
+    ? async (id: string) => {
+        const local = await store.getLocal(id);
+        if (local) return local;
+        if (fetchOne) return fetchOne(id, currentAccessToken());
+        throw new Error("Registo não encontrado neste dispositivo.");
+      }
+    : fetchOne
+      ? (id: string) => fetchOne(id, currentAccessToken())
+      : undefined;
 
   return (
     <div className="flex flex-col">
@@ -212,9 +221,10 @@ export function ResourceManager<T extends { id: string }>({
                       "0",
                     )}
                   </TableCell>
-                  {columns.map((column) => (
+                  {columns.map((column, columnIndex) => (
                     <TableCell key={column.label} className={column.className}>
                       {column.render(item)}
+                      {columnIndex === 0 && <SyncBadge record={item} />}
                     </TableCell>
                   ))}
                   <TableCell className="pr-4">
@@ -278,7 +288,7 @@ export function ResourceManager<T extends { id: string }>({
                 `${getLabel(selected)} atualizado com sucesso.`,
             );
           }
-          await store.invalidate();
+          void store.invalidate();
         }}
       />
     </div>

@@ -49,6 +49,8 @@ export function useResourceAll<T, P extends ResourceListParams>(
 
   return {
     items: state.all,
+    /** Eliminados neste dispositivo, ainda por confirmar no servidor. */
+    deleted: state.deleted,
     status: state.allStatus,
     error: state.allError,
     refetch: () => store.fetchAll(true),

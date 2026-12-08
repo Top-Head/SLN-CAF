@@ -9,10 +9,9 @@ import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { SearchCard } from "@/components/shared/search-card";
 import { Table, TableBody, TableCell, TableRow } from "@/components/ui/table";
 import { useStudents } from "@/hooks/students/use-students";
-import { deleteStudent } from "@/services/students";
 import type { Student } from "@/services/students";
 import { notify } from "@/lib/notify";
-import { authStore } from "@/stores/use-auth.store";
+import { studentOptionsStore } from "@/stores/use-student-options.store";
 import { studentsStore } from "@/stores/use-students.store";
 
 import { StudentDialog } from "./student-dialog";
@@ -57,14 +56,10 @@ export function StudentsList() {
       return;
     }
 
-    authStore.hydrate();
     setDeletingId(student.id);
 
     try {
-      await deleteStudent(
-        student.id,
-        authStore.getState().accessToken ?? undefined,
-      );
+      await studentOptionsStore.remove(student.id);
       studentsStore.clearStudent();
       notify.success(`Estudante ${student.nome} eliminado.`);
 

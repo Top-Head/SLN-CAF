@@ -7,7 +7,6 @@ import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tone";
 import { formatDateTime } from "@/lib/utils/format-date";
 import {
-  createPromotionDecision,
   getPromotionDecisionById,
   type PromotionDecision,
   type PromotionStatus,
@@ -144,15 +143,14 @@ export function PromotionDecisionsManager() {
           `Decisão "${promotionLabel(values.status)}" registada com sucesso.`,
       }}
       fetchOne={getPromotionDecisionById}
-      onCreate={(values, token) =>
-        createPromotionDecision(
+      onCreate={(values) =>
+        promotionDecisionsStore.create(
           {
             enrollment: values.enrollment.trim(),
             school_year: values.school_year,
             status: values.status as PromotionStatus,
             reason: values.reason.trim(),
           },
-          token,
         )
       }
     />

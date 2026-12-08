@@ -16,27 +16,18 @@ import { ResourceManager } from "@/components/shared/resource/resource-manager";
 import { StatusBadge } from "@/components/shared/status-badge";
 import { useAllSubjects } from "@/hooks/academic/use-subjects";
 import {
-  createClassRule,
-  deleteClassRule,
   getClassRuleById,
-  patchClassRule,
   type ClassRule,
   type ClassRulePayload,
 } from "@/services/class-rules";
 import {
-  createGradingScale,
-  deleteGradingScale,
   getGradingScaleById,
-  patchGradingScale,
   type GradingScale,
   type GradingScalePayload,
   type RoundingMode,
 } from "@/services/grading-scales";
 import {
-  createSubjectExamRule,
-  deleteSubjectExamRule,
   getSubjectExamRuleById,
-  patchSubjectExamRule,
   type SubjectExamRule,
   type SubjectExamType,
 } from "@/services/subject-exam-rules";
@@ -197,9 +188,9 @@ export function GradingScalesManager() {
         deleted: (s) => `Escala da ${label(s)} eliminada.`,
       }}
       fetchOne={getGradingScaleById}
-      onCreate={(v, token) => createGradingScale(toPayload(v), token)}
-      onUpdate={(s, v, token) => patchGradingScale(s.id, toPayload(v), token)}
-      onDelete={(s, token) => deleteGradingScale(s.id, token)}
+      onCreate={(v) => gradingScalesStore.create(toPayload(v))}
+      onUpdate={(s, v) => gradingScalesStore.update(s.id, toPayload(v))}
+      onDelete={(s) => gradingScalesStore.remove(s.id)}
     />
   );
 }
@@ -355,9 +346,9 @@ export function ClassRulesManager() {
         deleted: (r) => `Regra da ${r.school_class_numero}.ª classe eliminada.`,
       }}
       fetchOne={getClassRuleById}
-      onCreate={(v, token) => createClassRule(toPayload(v), token)}
-      onUpdate={(r, v, token) => patchClassRule(r.id, toPayload(v), token)}
-      onDelete={(r, token) => deleteClassRule(r.id, token)}
+      onCreate={(v) => classRulesStore.create(toPayload(v))}
+      onUpdate={(r, v) => classRulesStore.update(r.id, toPayload(v))}
+      onDelete={(r) => classRulesStore.remove(r.id)}
     />
   );
 }
@@ -447,9 +438,9 @@ export function SubjectExamRulesManager() {
         deleted: (r) => `Regra de exame de ${r.subject_nome} eliminada.`,
       }}
       fetchOne={getSubjectExamRuleById}
-      onCreate={(v, token) => createSubjectExamRule(toPayload(v), token)}
-      onUpdate={(r, v, token) => patchSubjectExamRule(r.id, toPayload(v), token)}
-      onDelete={(r, token) => deleteSubjectExamRule(r.id, token)}
+      onCreate={(v) => subjectExamRulesStore.create(toPayload(v))}
+      onUpdate={(r, v) => subjectExamRulesStore.update(r.id, toPayload(v))}
+      onDelete={(r) => subjectExamRulesStore.remove(r.id)}
     />
   );
 }
