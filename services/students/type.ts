@@ -21,6 +21,25 @@ export type CreateStudentPayload = {
 
 export type StudentUpdatePayload = CreateStudentPayload;
 
+export type StudentImportPayload = {
+  file: File;
+  school_year?: string;
+  course?: string;
+  school_class?: number;
+  turma?: string;
+  dry_run?: boolean;
+  replace_active_enrollment?: boolean;
+};
+
+export type StudentImportResult = {
+  message: string;
+  dry_run: boolean;
+  metadata: Record<string, unknown>;
+  summary: Record<string, unknown>;
+  warnings: Record<string, unknown>[];
+  errors: Record<string, unknown>[];
+};
+
 export type PaginatedStudents = {
   count: number;
   next: string | null;

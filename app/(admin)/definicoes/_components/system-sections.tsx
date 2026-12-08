@@ -3,9 +3,13 @@
 import { Archive, Database, GraduationCap, RotateCcw, Upload, UsersRound, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
+import toast from "react-hot-toast";
 
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
+import { importStudents } from "@/services/students";
+import type { StudentImportResult } from "@/services/students";
+import { authStore } from "@/stores/use-auth.store";
 
 import { EXPORT_FORMATS, OPTIONS, type SectionProps } from "../_lib/settings";
 import {
@@ -20,9 +24,59 @@ import {
   ToggleOption,
 } from "./settings-ui";
 
-function ImportCard({ icon: Icon, title, description }: { icon: LucideIcon; title: string; description: string }) {
+type ImportState = "idle" | "loading" | "success" | "error";
+
+function resultCount(summary: Record<string, unknown>, key: string) {
+  const value = summary[key];
+  return typeof value === "number" ? value : null;
+}
+
+function ImportCard({
+  icon: Icon,
+  title,
+  description,
+  accept,
+  onImport,
+}: {
+  icon: LucideIcon;
+  title: string;
+  description: string;
+  accept: string;
+  onImport?: (file: File) => Promise<StudentImportResult>;
+}) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [fileName, setFileName] = useState<string | null>(null);
+  const [state, setState] = useState<ImportState>("idle");
+  const [result, setResult] = useState<StudentImportResult | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleFile(file: File | null) {
+    if (!file) return;
+    setFileName(file.name);
+    setResult(null);
+    setError(null);
+    if (!onImport) {
+      toast.error("Importação indisponível para este tipo.");
+      return;
+    }
+    setState("loading");
+    try {
+      const data = await onImport(file);
+      setResult(data);
+      setState("success");
+      toast.success(data.message || "Importação concluída.");
+    } catch (cause) {
+      const message = cause instanceof Error ? cause.message : "Não foi possível importar o ficheiro.";
+      setError(message);
+      setState("error");
+      toast.error(message);
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
+  }
+
+  const created = result ? resultCount(result.summary, "created") : null;
+  const updated = result ? resultCount(result.summary, "updated") : null;
 
   return (
     <div className="flex min-w-[260px] flex-1 flex-col gap-3 rounded-lg border border-dashed bg-table-head p-4">
@@ -38,23 +92,42 @@ function ImportCard({ icon: Icon, title, description }: { icon: LucideIcon; titl
       <input
         ref={fileRef}
         type="file"
-        accept=".xlsx,.xls,.csv"
+        accept={accept}
         className="sr-only"
         aria-label={`Carregar ficheiro: ${title}`}
-        onChange={(event) => setFileName(event.target.files?.[0]?.name ?? null)}
+        onChange={(event) => void handleFile(event.target.files?.[0] ?? null)}
       />
       <div className="flex flex-wrap items-center gap-3">
-        <button type="button" onClick={() => fileRef.current?.click()} className={outlineButton}>
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={state === "loading" || !onImport}
+          className={cn(outlineButton, "disabled:opacity-50")}
+        >
           <Upload className="size-4 text-neutral" />
-          Carregar ficheiro
-        </button>
-        <button type="button" className="text-[13px] font-medium text-primary hover:underline">
-          Descarregar modelo .xlsx
+          {state === "loading" ? "A importar..." : "Carregar ficheiro"}
         </button>
       </div>
       {fileName && (
         <p aria-live="polite" className="truncate text-xs text-neutral">
           Ficheiro seleccionado: <span className="font-medium text-foreground">{fileName}</span>
+        </p>
+      )}
+      {result && (
+        <div aria-live="polite" className="rounded-md border bg-card p-3 text-xs">
+          <p className="font-medium text-foreground">{result.message}</p>
+          <p className="mt-1 text-muted-foreground">
+            {created !== null ? `Criados: ${created}` : null}
+            {created !== null && updated !== null ? " · " : null}
+            {updated !== null ? `Actualizados: ${updated}` : null}
+            {result.errors.length > 0 ? ` · Erros: ${result.errors.length}` : ""}
+            {result.warnings.length > 0 ? ` · Avisos: ${result.warnings.length}` : ""}
+          </p>
+        </div>
+      )}
+      {error && (
+        <p aria-live="polite" className="text-xs text-destructive">
+          {error}
         </p>
       )}
     </div>
@@ -63,6 +136,12 @@ function ImportCard({ icon: Icon, title, description }: { icon: LucideIcon; titl
 
 export function DataSection({ value, onChange }: SectionProps<"data">) {
   const [lastBackup, setLastBackup] = useState("hoje, 02:00");
+
+  async function handleImportStudents(file: File) {
+    authStore.hydrate();
+    const accessToken = authStore.getState().accessToken ?? undefined;
+    return importStudents({ file }, accessToken);
+  }
 
   return (
     <SettingsSection
@@ -99,12 +178,15 @@ export function DataSection({ value, onChange }: SectionProps<"data">) {
         <ImportCard
           icon={GraduationCap}
           title="Importar estudantes"
-          description="Lista com nome, n.º de processo, classe e turma"
+          description="Carrega um ficheiro .xlsx com a lista de alunos"
+          accept=".xlsx,.xls"
+          onImport={handleImportStudents}
         />
         <ImportCard
           icon={UsersRound}
           title="Importar professores"
           description="Lista com nome, email e disciplinas que lecciona"
+          accept=".xlsx,.xls,.csv"
         />
       </div>
 

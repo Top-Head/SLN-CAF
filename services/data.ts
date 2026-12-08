@@ -176,16 +176,18 @@ async function request<T>(
     );
   }
 
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
+
   const response = await fetch(new URL(path, `${API_BASE_URL}/`), {
     method,
     headers: {
       Accept: config.responseType === "blob" ? "*/*" : "application/json",
-      ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+      ...(body !== undefined && !isFormData ? { "Content-Type": "application/json" } : {}),
       ...(config.accessToken
         ? { Authorization: `Bearer ${config.accessToken}` }
         : {}),
     },
-    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    ...(body !== undefined ? { body: isFormData ? (body as BodyInit) : JSON.stringify(body) } : {}),
     ...(config.cache ? { cache: config.cache } : {}),
   });
 
