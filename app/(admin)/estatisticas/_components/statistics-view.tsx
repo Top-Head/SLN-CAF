@@ -29,25 +29,25 @@ function schoolYearLabel(sy: { ano_inicio: number; ano_fim: number }) {
 function buildExport(d: StatisticsDashboard) {
   const lines: string[] = [];
   const f = d.filters;
-  lines.push("Estatísticas");
+  lines.push("EstatÃ­sticas");
   lines.push(`Ano lectivo;${f.school_year.label}`);
-  lines.push(`Trimestre;${f.trimester.numero}º`);
+  lines.push(`Trimestre;${f.trimester.numero}Âº`);
   lines.push(`Turma;${f.turma?.nome ?? "Todas"}`);
   lines.push(`Disciplina;${f.subject?.nome ?? "Todas"}`);
   lines.push("");
   lines.push("Indicador;Valor");
   lines.push(`Alunos;${d.counters.students}`);
-  lines.push(`Avaliações registadas;${d.counters.assessments}`);
+  lines.push(`AvaliaÃ§Ãµes registadas;${d.counters.assessments}`);
   lines.push(`Aprovados;${d.counters.approved}`);
   lines.push(`Reprovados;${d.counters.reproved}`);
-  lines.push(`Sem avaliação;${d.counters.unassessed}`);
+  lines.push(`Sem avaliaÃ§Ã£o;${d.counters.unassessed}`);
   lines.push("");
-  lines.push("Disciplina;Média;Estado;Avaliados");
+  lines.push("Disciplina;MÃ©dia;Estado;Avaliados");
   d.subject_averages.forEach((s) =>
     lines.push(`${s.subject_name};${s.average ?? ""};${s.status};${s.students_evaluated}`),
   );
   lines.push("");
-  lines.push("Turma;Curso;Alunos;Média;Aprovados;Reprovados;Sem avaliação;Taxa aprovação");
+  lines.push("Turma;Curso;Alunos;MÃ©dia;Aprovados;Reprovados;Sem avaliaÃ§Ã£o;Taxa aprovaÃ§Ã£o");
   d.class_performance.forEach((c) =>
     lines.push(
       `${c.turma_nome};${c.course_nome};${c.students};${c.average ?? ""};${c.approved};${c.reproved};${c.unassessed};${c.approval_rate}`,
@@ -116,7 +116,7 @@ export function StatisticsView() {
   const { dashboard, status, error, refetch } = useStatisticsDashboard(params);
 
   const trimesterOpts = useMemo(
-    () => trimesterOptions.map((t) => ({ label: `${t.numero}º Trimestre`, value: t.id })),
+    () => trimesterOptions.map((t) => ({ label: `${t.numero}Âº Trimestre`, value: t.id })),
     [trimesterOptions],
   );
   const turmaOpts = useMemo(
@@ -141,7 +141,7 @@ export function StatisticsView() {
   const summary = dashboard
     ? [
         { label: "Alunos", value: dashboard.counters.students, icon: "/images/teacher-avatar.png", avatar: true as const },
-        { label: "Avaliações registadas", value: dashboard.counters.assessments, icon: "/icons/evaluations.svg", tone: "positive" as const },
+        { label: "AvaliaÃ§Ãµes registadas", value: dashboard.counters.assessments, icon: "/icons/evaluations.svg", tone: "positive" as const },
         { label: "Aprovados", value: dashboard.counters.approved, icon: "/icons/thumbs-up.svg", tone: "positive" as const, iconSize: 24 },
         { label: "Reprovados", value: dashboard.counters.reproved, icon: "/icons/thumbs-down.svg", iconSize: 24 },
       ]
@@ -166,10 +166,10 @@ export function StatisticsView() {
     <div className="flex flex-col gap-6">
       <SummaryCards
         stats={summary.length ? summary : [
-          { label: "Alunos", value: "—", icon: "/images/teacher-avatar.png", avatar: true },
-          { label: "Avaliações registadas", value: "—", icon: "/icons/evaluations.svg", tone: "positive" },
-          { label: "Aprovados", value: "—", icon: "/icons/thumbs-up.svg", tone: "positive", iconSize: 24 },
-          { label: "Reprovados", value: "—", icon: "/icons/thumbs-down.svg", iconSize: 24 },
+          { label: "Alunos", value: "â€”", icon: "/images/teacher-avatar.png", avatar: true },
+          { label: "AvaliaÃ§Ãµes registadas", value: "â€”", icon: "/icons/evaluations.svg", tone: "positive" },
+          { label: "Aprovados", value: "â€”", icon: "/icons/thumbs-up.svg", tone: "positive", iconSize: 24 },
+          { label: "Reprovados", value: "â€”", icon: "/icons/thumbs-down.svg", iconSize: 24 },
         ]}
         className="gap-[30px]"
       />
@@ -199,7 +199,7 @@ export function StatisticsView() {
       )}
 
       {status === "loading" && !dashboard && (
-        <p className="text-[13px] text-muted-foreground">A carregar estatísticas…</p>
+        <p className="text-[13px] text-muted-foreground">A carregar estatÃ­sticasâ€¦</p>
       )}
 
       {dashboard && (
@@ -212,19 +212,19 @@ export function StatisticsView() {
                 failed: dashboard.approval_rate.reproved,
                 other: dashboard.approval_rate.unassessed,
               }}
-              subtitle={`Resultados de ${dashboard.approval_rate.total} alunos no ${dashboard.filters.trimester.numero}º trimestre`}
+              subtitle={`Resultados de ${dashboard.approval_rate.total} alunos no ${dashboard.filters.trimester.numero}Âº trimestre`}
             />
           </div>
           <PerformanceTable
             title="Desempenho por turma"
-            description={`Média geral e taxa de aprovação de cada turma no ${dashboard.filters.trimester.numero}º trimestre`}
+            description={`MÃ©dia geral e taxa de aprovaÃ§Ã£o de cada turma no ${dashboard.filters.trimester.numero}Âº trimestre`}
             rows={performance}
             labels={{
               name: "Turma",
-              average: "Média geral",
+              average: "MÃ©dia geral",
               passed: "Aprovados",
               failed: "Reprovados",
-              rate: "Taxa de aprovação",
+              rate: "Taxa de aprovaÃ§Ã£o",
             }}
             link={{ href: "/pautas", label: "Ver pautas" }}
           />
