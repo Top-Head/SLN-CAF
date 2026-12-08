@@ -1,45 +1,45 @@
-# ADR 0011 — Estatísticas: integração com a API
+# ADR 0011 â€” EstatÃ­sticas: integraÃ§Ã£o com a API
 
 - **Status:** Aceito
 - **Data:** 2026-12-08
 
 ## Contexto
 
-A página `/estatisticas` do painel administrativo usava dados estáticos (`_lib/mock-data.ts`) e filtros locais sem efeito sobre os indicadores. O backend passou a expor o agregado de estatísticas em `/api/avaliacoes/statistics/` (e sub-rotas por secção), com filtros por `school_year`, `trimester`, `turma` e `subject`.
+A pÃ¡gina `/estatisticas` do painel administrativo usava dados estÃ¡ticos (`_lib/mock-data.ts`) e filtros locais sem efeito sobre os indicadores. O backend passou a expor o agregado de estatÃ­sticas em `/api/avaliacoes/statistics/` (e sub-rotas por secÃ§Ã£o), com filtros por `school_year`, `trimester`, `turma` e `subject`.
 
 Endpoints relevantes (todos `GET`, autenticados):
 
 | Endpoint | Resposta | Uso |
 | --- | --- | --- |
 | `/api/avaliacoes/statistics/` | `StatisticsDashboard` (schema declara array; o cliente normaliza) | Dashboard completo |
-| `/api/avaliacoes/statistics/summary/` | `StatisticsSummary` | Contadores (disponível, não usado no ecrã) |
-| `/api/avaliacoes/statistics/subjects/` | `StatisticsSubjects` | Médias por disciplina (disponível) |
-| `/api/avaliacoes/statistics/approval_rate/` | `StatisticsApprovalRateDashboard` | Taxa de aprovação (disponível) |
-| `/api/avaliacoes/statistics/class_performance/` | `StatisticsClassPerformanceDashboard` | Desempenho por turma (disponível) |
+| `/api/avaliacoes/statistics/summary/` | `StatisticsSummary` | Contadores (disponÃ­vel, nÃ£o usado no ecrÃ£) |
+| `/api/avaliacoes/statistics/subjects/` | `StatisticsSubjects` | MÃ©dias por disciplina (disponÃ­vel) |
+| `/api/avaliacoes/statistics/approval_rate/` | `StatisticsApprovalRateDashboard` | Taxa de aprovaÃ§Ã£o (disponÃ­vel) |
+| `/api/avaliacoes/statistics/class_performance/` | `StatisticsClassPerformanceDashboard` | Desempenho por turma (disponÃ­vel) |
 
-## Decisão
+## DecisÃ£o
 
 1. **Service** `services/statistics/` (ADR 0001): um ficheiro por endpoint (`get-statistics-dashboard`, `-summary`, `-subjects`, `-approval-rate`, `-class-performance`) + `type.ts` com os tipos do schema (`StatisticsQuery`, `StatisticsDashboard`, contadores, filtros, etc.).
-2. **Store + hook** (ADR 0002): `stores/use-statistics.store.ts` usa `createResourceStore` sobre `getStatisticsDashboard`; `hooks/statistics/use-statistics-dashboard.ts` expõe `useStatisticsDashboard(params)` e devolve o primeiro item (`dashboard`).
+2. **Store + hook** (ADR 0002): `stores/use-statistics.store.ts` usa `createResourceStore` sobre `getStatisticsDashboard`; `hooks/statistics/use-statistics-dashboard.ts` expÃµe `useStatisticsDashboard(params)` e devolve o primeiro item (`dashboard`).
    - O `fetchPage` do dashboard normaliza a resposta com `toPaginated` porque o schema documenta `type: array` para o agregado completo.
-   - A chave de cache inclui os filtros (serializados pelo factory), pelo que cada combinação ano/trimestre/turma/disciplina é pedida e cacheada separadamente.
-3. **Filtros alimentados pela API**: anos letivos (`useAllSchoolYears`), trimestres (`useAllTrimesters`, filtrados pelo ano seleccionado), turmas (`useAllTurmas`) e disciplinas (`useAllSubjects`). O ano letivo predefinido é o mais recente; o trimestre predefinido é o aberto (ou o último) do ano seleccionado. "Todas as turmas/disciplinas" omite o filtro.
-4. **UI**: `StatisticsView` (client) liga filtros ? `useStatisticsDashboard` ? componentes existentes (`SummaryCards`, `SubjectAverageChart`, `ApprovalDonut`, `PerformanceTable`). `SubjectAverageChart` passa a aceitar `passValue` (nota mínima vinda da API; fallback 10).
-5. **Exportação**: "Exportar relatório" gera um CSV (BOM UTF-8) no cliente a partir do `dashboard` carregado, sem endpoint dedicado.
-6. **`FilterSelect`** passa a aceitar opções `{label,value}` (mantendo compatibilidade com `string[]`) para suportar IDs reais nos filtros.
-7. O mock `_lib/mock-data.ts` deixa de ser usado pela página.
+   - A chave de cache inclui os filtros (serializados pelo factory), pelo que cada combinaÃ§Ã£o ano/trimestre/turma/disciplina Ã© pedida e cacheada separadamente.
+3. **Filtros alimentados pela API**: anos letivos (`useAllSchoolYears`), trimestres (`useAllTrimesters`, filtrados pelo ano seleccionado), turmas (`useAllTurmas`) e disciplinas (`useAllSubjects`). O ano letivo predefinido Ã© o mais recente; o trimestre predefinido Ã© o aberto (ou o Ãºltimo) do ano seleccionado. "Todas as turmas/disciplinas" omite o filtro.
+4. **UI**: `StatisticsView` (client) liga filtros ? `useStatisticsDashboard` ? componentes existentes (`SummaryCards`, `SubjectAverageChart`, `ApprovalDonut`, `PerformanceTable`). `SubjectAverageChart` passa a aceitar `passValue` (nota mÃ­nima vinda da API; fallback 10).
+5. **ExportaÃ§Ã£o**: "Exportar relatÃ³rio" gera um CSV (BOM UTF-8) no cliente a partir do `dashboard` carregado, sem endpoint dedicado.
+6. **`FilterSelect`** passa a aceitar opÃ§Ãµes `{label,value}` (mantendo compatibilidade com `string[]`) para suportar IDs reais nos filtros.
+7. O mock `_lib/mock-data.ts` deixa de ser usado pela pÃ¡gina.
 
-## Consequências
+## ConsequÃªncias
 
 ### Positivas
 
 - Os indicadores refletem dados reais e reagem aos filtros de ano, trimestre, turma e disciplina.
-- A nota mínima e o contexto (ano/trimestre seleccionados) vêm do backend (`filters`/`passing_value`), evitando divergência com as regras de avaliação.
-- Reutiliza o padrão de stores/hooks e os componentes de visualização existentes.
+- A nota mÃ­nima e o contexto (ano/trimestre seleccionados) vÃªm do backend (`filters`/`passing_value`), evitando divergÃªncia com as regras de avaliaÃ§Ã£o.
+- Reutiliza o padrÃ£o de stores/hooks e os componentes de visualizaÃ§Ã£o existentes.
 
-### Negativas / limitações
+### Negativas / limitaÃ§Ãµes
 
-- O ecrã faz um pedido do agregado completo por mudança de filtro; as sub-rotas (`summary/subjects/approval_rate/class_performance`) ficam disponíveis para uma evolução que carregue secções em separado.
-- Turmas/disciplinas para os selects são carregadas por completo no cliente (padrão existente; ver ADR 0010).
-- A exportação é CSV local (não PDF/servidor) e depende de haver dados carregados.
-- O schema declara o agregado completo como array; a normalização cobre ambos os formatos, mas o backend deve ser confirmado quanto à forma real.
+- O ecrÃ£ faz um pedido do agregado completo por mudanÃ§a de filtro; as sub-rotas (`summary/subjects/approval_rate/class_performance`) ficam disponÃ­veis para uma evoluÃ§Ã£o que carregue secÃ§Ãµes em separado.
+- Turmas/disciplinas para os selects sÃ£o carregadas por completo no cliente (padrÃ£o existente; ver ADR 0010).
+- A exportaÃ§Ã£o Ã© CSV local (nÃ£o PDF/servidor) e depende de haver dados carregados.
+- O schema declara o agregado completo como array; a normalizaÃ§Ã£o cobre ambos os formatos, mas o backend deve ser confirmado quanto Ã  forma real.

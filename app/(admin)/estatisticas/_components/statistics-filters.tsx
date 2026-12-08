@@ -38,14 +38,14 @@ export function StatisticsFilters({
   onSubject,
   onExport,
 }: StatisticsFiltersProps) {
-  const yearLabel = schoolYears.find((o) => o.value === schoolYear)?.label ?? "—";
+  const yearLabel = schoolYears.find((o) => o.value === schoolYear)?.label ?? "â€”";
   const trimesterLabel = trimesters.find((o) => o.value === trimester)?.label;
 
   return (
     <div className="flex flex-wrap items-center gap-3">
       <PageContext
-        title="Visão geral"
-        subtitle={trimesterLabel ? `Ano lectivo ${yearLabel} · ${trimesterLabel.toLowerCase()}` : `Ano lectivo ${yearLabel}`}
+        title="VisÃ£o geral"
+        subtitle={trimesterLabel ? `Ano lectivo ${yearLabel} Â· ${trimesterLabel.toLowerCase()}` : `Ano lectivo ${yearLabel}`}
       />
       <FilterSelect label="Ano lectivo" value={schoolYear} options={schoolYears} onChange={onSchoolYear} placeholder="Ano lectivo" />
       <FilterSelect label="Trimestre" value={trimester} options={trimesters} onChange={onTrimester} placeholder="Trimestre" />
@@ -57,7 +57,7 @@ export function StatisticsFilters({
         className="flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"
       >
         <Download className="size-4" />
-        Exportar relatório
+        Exportar relatÃ³rio
       </button>
     </div>
   );

@@ -8,5 +8,5 @@ type StatisticsParams = StatisticsQuery & { page?: number };
 
 export const statisticsStore = createResourceStore<StatisticsDashboard, StatisticsParams>({
   fetchPage: (params, accessToken) => getStatisticsDashboard(params, accessToken),
-  errorMessage: "Não foi possível carregar as estatísticas.",
+  errorMessage: "NÃ£o foi possÃ­vel carregar as estatÃ­sticas.",
 });

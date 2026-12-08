@@ -17,7 +17,7 @@ import { formatGrade, PASS_GRADE } from "@/lib/utils/format-grade";
 export type SubjectAverage = { subject: string; average: number };
 
 const chartConfig = {
-  average: { label: "Média" },
+  average: { label: "MÃ©dia" },
 } satisfies ChartConfig;
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
@@ -33,9 +33,9 @@ export function SubjectAverageChart({
     <section className="flex flex-col gap-5 rounded-lg border bg-card p-6">
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="font-sans text-[15px] font-semibold">Média por disciplina</h2>
+          <h2 className="font-sans text-[15px] font-semibold">MÃ©dia por disciplina</h2>
           <p className="text-xs text-muted-foreground">
-            Escala de 0 a 20 valores — nota mínima de aprovação {formatGrade(passValue)}
+            Escala de 0 a 20 valores â€” nota mÃ­nima de aprovaÃ§Ã£o {formatGrade(passValue)}
           </p>
         </div>
         <ul className="flex items-center gap-3.5 text-[11px] text-neutral">
@@ -48,7 +48,7 @@ export function SubjectAverageChart({
           </li>
           <li className="flex items-center gap-1.5">
             <span className="h-0.5 w-3.5 bg-foreground" />
-            Mínimo
+            MÃ­nimo
           </li>
         </ul>
       </div>
