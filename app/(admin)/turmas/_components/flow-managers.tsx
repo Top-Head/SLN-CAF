@@ -77,13 +77,6 @@ function useTurmaOptions() {
   };
 }
 
-/* ───────────────────────────── Matrículas ───────────────────────────── */
-
-/**
- * Matrículas (`/api/academico/enrollments/`): liga o aluno à turma e ao ano
- * letivo da turma. Só matrículas ATIVA entram em mini-pautas, cálculos e
- * códigos, e cada aluno só pode ter uma ativa.
- */
 export function EnrollmentsManager() {
   const { turmas, options: turmaOptions, loading: turmasLoading } = useTurmaOptions();
   const students = useStudentOptions();
@@ -266,13 +259,6 @@ export function EnrollmentsManager() {
   );
 }
 
-/* ─────────────────────────── Turma-disciplina ─────────────────────────── */
-
-/**
- * Disciplinas por turma (`/api/avaliacoes/turma-disciplinas/`): que professor
- * lecciona cada disciplina em cada turma. É o que dá ao professor acesso à
- * mini-pauta e ao lançamento de notas dessa turma.
- */
 export function TurmaDisciplinasManager() {
   const { turmas, options: turmaOptions, loading: turmasLoading } = useTurmaOptions();
   const subjects = useAllSubjects();
@@ -286,7 +272,6 @@ export function TurmaDisciplinasManager() {
   function payloadOf(values: Record<string, string>) {
     const turma = turmaOf(values.turma);
     if (!turma) throw new Error("Turma não encontrada.");
-    // Fluxo académico: curso, classe e ano letivo têm de ser os da turma.
     return {
       turma: turma.id,
       course: turma.course,
@@ -368,7 +353,6 @@ export function TurmaDisciplinasManager() {
             return "Selecione a turma, a disciplina e o professor.";
           }
           const turma = turmaOf(values.turma);
-          // Só valida contra o plano curricular quando o curso/classe tem plano definido.
           const plan = curriculum.items.filter(
             (c) => turma && c.course === turma.course && c.school_class === turma.school_class,
           );
@@ -391,9 +375,6 @@ export function TurmaDisciplinasManager() {
   );
 }
 
-/* ─────────────────────────── Plano curricular ─────────────────────────── */
-
-/** Plano curricular (`/api/academico/curriculum-subjects/`): disciplinas por curso e classe. */
 export function CurriculumManager() {
   const courses = useAllCourses();
   const classes = useAllSchoolClasses();

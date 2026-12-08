@@ -6,7 +6,6 @@ export type ApiResponse<T> = {
   data: T;
 };
 
-/** Resposta paginada padrão do DRF (`PageNumberPagination`). */
 export type Paginated<T> = {
   count: number;
   next: string | null;
@@ -14,11 +13,6 @@ export type Paginated<T> = {
   results: T[];
 };
 
-/**
- * Normaliza uma listagem para `Paginated<T>`. Alguns endpoints (ex.:
- * `/api/teacher/*`) devolvem uma lista simples ou um único objeto, apesar de
- * o schema os documentar como paginados.
- */
 export function toPaginated<T>(data: unknown): Paginated<T> {
   if (Array.isArray(data)) {
     return { count: data.length, next: null, previous: null, results: data as T[] };
@@ -40,7 +34,6 @@ export function toPaginated<T>(data: unknown): Paginated<T> {
 
 export type QueryValue =string | number | boolean | null | undefined;
 
-/** Acrescenta a query string a `path`, ignorando valores vazios. */
 export function withQuery(
   path: string,
   params: Record<string, QueryValue> = {},
@@ -76,15 +69,10 @@ export type RequestConfig = {
   accessToken?: string;
   cache?: RequestCache;
   fallbackErrorMessage?: string;
-  /** "blob" devolve o corpo binário (ex.: PDF) em vez de JSON. */
   responseType?: "json" | "blob";
   offlineCache?: boolean;
 };
 
-/**
- * Cache de respostas GET usada sem rede (registada pela camada offline, para
- * este módulo não depender do IndexedDB).
- */
 export type ResponseCache = {
   shouldCache(path: string): boolean;
   read(path: string): Promise<{ data: unknown } | undefined>;
@@ -97,7 +85,6 @@ export function setResponseCache(cache: ResponseCache | null) {
   responseCache = cache;
 }
 
-/** Tempo máximo de espera por um GET quando já há uma cópia local. */
 const CACHED_GET_TIMEOUT_MS = 8_000;
 
 type AccessTokenRefresher = () => Promise<string | null>;
@@ -116,7 +103,6 @@ const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL ?? "")
 
 const DEFAULT_ERROR_MESSAGE = "Não foi possível concluir o pedido.";
 
-/** `status` 0 = o pedido nem chegou ao servidor (sem rede, DNS, CORS, timeout). */
 export class ApiError extends Error {
   readonly status: number;
   readonly details: unknown;
@@ -155,11 +141,9 @@ function shouldRefreshAccessToken(status: number, token: string): boolean {
   return false;
 }
 
-/** Página HTML de erro do servidor (ex.: "Server Error (500)" do Django). */
 const looksLikeHtml = (text: string) => /^\s*<(!doctype|html)/i.test(text);
 
 function extractErrorMessage(data: unknown, fallback: string): string {
-  // Nunca mostrar HTML cru ao utilizador.
   if (typeof data === "string" && data.trim() && !looksLikeHtml(data)) return data;
 
   if (!data || typeof data !== "object") return fallback;

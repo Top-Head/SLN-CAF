@@ -1,6 +1,5 @@
 import type { NextConfig } from "next";
 
-/** Versão do build: muda as caches do Service Worker a cada deploy. */
 const buildVersion =
   process.env.NEXT_PUBLIC_BUILD_VERSION ??
   process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ??
@@ -22,7 +21,6 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  /* config options here */
   experimental: {
     agentFeedback: true,
   },

@@ -31,10 +31,6 @@ function formatTime(iso: string | null) {
   });
 }
 
-/**
- * Indicador no cabeçalho: ligação, operações por enviar (`sync_queue`) e
- * operações recusadas pelo servidor, com ações para sincronizar/repetir/descartar.
- */
 export function SyncStatusIndicator() {
   const status = useSyncStatus();
   const [failed, setFailed] = useState<SyncQueueItem[]>([]);

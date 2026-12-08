@@ -24,9 +24,9 @@ export function SearchCard({
         event.preventDefault();
         onSearch(value.trim());
       }}
-      className="flex min-h-[74px] items-center gap-4 rounded-lg border bg-card py-3.5 pr-6 pl-6"
+      className="flex min-h-[74px] items-end gap-3 rounded-lg border bg-card px-4 py-3.5 focus-within:border-primary/50 sm:items-center sm:gap-4 sm:px-6"
     >
-      <div className="flex flex-1 flex-col gap-2.5">
+      <div className="flex min-w-0 flex-1 flex-col gap-2.5">
         <label htmlFor={id} className="text-xs font-medium text-[#1e1e1e]">
           Pesquisa
         </label>
@@ -41,10 +41,11 @@ export function SearchCard({
       </div>
       <button
         type="submit"
-        className="flex h-[46px] w-[130px] shrink-0 items-center justify-center gap-2 rounded-md bg-[#1c1d26] text-sm font-medium text-white transition-colors hover:bg-[#1c1d26]/90"
+        aria-label="Pesquisar"
+        className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-md bg-[#1c1d26] text-sm font-medium text-white transition-colors hover:bg-[#1c1d26]/90 sm:h-[46px] sm:w-[130px]"
       >
-        <Search className="size-3.5" />
-        Pesquisar
+        <Search className="size-4 sm:size-3.5" aria-hidden />
+        <span className="hidden sm:inline">Pesquisar</span>
       </button>
     </form>
   );

@@ -2,7 +2,6 @@ import { CloudOff, TriangleAlert } from "lucide-react";
 
 type SyncAware = { _sync?: string; _error?: string | null };
 
-/** Marca um registo com alterações locais ainda não confirmadas pelo servidor. */
 export function SyncBadge({ record }: { record: unknown }) {
   const { _sync, _error } = (record ?? {}) as SyncAware;
   if (_sync === "pending") {

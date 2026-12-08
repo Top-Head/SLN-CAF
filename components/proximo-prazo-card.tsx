@@ -1,13 +1,12 @@
-// components/proximos-prazos-card.tsx
 
 export type PrazoItem = {
   id: string;
-  day: string; // ex: "08"
-  month: string; // ex: "DEZ"
-  title: string; // ex: "Física"
-  subtitle: string; // ex: "10.ª IB · 12.ª IB"
-  daysLeftText: string; // ex: "2 dias"
-  variant: "urgent" | "warning" | "neutral"; // vermelho / amarelo / cinzento
+  day: string;
+  month: string;
+  title: string;
+  subtitle: string;
+  daysLeftText: string;
+  variant: "urgent" | "warning" | "neutral";
 };
 
 type ProximosPrazosCardProps = {
@@ -16,8 +15,7 @@ type ProximosPrazosCardProps = {
 
 export function ProximosPrazosCard({ prazos }: ProximosPrazosCardProps) {
   return (
-    <div className="w-[330px] rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
-      {/* Cabeçalho */}
+    <div className="w-full rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div className="mb-4">
         <h3 className="text-sm font-bold text-gray-900">Próximos prazos</h3>
         <p className="mt-0.5 text-xs text-gray-400">
@@ -25,13 +23,10 @@ export function ProximosPrazosCard({ prazos }: ProximosPrazosCardProps) {
         </p>
       </div>
 
-      {/* Lista de Prazos */}
       <div className="space-y-3">
         {prazos.map((item) => (
           <div key={item.id} className="flex items-center justify-between py-1.5">
-            {/* Bloco de Data + Conteúdo */}
             <div className="flex items-center gap-3">
-              {/* Box da Data */}
               <div className="flex h-10 w-10 shrink-0 flex-col items-center justify-center rounded-lg border border-gray-100 bg-gray-50">
                 <span className="text-xs font-bold leading-none text-gray-900">
                   {item.day}
@@ -41,7 +36,6 @@ export function ProximosPrazosCard({ prazos }: ProximosPrazosCardProps) {
                 </span>
               </div>
 
-              {/* Título e Subtítulo */}
               <div>
                 <h4 className="text-xs font-bold leading-tight text-gray-800">
                   {item.title}
@@ -52,7 +46,6 @@ export function ProximosPrazosCard({ prazos }: ProximosPrazosCardProps) {
               </div>
             </div>
 
-            {/* Crachá dos Dias Restantes */}
             <Badge variant={item.variant}>{item.daysLeftText}</Badge>
           </div>
         ))}

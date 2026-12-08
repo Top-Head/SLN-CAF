@@ -35,7 +35,6 @@ export type FormValues = Record<string, string>;
 
 export type SelectOption = { value: string; label: string };
 
-/** Valor usado no Select para "nenhum" (o Radix não aceita string vazia). */
 export const NONE_VALUE = "__none__";
 
 export type FieldDef = {
@@ -48,11 +47,9 @@ export type FieldDef = {
   min?: number;
   max?: number;
   required?: boolean;
-  /** Ocupa as duas colunas da grelha. */
   wide?: boolean;
   options?: SelectOption[];
   optionsLoading?: boolean;
-  /** Mostra a opção "nenhum" num select opcional. */
   noneLabel?: string;
 };
 
@@ -67,11 +64,8 @@ type ResourceFormDialogProps<T> = {
   fields: FieldDef[];
   emptyValues: FormValues;
   toValues: (item: T) => FormValues;
-  /** Devolve uma mensagem de erro ou `null` se o formulário for válido. */
   validate?: (values: FormValues) => string | null;
-  /** Lança erro para mostrar a mensagem no diálogo. */
   onSubmit: (values: FormValues) => Promise<void>;
-  /** Carrega o detalhe atualizado (GET /{id}/) ao ver/editar. */
   loadItem?: (id: string) => Promise<T>;
   getId?: (item: T) => string;
   renderView?: (item: T) => ReactNode;
@@ -178,7 +172,7 @@ export function ResourceFormDialog<T>({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader className="gap-3 text-left">
           <div className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">

@@ -21,25 +21,25 @@ export function ListHeader({
   addIcon: AddIcon = Plus,
 }: ListHeaderProps) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-4">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
       <h2 className="font-sans text-base font-medium tracking-[0.32px] text-[#1c1d26]">
         {title} ({count.toLocaleString("pt-PT")})
       </h2>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
         {onExport && (
           <button
             type="button"
             onClick={onExport}
-            className="-mr-2 flex h-[39px] items-center gap-2 rounded-md border border-catalog-border bg-card px-4 text-[13px] text-catalog-text transition-colors hover:bg-muted"
+            className="flex h-10 items-center gap-2 rounded-md border border-catalog-border bg-card px-4 text-[13px] text-catalog-text transition-colors hover:bg-muted sm:-mr-2"
           >
-            <Download className="size-4 text-catalog-muted" />
+            <Download className="size-4 text-catalog-muted" aria-hidden />
             Exportar
           </button>
         )}
         <button
           type="button"
           onClick={onFilter}
-          className="flex h-[39px] items-center gap-2 rounded-md border-2 border-[#e0e0e0] px-4 text-sm font-medium text-[#6b6b6b] transition-colors hover:bg-muted"
+          className="flex h-10 items-center gap-2 rounded-md border-2 border-[#e0e0e0] px-4 text-sm font-medium text-[#6b6b6b] transition-colors hover:bg-muted"
         >
           <Image src="/icons/filter.svg" alt="" width={16} height={16} />
           Filtrar
@@ -48,10 +48,10 @@ export function ListHeader({
         <button
           type="button"
           onClick={onAdd}
-          className="flex h-[39px] items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:flex-none sm:px-3 sm:text-xs"
         >
           {addLabel}
-          <AddIcon className={AddIcon === Plus ? "size-3.5" : "size-4"} />
+          <AddIcon className={AddIcon === Plus ? "size-3.5" : "size-4"} aria-hidden />
         </button>
         )}
       </div>

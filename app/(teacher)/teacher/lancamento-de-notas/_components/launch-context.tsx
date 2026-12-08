@@ -60,7 +60,6 @@ type LaunchContextProps = {
   onTrimesterChange: (trimester: Trimester) => void;
 };
 
-/** Identificação da mini-pauta, seletores e prazo do lançamento. */
 export function LaunchContext({
   sheet,
   completeCount,
@@ -168,7 +167,7 @@ export function LaunchContext({
           </p>
         </div>
 
-        <div className="flex w-[220px] flex-col gap-[7px]">
+        <div className="flex w-full flex-col gap-[7px] sm:w-[220px]">
           <p className="flex justify-between text-[11px]">
             <span className="text-catalog-muted">Estudantes completos</span>
             <span className="font-mono font-semibold text-catalog-text">

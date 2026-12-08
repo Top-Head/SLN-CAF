@@ -5,7 +5,6 @@ import type { ProfileField } from "@/types/profile.types";
 type PersonalInfoCardProps = {
   fields: ProfileField[];
   description?: string;
-  /** Sem handler, o botão mantém-se apenas visual (sem endpoint na API). */
   onEdit?: () => void;
 };
 
@@ -38,7 +37,7 @@ export function PersonalInfoCard({
         {rows.map((row, i) => (
           <Fragment key={row[0].label}>
             {i > 0 && <hr className="border-border" />}
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
               {row.map(({ label, value }) => (
                 <div key={label} className="flex min-w-0 flex-col gap-1">
                   <dt className="text-xs text-muted-foreground">{label}</dt>

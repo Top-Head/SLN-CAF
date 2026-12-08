@@ -129,7 +129,6 @@ export function StudentDialog({
 
     try {
       if (mode === "create") {
-        // Offline-first: grava localmente (UUID do cliente) e enfileira o POST.
         await studentOptionsStore.create(payload);
         notify.success(`Estudante ${nome} cadastrado com sucesso.`);
       } else {
@@ -166,7 +165,7 @@ export function StudentDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
+      <DialogContent className="sm:max-w-xl">
         <DialogHeader className="gap-3 text-left">
           <div className="flex items-start gap-3">
             <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-accent text-primary">

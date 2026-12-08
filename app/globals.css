@@ -14,26 +14,20 @@
   --popover: #ffffff;
   --popover-foreground: #1c1c1c;
 
-  /*
-   * Paleta do Colégio Árvore da Felicidade (logótipo):
-   * verde das letras e da copa, quase-preto do contorno, castanho do tronco.
-   */
   --primary: #1b7a34;
   --primary-foreground: #ffffff;
   --secondary: #1f2a22;
   --secondary-foreground: #ffffff;
   --muted: #f5f7f5;
-  --muted-foreground: #8f998f;
+  --muted-foreground: #6a746c;
   --accent: #e3f2e6;
   --accent-foreground: #1b7a34;
   --destructive: #d92d20;
 
-  /* Tons secundários da marca: folha (verde claro) e tronco (castanho) */
   --leaf: #5fae3e;
   --bark: #8a5a2b;
   --bark-soft: #f5ece2;
 
-  /* Negativas, reprovações e erros (nunca a cor primária, que é verde) */
   --negative: #c42746;
   --negative-soft: #fdecef;
 
@@ -46,7 +40,6 @@
   --gray-3: #9aa69c;
   --gray-100: #d9d9d9;
 
-  /* Badges de estado e tabelas */
   --pending: #cc7805;
   --pending-soft: #fef3e2;
   --neutral: #6b6b73;
@@ -57,7 +50,6 @@
   --info-soft: #e3edff;
   --table-head: #f8f8fa;
 
-  /* Catálogos com linhas que podem expandir*/
   --catalog-text: #20232d;
   --catalog-muted: #717580;
   --catalog-faint: #9699a2;
@@ -78,7 +70,6 @@
   --attention-surface: #fffaf1;
   --attention-border: #f1e4cd;
 
-  /* Notas: positiva, negativa e células só de leitura */
   --grade-pass: #1a7f45;
   --grade-pass-soft: #e7f6ec;
   --grade-fail: #c42746;
@@ -92,7 +83,6 @@
   --chart-4: #5fae3e;
   --chart-5: #9aa69c;
 
-  /* Navegação lateral */
   --sidebar: #0f2318;
   --sidebar-foreground: #aebdb2;
   --sidebar-primary: #1b7a34;
@@ -226,8 +216,6 @@
   }
 }
 
-/* fazer o hide do srcollbar no navegador */
-
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -235,4 +223,142 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(a, button, input, select, textarea, summary, [role="button"], [role="tab"], [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+:where(a, button, input, select, textarea, label, [role="button"]) {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .table-stack table,
+  .table-stack tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .table-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .table-stack tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.75rem 0;
+  }
+
+  .table-stack tbody tr {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.75rem 1rem;
+    background: var(--card);
+  }
+
+  .table-stack tbody tr:last-child {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table-stack tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 2.25rem;
+    padding: 0.25rem 0 !important;
+    text-align: right;
+    white-space: normal;
+    width: auto !important;
+    overflow-wrap: anywhere;
+  }
+
+  .table-stack tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    max-width: 45%;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted-foreground);
+  }
+
+  .table-stack tbody td:not([data-label])::before,
+  .table-stack tbody td[data-label=""]::before,
+  .table-stack tbody td[data-primary]::before,
+  .table-stack tbody td[colspan]::before {
+    content: none;
+  }
+
+  .table-stack tbody td[data-primary] {
+    order: -1;
+    justify-content: flex-start;
+    text-align: left;
+    font-size: 14px;
+    font-weight: 600;
+    padding-bottom: 0.5rem !important;
+  }
+
+  .table-stack tbody td[data-actions] {
+    justify-content: flex-end;
+    border-top: 1px solid var(--border);
+    margin-top: 0.5rem;
+    padding-top: 0.75rem !important;
+  }
+
+  .table-stack tbody td[colspan] {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .table-stack tbody tr:has(> td[colspan]) {
+    border-style: dashed;
+  }
+
+  .table-stack [data-stack-hide] {
+    display: none !important;
+  }
 }

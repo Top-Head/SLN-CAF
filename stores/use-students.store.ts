@@ -10,10 +10,6 @@ import type {
 import { createEntityListStore } from "@/stores/create-entity-list-store";
 import { studentOptionsStore } from "@/stores/use-student-options.store";
 
-/**
- * Listagem e detalhe de estudantes, servidos pela tabela local `students`
- * (offline-first; ver `studentOptionsStore`).
- */
 const entities = createEntityListStore<Student, StudentListParams>({
   resource: studentOptionsStore,
   fetchOne: getStudentById,

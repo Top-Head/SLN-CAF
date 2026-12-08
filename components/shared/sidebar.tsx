@@ -1,49 +1,112 @@
 "use client";
 
+import { XIcon } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Dialog as DialogPrimitive } from "radix-ui";
+import { useEffect } from "react";
 
 import { getNavigation, isActiveRoute, type Role } from "@/constants/navigation";
 import { cn } from "@/lib/utils";
 
+import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "./mobile-nav";
+
 type SidebarProps = {
   role?: Role;
-  /** Conteúdo fixo no fundo da navegação (ex.: estado do lançamento). */
   footer?: React.ReactNode;
 };
 
 export function Sidebar({ role = "admin", footer }: SidebarProps) {
   const pathname = usePathname();
+  const open = useMobileNavOpen();
+
+  useEffect(() => {
+    mobileNav.close();
+  }, [pathname]);
+
+  useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onChange = (event: MediaQueryListEvent) => {
+      if (event.matches) mobileNav.close();
+    };
+    desktop.addEventListener("change", onChange);
+    return () => desktop.removeEventListener("change", onChange);
+  }, []);
+
+  return (
+    <>
+      <aside
+        aria-label="Navegação principal"
+        className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto bg-sidebar px-7 py-7 scrollbar-none lg:flex xl:w-72.5 xl:px-8.5"
+      >
+        <SidebarContent role={role} pathname={pathname} footer={footer} />
+      </aside>
+
+      <DialogPrimitive.Root open={open} onOpenChange={mobileNav.set}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 lg:hidden" />
+          <DialogPrimitive.Content
+            id={MOBILE_NAV_ID}
+            aria-describedby={undefined}
+            className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,86vw)] flex-col overflow-y-auto bg-sidebar px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-xl outline-none scrollbar-none data-[state=closed]:animate-out data-[state=closed]:slide-out-to-left data-[state=open]:animate-in data-[state=open]:slide-in-from-left lg:hidden"
+          >
+            <DialogPrimitive.Title className="sr-only">Menu de navegação</DialogPrimitive.Title>
+            <DialogPrimitive.Close
+              aria-label="Fechar menu"
+              className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-md text-sidebar-foreground transition-colors hover:bg-sidebar-accent hover:text-white"
+            >
+              <XIcon className="size-5" />
+            </DialogPrimitive.Close>
+            <SidebarContent role={role} pathname={pathname} footer={footer} compact />
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+    </>
+  );
+}
+
+function SidebarContent({
+  role,
+  pathname,
+  footer,
+  compact = false,
+}: {
+  role: Role;
+  pathname: string;
+  footer?: React.ReactNode;
+  compact?: boolean;
+}) {
   const navigation = getNavigation(role);
 
   return (
-    <aside className="sticky top-0 hidden h-screen w-72.5 shrink-0 flex-col overflow-y-auto bg-sidebar scrollbar-none px-8.5 py-7 lg:flex">
-      <div className="flex items-center gap-3">
+    <>
+      <div className="flex items-center gap-3 pr-10 lg:pr-0">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1">
           <Image
             src="/logo/colegio-arvore-da-felicidade.png"
-            alt="Colégio Árvore da Felicidade"
+            alt=""
             width={36}
             height={36}
-            priority
+            priority={!compact}
           />
         </span>
         <div className="flex flex-col gap-1">
           <span className="text-xl font-bold text-white">SLN CAF</span>
-          <span className="text-xs text-muted-foreground">
-            Lançamento de Notas
-          </span>
+          <span className="text-xs text-sidebar-muted">Lançamento de Notas</span>
         </div>
       </div>
 
-      <nav className="flex flex-col gap-5.5 pt-17">
+      <nav aria-label="Menu" className={cn("flex flex-col gap-5.5", compact ? "pt-8" : "pt-14")}>
         {navigation.map((group) => (
           <div key={group.label} className="flex flex-col gap-2">
-            <span className="text-[10px] font-medium tracking-[0.8px] text-sidebar-muted uppercase">
+            <span
+              id={`nav-${compact ? "m" : "d"}-${group.label}`}
+              className="text-[10px] font-medium tracking-[0.8px] text-sidebar-muted uppercase"
+            >
               {group.label}
             </span>
-            <ul className="flex flex-col">
+            <ul aria-labelledby={`nav-${compact ? "m" : "d"}-${group.label}`} className="flex flex-col gap-0.5">
               {group.items.map(({ title, href, icon: Icon }) => {
                 const active = isActiveRoute(pathname, href);
 
@@ -52,14 +115,15 @@ export function Sidebar({ role = "admin", footer }: SidebarProps) {
                     <Link
                       href={href}
                       aria-current={active ? "page" : undefined}
+                      onClick={() => mobileNav.close()}
                       className={cn(
-                        "flex h-11 items-center gap-3 rounded-sm px-4 text-[13px] whitespace-nowrap transition-colors",
+                        "flex h-11 items-center gap-3 rounded-md px-4 text-[13px] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sidebar-ring",
                         active
-                          ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                          ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
                           : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
                       )}
                     >
-                      <Icon className="size-4" />
+                      <Icon className="size-4 shrink-0" aria-hidden />
                       {title}
                     </Link>
                   </li>
@@ -75,6 +139,6 @@ export function Sidebar({ role = "admin", footer }: SidebarProps) {
       <span className={cn("text-[10px] text-sidebar-muted", footer ? "pt-4" : "mt-auto pt-10")}>
         Colégio Árvore da Felicidade
       </span>
-    </aside>
+    </>
   );
 }

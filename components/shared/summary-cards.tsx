@@ -8,7 +8,6 @@ import { TONES, type Tone } from "./tone";
 export type SummaryStat = {
   label: string;
   value: number | string;
-  /** Caminho de uma imagem em /public ou um ícone do lucide. */
   icon: string | LucideIcon;
   avatar?: boolean;
   tone?: Tone;
@@ -27,15 +26,15 @@ export function SummaryCards({ stats, className }: SummaryCardsProps) {
 
 export function StatsCards({ stats, className }: SummaryCardsProps) {
   return (
-    <div className={cn("grid gap-1.5 sm:grid-cols-2 xl:grid-cols-4", className)}>
+    <div className={cn("grid grid-cols-2 gap-2 sm:gap-1.5 xl:grid-cols-4", className)}>
       {stats.map(({ label, value, icon: Icon, avatar, tone = "primary", iconSize = 18, hint }) => (
         <div
           key={label}
-          className="flex min-h-[83px] items-center gap-[22px] rounded-lg border bg-card px-[18px] py-3"
+          className="flex min-h-[83px] min-w-0 flex-col items-start gap-3 rounded-lg border bg-card px-3.5 py-3 sm:flex-row sm:items-center sm:gap-[22px] sm:px-[18px]"
         >
           <div
             className={cn(
-              "flex size-[42px] shrink-0 items-center justify-center overflow-hidden",
+              "flex size-9 shrink-0 items-center justify-center overflow-hidden sm:size-[42px]",
               avatar ? "rounded-full" : cn("rounded-lg", TONES[tone]),
             )}
           >
@@ -47,11 +46,11 @@ export function StatsCards({ stats, className }: SummaryCardsProps) {
                 height={avatar ? 42 : iconSize}
               />
             ) : (
-              <Icon style={{ width: iconSize, height: iconSize }} />
+              <Icon aria-hidden style={{ width: iconSize, height: iconSize }} />
             )}
           </div>
           <div className="flex min-w-0 flex-col gap-1">
-            <span className="truncate text-xs text-muted-foreground">{label}</span>
+            <span className="line-clamp-2 text-xs text-muted-foreground sm:truncate">{label}</span>
             <span className="text-xl font-black leading-none">
               {typeof value === "number" ? value.toLocaleString("pt-PT") : value}
             </span>

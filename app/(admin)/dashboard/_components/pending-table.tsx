@@ -44,8 +44,8 @@ export function PendingTable({ items, total }: PendingTableProps) {
 
   return (
     <section className="overflow-hidden rounded-lg border bg-card">
-      <div className="flex h-[60px] items-center gap-6 border-b px-6">
-        <div role="tablist" className="flex h-full gap-6">
+      <div className="flex h-[60px] items-center gap-6 border-b px-4 sm:px-6">
+        <div role="tablist" className="flex h-full gap-6 overflow-x-auto scrollbar-none">
           {TABS.map(({ key, label, counter }) => {
             const active = tab === key;
             return (
@@ -85,8 +85,8 @@ export function PendingTable({ items, total }: PendingTableProps) {
         </Link>
       </div>
 
-      <div className="px-6 pt-4">
-        <Table>
+      <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+        <Table stack>
           <TableHeader className="[&_tr]:border-0">
             <TableRow className="hover:bg-transparent">
               {[

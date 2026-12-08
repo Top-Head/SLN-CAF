@@ -26,7 +26,6 @@ const typeOf = (e: ExamGrade): ExamType => e.exam_type ?? "SIMPLE";
 const label = (e: ExamGrade) => `exame de ${e.subject_nome} de ${e.student_nome}`;
 const asText = (value?: string | null) => formatDecimal(value).replace("—", "");
 
-/** Valor do select para "usar o tipo configurado para a disciplina". */
 const AUTO_TYPE = "AUTO";
 
 function toPayload(values: Record<string, string>): ExamGradePayload {
@@ -35,8 +34,6 @@ function toPayload(values: Record<string, string>): ExamGradePayload {
     turma_disciplina: values.turma_disciplina.trim(),
   };
   if (values.exam_type === AUTO_TYPE) {
-    // Fluxo académico: sem tipo, a API usa o configurado (SubjectExamRule).
-    // Envia os valores preenchidos: nota única ou NEE + NEO.
     return {
       ...base,
       exam_value: toDecimal(values.exam_value),
@@ -48,14 +45,12 @@ function toPayload(values: Record<string, string>): ExamGradePayload {
   return {
     ...base,
     exam_type: type,
-    // MEC usa as notas escrita (NEE) e oral (NEO); os outros, a nota do exame.
     exam_value: type === "MEC" ? null : toDecimal(values.exam_value),
     nee: type === "MEC" ? toDecimal(values.nee) : null,
     neo: type === "MEC" ? toDecimal(values.neo) : null,
   };
 }
 
-/** Notas de exame — `/api/avaliacoes/exams/`. */
 export function ExamsManager() {
   const { enrollmentOptions, subjectOptions, loading } = useAssessmentOptions();
 

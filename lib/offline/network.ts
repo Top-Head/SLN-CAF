@@ -25,7 +25,6 @@ export const network = {
     attach();
     return online;
   },
-  /** O navegador diz que não há rede: nem vale a pena tentar. */
   isDefinitelyOffline() {
     return typeof navigator !== "undefined" && navigator.onLine === false;
   },

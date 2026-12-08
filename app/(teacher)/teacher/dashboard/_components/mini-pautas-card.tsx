@@ -16,7 +16,7 @@ export function MiniPautasCard({
   footerInfo = "Escola 0–10 até à 6.ª classe · 0–20 a partir da 7.ª",
 }: MiniPautasCardProps) {
   return (
-    <div className=" h-auto w-[700px] rounded-lg border border-[#DEDEE6] bg-white shadow-sm overflow-hidden text-neutral-900">
+    <div className="h-auto w-full rounded-lg border border-[#DEDEE6] bg-white shadow-sm overflow-hidden text-neutral-900">
       <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-100">
         <div>
           <h3 className="text-lg font-bold tracking-tight text-neutral-900">

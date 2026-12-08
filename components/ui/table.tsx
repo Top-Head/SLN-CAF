@@ -3,13 +3,63 @@
 import * as React from "react"
 import { cn } from "@/lib/utils"
 
-function Table({ className, ...props }: React.ComponentProps<"table">) {
+const INDEX_HEADERS = new Set(["n.º", "nº", "n.o", "#", "id"])
+
+function labelCells(table: HTMLTableElement) {
+  const headers = Array.from(table.tHead?.rows[0]?.cells ?? [])
+  if (headers.length === 0) return
+  const labels = headers.map((th) => th.textContent?.trim() ?? "")
+  const primary = labels.findIndex(
+    (label, i) => label !== "" && !INDEX_HEADERS.has(label.toLowerCase()) && !headers[i].hasAttribute("data-stack-hide")
+  )
+  const lastIndex = labels.length - 1
+
+  for (const body of Array.from(table.tBodies)) {
+    for (const row of Array.from(body.rows)) {
+      let column = 0
+      for (const cell of Array.from(row.cells)) {
+        if (cell.colSpan > 1) {
+          column += cell.colSpan
+          continue
+        }
+        const label = labels[column] ?? ""
+        if (!cell.hasAttribute("data-label")) cell.setAttribute("data-label", label)
+        if (INDEX_HEADERS.has(label.toLowerCase()) || headers[column]?.hasAttribute("data-stack-hide")) {
+          cell.setAttribute("data-stack-hide", "")
+        }
+        if (column === primary) cell.setAttribute("data-primary", "")
+        if (column === lastIndex && label === "") cell.setAttribute("data-actions", "")
+        column += 1
+      }
+    }
+  }
+}
+
+function Table({
+  className,
+  stack = false,
+  ...props
+}: React.ComponentProps<"table"> & {
+  stack?: boolean
+}) {
+  const ref = React.useRef<HTMLTableElement>(null)
+
+  React.useLayoutEffect(() => {
+    const table = ref.current
+    if (!stack || !table) return
+    labelCells(table)
+    const observer = new MutationObserver(() => labelCells(table))
+    observer.observe(table, { childList: true, subtree: true, characterData: true })
+    return () => observer.disconnect()
+  }, [stack])
+
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn("relative w-full overflow-x-auto", stack && "table-stack")}
     >
       <table
+        ref={ref}
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
         {...props}

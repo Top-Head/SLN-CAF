@@ -88,7 +88,7 @@ export function PeriodsTable({ periods, today, onAction }: PeriodsTableProps) {
           { key: "scheduled", label: "Agendadas", count: countOf("scheduled"), tone: "info" },
         ]}
       >
-        <label className="ml-auto flex h-9 w-[220px] shrink-0 items-center gap-2 rounded-md border bg-card px-3">
+        <label className="mb-3 flex h-10 w-full shrink-0 items-center gap-2 rounded-md border bg-card px-3 sm:mb-0 sm:ml-auto sm:h-9 sm:w-[220px]">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -103,8 +103,8 @@ export function PeriodsTable({ periods, today, onAction }: PeriodsTableProps) {
         </label>
       </ListTabs>
 
-      <div className="px-6 pt-4">
-        <Table>
+      <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+        <Table stack>
           <ListTableHeader columns={COLUMNS} />
           <TableBody>
             {rows.map((period) => {

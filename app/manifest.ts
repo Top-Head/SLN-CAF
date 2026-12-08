@@ -1,6 +1,5 @@
 import type { MetadataRoute } from "next";
 
-/** Web App Manifest: permite instalar a aplicação (desktop e mobile) e abri-la sem internet. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",

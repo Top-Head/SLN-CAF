@@ -5,16 +5,10 @@ import { setResponseCache } from "@/services/data";
 import { isReplicatedPath } from "./resources";
 import { getDb } from "./session";
 
-/** Endpoints que nunca devem ser servidos a partir da cache. */
 const NEVER_CACHE = [/^\/api\/auth\/(login|logout|refresh|register|password-reset|confirm-password)/];
 
 const MAX_ENTRIES = 300;
 
-/**
- * Endpoints calculados pelo servidor (estatísticas, mini-pautas, dashboard do
- * professor, resultados, …) não têm tabela local: guarda-se a última resposta
- * de cada GET e usa-se quando não há rede (network-first, cache como recurso).
- */
 export function installHttpCache() {
   setResponseCache({
     shouldCache(path) {

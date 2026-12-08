@@ -33,11 +33,6 @@ export function PromotionBadge({ status }: { status?: string | null }) {
   );
 }
 
-/**
- * Decisões de transição/reprovação (Subdirector/Admin) —
- * `/api/avaliacoes/promotion-decisions/`. A API só permite listar,
- * detalhar e registar (sem editar nem eliminar).
- */
 export function PromotionDecisionsManager() {
   const { enrollmentOptions, schoolYearOptions, loading } = useAssessmentOptions({
     decisions: true,

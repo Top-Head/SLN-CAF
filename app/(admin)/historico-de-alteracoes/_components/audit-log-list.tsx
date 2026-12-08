@@ -67,7 +67,6 @@ export function StatusCode({ code }: { code: number | null }) {
   );
 }
 
-/** Histórico de alterações — `GET /api/audit/logs/` com filtros do servidor. */
 export function AuditLogList() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
@@ -155,8 +154,8 @@ export function AuditLogList() {
       )}
 
       <section className="overflow-hidden rounded-lg border bg-card">
-        <div className="px-6 pt-4">
-          <Table>
+        <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+          <Table stack>
             <ListTableHeader columns={COLUMNS} />
             <TableBody>
               {(logs.status === "loading" || logs.status === "idle") &&

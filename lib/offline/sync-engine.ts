@@ -17,15 +17,10 @@ import {
 } from "./resources";
 import { currentAccessToken, getDb, sessionKey } from "./session";
 
-/** Margem para diferenças de relógio entre cliente e servidor no `updated_since`. */
 const CLOCK_SKEW_MS = 5 * 60_000;
-/** Pull periódico dos recursos em uso. */
 const PULL_INTERVAL_MS = 5 * 60_000;
-/** Verificação periódica da fila / da ligação. */
 const TICK_MS = 30_000;
-/** Pull ao abrir um ecrã só se a última tiver mais de isto. */
 const STALE_AFTER_MS = 60_000;
-/** Operações sincronizadas ficam na fila (histórico) durante este tempo. */
 const KEEP_SYNCED_MS = 3 * 24 * 60 * 60_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
 
@@ -70,7 +65,6 @@ function errorText(error: unknown) {
   return error instanceof Error && error.message ? error.message : "Erro desconhecido.";
 }
 
-/** Substitui (recursivamente) todas as ocorrências de `from` por `to`. */
 function replaceId<T>(value: T, from: string, to: string): T {
   if (value === from) return to as T;
   if (Array.isArray(value)) return value.map((item) => replaceId(item, from, to)) as T;
@@ -81,10 +75,6 @@ function replaceId<T>(value: T, from: string, to: string): T {
   }
   return value;
 }
-
-// ---------------------------------------------------------------------------
-// Contadores da fila (para o indicador de estado)
-// ---------------------------------------------------------------------------
 
 function watchQueue() {
   const db = getDb();
@@ -117,10 +107,6 @@ function watchQueue() {
   });
 }
 
-// ---------------------------------------------------------------------------
-// PUSH: envia a sync_queue por ordem cronológica
-// ---------------------------------------------------------------------------
-
 async function send(item: SyncQueueItem, accessToken: string): Promise<unknown> {
   const { path } = OFFLINE_RESOURCES[item.resource];
   const config = { accessToken, offlineCache: false };
@@ -138,11 +124,6 @@ async function send(item: SyncQueueItem, accessToken: string): Promise<unknown> 
   }
 }
 
-/**
- * O servidor ignora o UUID do cliente e atribui o seu: troca o ID local pelo
- * definitivo no registo, nas operações ainda por enviar e em registos locais
- * que o referenciam (ex.: uma nota de uma matrícula criada offline).
- */
 async function remapId(db: OfflineDatabase, resource: ResourceName, localId: string, serverId: string) {
   const tables = [db.sync_queue, db.id_map, ...RESOURCE_NAMES.map((name) => db.records(name))];
 
@@ -206,7 +187,6 @@ async function applySuccess(db: OfflineDatabase, item: SyncQueueItem, result: un
     const local = await table.get(id);
 
     if (later > 0) {
-      // Há mais alterações locais por enviar: o ecrã continua a mostrar a versão local.
       if (server) await table.put({ ...server, ...local, id } as LocalRecord);
       return;
     }
@@ -260,14 +240,12 @@ async function processItem(db: OfflineDatabase, item: SyncQueueItem): Promise<It
       return "ok";
     }
 
-    // Sem rede ou sessão expirada: fica tudo como estava e tenta-se mais tarde.
     if (code === 0 || code === 401) {
       if (code === 0) network.reportFailure();
       await db.sync_queue.update(item.seq!, { status: "pending", lastError: message });
       return "stop";
     }
 
-    // Erro temporário do servidor: backoff exponencial.
     if (code >= 500 || code === 408 || code === 429) {
       const attempts = item.attempts + 1;
       await db.sync_queue.update(item.seq!, {
@@ -279,7 +257,6 @@ async function processItem(db: OfflineDatabase, item: SyncQueueItem): Promise<It
       return "stop";
     }
 
-    // Erro de validação/permissão: repetir não resolve.
     await reject(db, item, message);
     return "rejected";
   }
@@ -303,7 +280,6 @@ async function pushQueue(db: OfflineDatabase): Promise<{ pushed: number; resourc
     if (outcome === "ok") pushed += 1;
   }
 
-  // Histórico curto das operações já confirmadas.
   const cutoff = new Date(Date.now() - KEEP_SYNCED_MS).toISOString();
   await db.sync_queue
     .where("status")
@@ -313,10 +289,6 @@ async function pushQueue(db: OfflineDatabase): Promise<{ pushed: number; resourc
 
   return { pushed, resources };
 }
-
-// ---------------------------------------------------------------------------
-// PULL: pede ao servidor o que mudou desde `last_sync_at`
-// ---------------------------------------------------------------------------
 
 async function pullResource(db: OfflineDatabase, resource: ResourceName): Promise<boolean> {
   const accessToken = currentAccessToken();
@@ -340,7 +312,6 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
 
     const table = db.records(resource);
     await db.transaction("rw", table, db.sync_queue, db.sync_meta, async () => {
-      // Registos com alterações locais por enviar: a versão local ganha até ao push.
       const busy = new Set(
         (
           await db.sync_queue
@@ -362,7 +333,6 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
       for (const row of incoming) {
         const id = row.id as string;
         if (keep(id)) continue;
-        // Tombstones do servidor (pull incremental).
         if (row.deleted === true || row.is_deleted === true || row.deleted_at) {
           toDelete.push(id);
           continue;
@@ -371,7 +341,6 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
       }
 
       if (!delta) {
-        // Snapshot completo: o que não veio foi apagado no servidor.
         const seen = new Set(incoming.map((row) => row.id as string));
         const localIds = (await table.where("_sync").equals("synced").primaryKeys()) as string[];
         for (const id of localIds) if (!seen.has(id) && !keep(id)) toDelete.push(id);
@@ -401,7 +370,6 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
   }
 }
 
-/** Pull de um recurso (com deduplicação de pedidos em curso). */
 function pull(resource: ResourceName): Promise<boolean> {
   const db = getDb();
   if (!db) return Promise.resolve(false);
@@ -413,14 +381,9 @@ function pull(resource: ResourceName): Promise<boolean> {
   return request;
 }
 
-// ---------------------------------------------------------------------------
-// Ronda de sincronização (push + pull), uma de cada vez e um separador de cada vez
-// ---------------------------------------------------------------------------
-
 async function withSyncLock(task: () => Promise<void>) {
   const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
   if (!locks) return task();
-  // Só um separador sincroniza a mesma base de cada vez; os outros saltam a ronda.
   await locks.request(`sln-caf-sync:${sessionKey() ?? "anon"}`, { ifAvailable: true }, async (lock) => {
     if (lock) await task();
   });
@@ -474,7 +437,6 @@ function schedulePush(delay = 300) {
   }, delay);
 }
 
-/** Recupera operações que ficaram "em curso" quando o separador fechou a meio. */
 async function recoverInterrupted() {
   const db = getDb();
   if (!db) return;
@@ -488,7 +450,6 @@ function start() {
 
   network.subscribe((online) => {
     setStatus({ online });
-    // Voltou a ligação: envia a fila e atualiza tudo o que está em uso.
     if (online) void sync({ pullAll: true });
   });
   on("enqueued", () => schedulePush());
@@ -504,7 +465,6 @@ function start() {
     watchQueue();
     if (document.visibilityState === "hidden") return;
     const full = Date.now() - lastFullPull > PULL_INTERVAL_MS;
-    // Também serve de verificação periódica da ligação quando estamos offline.
     if (full || status.pending > 0 || !network.isOnline()) {
       if (full) lastFullPull = Date.now();
       void sync({ pullAll: full || !network.isOnline() });
@@ -518,10 +478,6 @@ export const syncEngine = {
   start,
   sync,
   schedulePush,
-  /**
-   * Marca o recurso como "em uso" e faz pull se os dados locais estiverem
-   * desatualizados (ou se `force`). Resolve com `true` se o pull correu bem.
-   */
   async requestPull(resource: ResourceName, { force = false }: { force?: boolean } = {}) {
     start();
     watchQueue();
@@ -530,13 +486,11 @@ export const syncEngine = {
     if (!force && age < STALE_AFTER_MS) return true;
     return pull(resource);
   },
-  /** O recurso já teve pelo menos um pull com sucesso nesta base local. */
   async hasSynced(resource: ResourceName) {
     const db = getDb();
     if (!db) return false;
     return Boolean((await db.sync_meta.get(resource))?.lastPullAt);
   },
-  /** Volta a tentar as operações recusadas (ex.: depois de corrigir os dados). */
   async retryFailed() {
     const db = getDb();
     if (!db) return;
@@ -549,7 +503,6 @@ export const syncEngine = {
     });
     await sync();
   },
-  /** Descarta as operações recusadas e repõe os dados do servidor. */
   async discardFailed() {
     const db = getDb();
     if (!db) return;

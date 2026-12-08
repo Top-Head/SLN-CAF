@@ -60,7 +60,6 @@ const yesNo = [
 
 const DEFAULT_YEAR = String(new Date().getFullYear());
 
-/** 0 = aplica-se a todos os anos (valor do seed). */
 const isEffectiveYear = (value: string) =>
   /^d+$/.test(value.trim()) && (Number(value) === 0 || (Number(value) >= 2000 && Number(value) <= 2100));
 const yearLabel = (value?: number) => (value ? String(value) : "Sempre");
@@ -69,7 +68,6 @@ const int = (value: string) => (value.trim() === "" ? null : Number(value));
 const isInt = (value: string, min = 0, max = 99) =>
   /^\d+$/.test(value.trim()) && Number(value) >= min && Number(value) <= max;
 const optionalInt = (value: string, min = 0, max = 99) => value.trim() === "" || isInt(value, min, max);
-/** Peso: decimal entre 0 e 1 com até duas casas (ex.: 0,4). */
 const isWeight = (value: string) => /^(0([.,]\d{1,2})?|1([.,]0{1,2})?)$/.test(value.trim());
 
 const effectiveFrom = {
@@ -84,9 +82,6 @@ const effectiveFrom = {
   placeholder: "Ex.: 2026 (0 = todos os anos)",
 };
 
-/* ───────────────────────────── Escalas ───────────────────────────── */
-
-/** Escalas de avaliação por intervalo de classes (`/api/avaliacoes/grading-scales/`). */
 export function GradingScalesManager() {
   const label = (s: GradingScale) => `${s.class_min}.ª–${s.class_max}.ª classe`;
   const toPayload = (v: Record<string, string>): GradingScalePayload => ({
@@ -195,9 +190,6 @@ export function GradingScalesManager() {
   );
 }
 
-/* ─────────────────────────── Regras por classe ─────────────────────────── */
-
-/** Regras de avaliação por classe (`/api/avaliacoes/class-rules/`). */
 export function ClassRulesManager() {
   const subjects = useAllSubjects();
   const subjectOptions = subjects.items
@@ -353,9 +345,6 @@ export function ClassRulesManager() {
   );
 }
 
-/* ─────────────────────────── Exame por disciplina ─────────────────────────── */
-
-/** Tipo de exame por disciplina e classe (`/api/avaliacoes/subject-exam-rules/`). */
 export function SubjectExamRulesManager() {
   const subjects = useAllSubjects();
   const subjectOptions = subjects.items

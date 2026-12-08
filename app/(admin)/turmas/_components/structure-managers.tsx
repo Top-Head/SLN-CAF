@@ -208,7 +208,6 @@ function parseYear(value: string) {
   return Number.isInteger(year) && year >= 2000 && year <= 2100 ? year : null;
 }
 
-/** A API só permite listar, detalhar e criar anos letivos. */
 export function SchoolYearsManager() {
   return (
     <ResourceManager<SchoolYear>
@@ -283,7 +282,6 @@ export function SchoolYearsManager() {
           if (inicio === null || fim === null) {
             return "Indique anos válidos entre 2000 e 2100.";
           }
-          // Fluxo académico: o ano letivo termina sempre no ano seguinte.
           if (fim !== inicio + 1) {
             return `O ano de fim deve ser ${inicio + 1} (ano de início + 1).`;
           }
