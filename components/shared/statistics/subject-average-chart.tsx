@@ -17,32 +17,38 @@ import { formatGrade, PASS_GRADE } from "@/lib/utils/format-grade";
 export type SubjectAverage = { subject: string; average: number };
 
 const chartConfig = {
-  average: { label: "MÃ©dia" },
+  average: { label: "Média" },
 } satisfies ChartConfig;
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
 
-export function SubjectAverageChart({ data }: { data: SubjectAverage[] }) {
+export function SubjectAverageChart({
+  data,
+  passValue = PASS_GRADE,
+}: {
+  data: SubjectAverage[];
+  passValue?: number;
+}) {
   return (
     <section className="flex flex-col gap-5 rounded-lg border bg-card p-6">
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <h2 className="font-sans text-[15px] font-semibold">MÃ©dia por disciplina</h2>
+          <h2 className="font-sans text-[15px] font-semibold">Média por disciplina</h2>
           <p className="text-xs text-muted-foreground">
-            Escala de 0 a 20 valores Â· nota mÃ­nima de aprovaÃ§Ã£o {PASS_GRADE}
+            Escala de 0 a 20 valores — nota mínima de aprovação {formatGrade(passValue)}
           </p>
         </div>
         <ul className="flex items-center gap-3.5 text-[11px] text-neutral">
           <li className="flex items-center gap-1.5">
-            <span className="size-2.5 rounded-[2px] bg-leaf" />â‰¥ {PASS_GRADE}
+            <span className="size-2.5 rounded-[2px] bg-leaf" />= {formatGrade(passValue)}
           </li>
           <li className="flex items-center gap-1.5">
             <span className="size-2.5 rounded-[2px] bg-negative" />
-            {"<"} {PASS_GRADE}
+            {"<"} {formatGrade(passValue)}
           </li>
           <li className="flex items-center gap-1.5">
             <span className="h-0.5 w-3.5 bg-foreground" />
-            MÃ­nimo
+            Mínimo
           </li>
         </ul>
       </div>
@@ -52,12 +58,12 @@ export function SubjectAverageChart({ data }: { data: SubjectAverage[] }) {
           <CartesianGrid vertical={false} stroke="#ededf1" />
           <XAxis dataKey="subject" tickLine={false} axisLine={false} tickMargin={12} tick={tick} interval={0} />
           <YAxis domain={[0, 20]} ticks={[0, 5, 10, 15, 20]} tickLine={false} axisLine={false} width={28} tick={tick} />
-          <ReferenceLine y={PASS_GRADE} stroke="var(--foreground)" strokeOpacity={0.6} strokeWidth={1.5} />
+          <ReferenceLine y={passValue} stroke="var(--foreground)" strokeOpacity={0.6} strokeWidth={1.5} />
           <Bar dataKey="average" barSize={34} radius={[4, 4, 0, 0]} isAnimationActive={false}>
             {data.map(({ subject, average }) => (
               <Cell
                 key={subject}
-                fill={average < PASS_GRADE ? "var(--negative)" : "var(--leaf)"}
+                fill={average < passValue ? "var(--negative)" : "var(--leaf)"}
               />
             ))}
             <LabelList
@@ -73,7 +79,7 @@ export function SubjectAverageChart({ data }: { data: SubjectAverage[] }) {
                     textAnchor="middle"
                     fontSize={11}
                     fontWeight={600}
-                    fill={average < PASS_GRADE ? "var(--negative)" : "var(--foreground)"}
+                    fill={average < passValue ? "var(--negative)" : "var(--foreground)"}
                   >
                     {formatGrade(average)}
                   </text>
