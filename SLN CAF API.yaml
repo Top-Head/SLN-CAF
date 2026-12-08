@@ -848,6 +848,32 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/academico/students/import/:
+    post:
+      operationId: academico_students_import_create
+      description: Cria ou reutiliza o ano letivo, a classe e a turma, cadastra os
+        alunos e cria as respetivas matrículas. Use dry_run=true para pré-visualizar.
+      summary: Importar alunos de um ficheiro .xlsx
+      tags:
+      - Alunos
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/StudentImportUpload'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/StudentImportUpload'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StudentImportResult'
+          description: ''
   /api/academico/subjects/:
     get:
       operationId: academico_subjects_list
@@ -6301,6 +6327,59 @@ components:
       - turma
       - updated_at
       - value
+    StudentImportResult:
+      type: object
+      properties:
+        message:
+          type: string
+        dry_run:
+          type: boolean
+        metadata:
+          type: object
+          additionalProperties: {}
+        summary:
+          type: object
+          additionalProperties: {}
+        warnings:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+        errors:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - dry_run
+      - errors
+      - message
+      - metadata
+      - summary
+      - warnings
+    StudentImportUpload:
+      type: object
+      properties:
+        file:
+          type: string
+          format: uri
+        school_year:
+          type: string
+        course:
+          type: string
+        school_class:
+          type: integer
+        turma:
+          type: string
+          maxLength: 20
+        dry_run:
+          type: boolean
+          default: false
+        replace_active_enrollment:
+          type: boolean
+          default: false
+      required:
+      - file
     Subject:
       type: object
       properties:
