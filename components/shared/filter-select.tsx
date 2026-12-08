@@ -10,13 +10,21 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
+type FilterSelectOption = { label: string; value: string };
+
 type FilterSelectProps = {
   label: string;
   value: string;
-  options: string[];
+  options: string[] | FilterSelectOption[];
   onChange: (value: string) => void;
   icon?: LucideIcon;
+  placeholder?: string;
+  disabled?: boolean;
 };
+
+function normalize(options: string[] | FilterSelectOption[]): FilterSelectOption[] {
+  return options.map((o) => (typeof o === "string" ? { label: o, value: o } : o));
+}
 
 export function FilterSelect({
   label,
@@ -24,22 +32,28 @@ export function FilterSelect({
   options,
   onChange,
   icon: Icon,
+  placeholder,
+  disabled,
 }: FilterSelectProps) {
+  const normalized = normalize(options);
+  const selected = normalized.find((o) => o.value === value);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={label}
-        className="flex h-10 shrink-0 items-center gap-2 rounded-md border bg-card pr-3 pl-3.5 text-[13px] text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted"
+        disabled={disabled}
+        className="flex h-10 shrink-0 items-center gap-2 rounded-md border bg-card pr-3 pl-3.5 text-[13px] text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted disabled:opacity-50"
       >
         {Icon && <Icon className="size-4 text-muted-foreground" />}
-        {value}
+        {selected?.label ?? placeholder ?? label}
         <ChevronDown className="size-4 text-muted-foreground" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuRadioGroup value={value} onValueChange={onChange}>
-          {options.map((option) => (
-            <DropdownMenuRadioItem key={option} value={option} className="text-[13px]">
-              {option}
+          {normalized.map((option) => (
+            <DropdownMenuRadioItem key={option.value} value={option.value} className="text-[13px]">
+              {option.label}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>

@@ -1402,6 +1402,7 @@ paths:
               $ref: '#/components/schemas/PasswordResetConfirm'
         required: true
       security:
+      - bearerAuth: []
       - {}
       responses:
         '200':
@@ -1428,6 +1429,7 @@ paths:
               $ref: '#/components/schemas/Login'
         required: true
       security:
+      - bearerAuth: []
       - {}
       responses:
         '200':
@@ -1457,6 +1459,7 @@ paths:
               $ref: '#/components/schemas/Refresh'
         required: true
       security:
+      - bearerAuth: []
       - {}
       responses:
         '200':
@@ -1483,6 +1486,7 @@ paths:
               $ref: '#/components/schemas/PasswordResetRequest'
         required: true
       security:
+      - bearerAuth: []
       - {}
       responses:
         '200':
@@ -1510,6 +1514,7 @@ paths:
               $ref: '#/components/schemas/Refresh'
         required: true
       security:
+      - bearerAuth: []
       - {}
       responses:
         '200':
@@ -2610,6 +2615,213 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TrimesterResult'
+          description: ''
+  /api/avaliacoes/statistics/:
+    get:
+      operationId: avaliacoes_statistics_list
+      description: Indicadores agregados para o dashboard de estatísticas.
+      summary: Dashboard completo de estatísticas
+      parameters:
+      - in: query
+        name: school_year
+        schema:
+          type: string
+          format: uuid
+        description: Ano letivo. Se omitido, usa o mais recente.
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por disciplina.
+      - in: query
+        name: trimester
+        schema:
+          type: string
+          format: uuid
+        description: Trimestre. Se omitido, usa o último trimestre do ano letivo.
+      - in: query
+        name: turma
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por turma.
+      tags:
+      - Estatísticas
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StatisticsDashboard'
+          description: ''
+  /api/avaliacoes/statistics/approval_rate/:
+    get:
+      operationId: avaliacoes_statistics_approval_rate_retrieve
+      description: Indicadores agregados para o dashboard de estatísticas.
+      summary: Taxa de aprovação
+      parameters:
+      - in: query
+        name: school_year
+        schema:
+          type: string
+          format: uuid
+        description: Ano letivo. Se omitido, usa o mais recente.
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por disciplina.
+      - in: query
+        name: trimester
+        schema:
+          type: string
+          format: uuid
+        description: Trimestre. Se omitido, usa o último trimestre do ano letivo.
+      - in: query
+        name: turma
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por turma.
+      tags:
+      - Estatísticas
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsApprovalRateDashboard'
+          description: ''
+  /api/avaliacoes/statistics/class_performance/:
+    get:
+      operationId: avaliacoes_statistics_class_performance_retrieve
+      description: Indicadores agregados para o dashboard de estatísticas.
+      summary: Desempenho por turma
+      parameters:
+      - in: query
+        name: school_year
+        schema:
+          type: string
+          format: uuid
+        description: Ano letivo. Se omitido, usa o mais recente.
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por disciplina.
+      - in: query
+        name: trimester
+        schema:
+          type: string
+          format: uuid
+        description: Trimestre. Se omitido, usa o último trimestre do ano letivo.
+      - in: query
+        name: turma
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por turma.
+      tags:
+      - Estatísticas
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsClassPerformanceDashboard'
+          description: ''
+  /api/avaliacoes/statistics/subjects/:
+    get:
+      operationId: avaliacoes_statistics_subjects_retrieve
+      description: Indicadores agregados para o dashboard de estatísticas.
+      summary: Média por disciplina
+      parameters:
+      - in: query
+        name: school_year
+        schema:
+          type: string
+          format: uuid
+        description: Ano letivo. Se omitido, usa o mais recente.
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por disciplina.
+      - in: query
+        name: trimester
+        schema:
+          type: string
+          format: uuid
+        description: Trimestre. Se omitido, usa o último trimestre do ano letivo.
+      - in: query
+        name: turma
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por turma.
+      tags:
+      - Estatísticas
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsSubjects'
+          description: ''
+  /api/avaliacoes/statistics/summary/:
+    get:
+      operationId: avaliacoes_statistics_summary_retrieve
+      description: Indicadores agregados para o dashboard de estatísticas.
+      summary: Contadores do dashboard
+      parameters:
+      - in: query
+        name: school_year
+        schema:
+          type: string
+          format: uuid
+        description: Ano letivo. Se omitido, usa o mais recente.
+      - in: query
+        name: subject
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por disciplina.
+      - in: query
+        name: trimester
+        schema:
+          type: string
+          format: uuid
+        description: Trimestre. Se omitido, usa o último trimestre do ano letivo.
+      - in: query
+        name: turma
+        schema:
+          type: string
+          format: uuid
+        description: Filtra por turma.
+      tags:
+      - Estatísticas
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StatisticsSummary'
           description: ''
   /api/avaliacoes/subject-exam-rules/:
     get:
@@ -5601,6 +5813,312 @@ components:
       - ano_fim
       - ano_inicio
       - id
+    StatisticsApprovalRate:
+      type: object
+      properties:
+        approved:
+          type: integer
+        reproved:
+          type: integer
+        unassessed:
+          type: integer
+        evaluated:
+          type: integer
+        total:
+          type: integer
+        approved_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        reproved_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+        unassessed_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+      required:
+      - approved
+      - approved_percentage
+      - evaluated
+      - reproved
+      - reproved_percentage
+      - total
+      - unassessed
+      - unassessed_percentage
+    StatisticsApprovalRateDashboard:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/StatisticsFilters'
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        approval_rate:
+          $ref: '#/components/schemas/StatisticsApprovalRate'
+      required:
+      - approval_rate
+      - filters
+      - passing_value
+    StatisticsClassPerformance:
+      type: object
+      properties:
+        turma:
+          type: string
+          format: uuid
+        turma_nome:
+          type: string
+        course_nome:
+          type: string
+        school_class_numero:
+          type: integer
+        students:
+          type: integer
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        approved:
+          type: integer
+        reproved:
+          type: integer
+        unassessed:
+          type: integer
+        approval_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+      required:
+      - approval_rate
+      - approved
+      - average
+      - course_nome
+      - reproved
+      - school_class_numero
+      - students
+      - turma
+      - turma_nome
+      - unassessed
+    StatisticsClassPerformanceDashboard:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/StatisticsFilters'
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        class_performance:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatisticsClassPerformance'
+      required:
+      - class_performance
+      - filters
+      - passing_value
+    StatisticsCounters:
+      type: object
+      properties:
+        students:
+          type: integer
+        assessments:
+          type: integer
+        approved:
+          type: integer
+        reproved:
+          type: integer
+        unassessed:
+          type: integer
+        evaluated:
+          type: integer
+        approval_rate:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,4}(?:\.\d{0,1})?$
+      required:
+      - approval_rate
+      - approved
+      - assessments
+      - evaluated
+      - reproved
+      - students
+      - unassessed
+    StatisticsDashboard:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/StatisticsFilters'
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        counters:
+          $ref: '#/components/schemas/StatisticsCounters'
+        subject_averages:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatisticsSubjectAverage'
+        approval_rate:
+          $ref: '#/components/schemas/StatisticsApprovalRate'
+        class_performance:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatisticsClassPerformance'
+      required:
+      - approval_rate
+      - class_performance
+      - counters
+      - filters
+      - passing_value
+      - subject_averages
+    StatisticsFilters:
+      type: object
+      properties:
+        school_year:
+          $ref: '#/components/schemas/StatisticsSchoolYear'
+        trimester:
+          $ref: '#/components/schemas/StatisticsTrimester'
+        turma:
+          allOf:
+          - $ref: '#/components/schemas/StatisticsTurma'
+          nullable: true
+        subject:
+          allOf:
+          - $ref: '#/components/schemas/StatisticsSubjectFilter'
+          nullable: true
+      required:
+      - school_year
+      - subject
+      - trimester
+      - turma
+    StatisticsSchoolYear:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        ano_inicio:
+          type: integer
+        ano_fim:
+          type: integer
+      required:
+      - ano_fim
+      - ano_inicio
+      - id
+      - label
+    StatisticsSubjectAverage:
+      type: object
+      properties:
+        subject:
+          type: string
+          format: uuid
+        subject_name:
+          type: string
+        average:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+          nullable: true
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        status:
+          type: string
+        students_evaluated:
+          type: integer
+      required:
+      - average
+      - passing_value
+      - status
+      - students_evaluated
+      - subject
+      - subject_name
+    StatisticsSubjectFilter:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+      required:
+      - id
+      - nome
+    StatisticsSubjects:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/StatisticsFilters'
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        subject_averages:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatisticsSubjectAverage'
+      required:
+      - filters
+      - passing_value
+      - subject_averages
+    StatisticsSummary:
+      type: object
+      properties:
+        filters:
+          $ref: '#/components/schemas/StatisticsFilters'
+        passing_value:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,2}(?:\.\d{0,2})?$
+          nullable: true
+        counters:
+          $ref: '#/components/schemas/StatisticsCounters'
+      required:
+      - counters
+      - filters
+      - passing_value
+    StatisticsTrimester:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero:
+          type: integer
+        status:
+          type: string
+      required:
+      - id
+      - numero
+      - status
+    StatisticsTurma:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+        course_nome:
+          type: string
+        school_class_numero:
+          type: integer
+      required:
+      - course_nome
+      - id
+      - nome
+      - school_class_numero
     Status18dEnum:
       enum:
       - APROVADO
