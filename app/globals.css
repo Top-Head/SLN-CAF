@@ -362,3 +362,8 @@ html {
     display: none !important;
   }
 }
+
+html.pull-refresh-enabled,
+html.pull-refresh-enabled body {
+  overscroll-behavior-y: contain;
+}
