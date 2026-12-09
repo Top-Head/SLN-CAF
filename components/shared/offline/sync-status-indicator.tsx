@@ -36,13 +36,20 @@ export function SyncStatusIndicator() {
   const [failed, setFailed] = useState<SyncQueueItem[]>([]);
   const [open, setOpen] = useState(false);
 
-  useEffect(
-    () =>
-      onOfflineEvent("rejected", ({ message }) => {
-        notify.error(`Uma alteração foi recusada pelo servidor: ${message}`);
-      }),
-    [],
-  );
+  useEffect(() => {
+    const offRejected = onOfflineEvent("rejected", ({ message }) => {
+      notify.error(`Uma alteração foi recusada pelo servidor: ${message}`);
+    });
+    const offConflict = onOfflineEvent("conflict", () => {
+      notify.warning(
+        "Outra pessoa alterou este registo depois de si. Ficou a versão mais recente do servidor.",
+      );
+    });
+    return () => {
+      offRejected();
+      offConflict();
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;

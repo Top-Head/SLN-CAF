@@ -6,6 +6,7 @@ type OfflineEvents = {
   enqueued: void;
   synced: { pushed: number; resources: ResourceName[] };
   rejected: { resource: ResourceName; action: string; message: string };
+  conflict: { resource: ResourceName; action: string; message: string };
 };
 
 type Handler<K extends keyof OfflineEvents> = (payload: OfflineEvents[K]) => void;

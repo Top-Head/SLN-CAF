@@ -3317,6 +3317,67 @@ paths:
       responses:
         '204':
           description: No response body
+  /api/sync/pull/:
+    get:
+      operationId: sync_pull_retrieve
+      description: Devolve os registos criados, alterados ou eliminados (soft delete)
+        desde o timestamp since. O cliente deve guardar o server_time devolvido e
+        usá-lo como since na próxima chamada.
+      summary: Receber novidades desde a última sincronização
+      parameters:
+      - in: query
+        name: entities
+        schema:
+          type: string
+        description: Lista separada por vírgulas; sem valor devolve todas as entidades.
+      - in: query
+        name: since
+        schema:
+          type: string
+          format: date-time
+        description: Timestamp ISO 8601 da última sincronização.
+      tags:
+      - Sincronização
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncPullResponse'
+          description: ''
+  /api/sync/push/:
+    post:
+      operationId: sync_push_create
+      description: Recebe uma lista de criações, edições e remoções feitas offline.
+        Cada operação tem um operation_id idempotente. Os conflitos são resolvidos
+        por last-write-wins com base no client_updated_at; se o registo do servidor
+        for mais recente, a operação devolve conflito.
+      summary: Receber operações offline
+      tags:
+      - Sincronização
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SyncPushRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/SyncPushRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/SyncPushRequest'
+        required: true
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncPushResponse'
+          description: ''
   /api/teacher/dashboard/:
     get:
       operationId: teacher_dashboard_list
@@ -3499,32 +3560,6 @@ components:
       - expires_at
       - grades
       - student
-    ActionEnum:
-      enum:
-      - CREATE
-      - UPDATE
-      - DELETE
-      - LOGIN
-      - LOGIN_FAILED
-      - LOGOUT
-      - REFRESH
-      - REGISTER
-      - PASSWORD_RESET
-      - VALIDATE
-      - OTHER
-      type: string
-      description: |-
-        * `CREATE` - Criação
-        * `UPDATE` - Atualização
-        * `DELETE` - Eliminação
-        * `LOGIN` - Início de sessão
-        * `LOGIN_FAILED` - Tentativa de início de sessão falhada
-        * `LOGOUT` - Fim de sessão
-        * `REFRESH` - Renovação de token
-        * `REGISTER` - Registo
-        * `PASSWORD_RESET` - Recuperação de password
-        * `VALIDATE` - Validação
-        * `OTHER` - Outra ação
     ActividadeRecente:
       type: object
       properties:
@@ -3761,7 +3796,7 @@ components:
           readOnly: true
         action:
           allOf:
-          - $ref: '#/components/schemas/ActionEnum'
+          - $ref: '#/components/schemas/AuditLogActionEnum'
           readOnly: true
         entity:
           type: string
@@ -3811,6 +3846,32 @@ components:
       - user_agent
       - user_role
       - user_username
+    AuditLogActionEnum:
+      enum:
+      - CREATE
+      - UPDATE
+      - DELETE
+      - LOGIN
+      - LOGIN_FAILED
+      - LOGOUT
+      - REFRESH
+      - REGISTER
+      - PASSWORD_RESET
+      - VALIDATE
+      - OTHER
+      type: string
+      description: |-
+        * `CREATE` - Criação
+        * `UPDATE` - Atualização
+        * `DELETE` - Eliminação
+        * `LOGIN` - Início de sessão
+        * `LOGIN_FAILED` - Tentativa de início de sessão falhada
+        * `LOGOUT` - Fim de sessão
+        * `REFRESH` - Renovação de token
+        * `REGISTER` - Registo
+        * `PASSWORD_RESET` - Recuperação de password
+        * `VALIDATE` - Validação
+        * `OTHER` - Outra ação
     BlankEnum:
       enum:
       - ''
@@ -4043,6 +4104,42 @@ components:
         * `TRANSFERIDA` - Transferida
         * `CONCLUIDA` - Concluída
         * `ANULADA` - Anulada
+    EntityEnum:
+      enum:
+      - course
+      - school_class
+      - school_year
+      - subject
+      - curriculum_subject
+      - turma
+      - student
+      - enrollment
+      - turma_disciplina
+      - trimester
+      - grading_scale
+      - class_rule
+      - subject_exam_rule
+      - grade
+      - exam_grade
+      - promotion_decision
+      type: string
+      description: |-
+        * `course` - course
+        * `school_class` - school_class
+        * `school_year` - school_year
+        * `subject` - subject
+        * `curriculum_subject` - curriculum_subject
+        * `turma` - turma
+        * `student` - student
+        * `enrollment` - enrollment
+        * `turma_disciplina` - turma_disciplina
+        * `trimester` - trimester
+        * `grading_scale` - grading_scale
+        * `class_rule` - class_rule
+        * `subject_exam_rule` - subject_exam_rule
+        * `grade` - grade
+        * `exam_grade` - exam_grade
+        * `promotion_decision` - promotion_decision
     ExamDetail:
       type: object
       properties:
@@ -6432,6 +6529,85 @@ components:
         * `SIMPLE` - Exame simples
         * `MEC` - Média de exame escrito e oral (MEC)
         * `EXEMPT` - Sem exame
+    SyncOperationRequest:
+      type: object
+      properties:
+        operation_id:
+          type: string
+          format: uuid
+        entity:
+          $ref: '#/components/schemas/EntityEnum'
+        action:
+          $ref: '#/components/schemas/SyncOperationRequestActionEnum'
+        record_id:
+          type: string
+          format: uuid
+        data: {}
+        client_updated_at:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+      - action
+      - entity
+      - operation_id
+      - record_id
+    SyncOperationRequestActionEnum:
+      enum:
+      - create
+      - update
+      - delete
+      type: string
+      description: |-
+        * `create` - create
+        * `update` - update
+        * `delete` - delete
+    SyncPullResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        since:
+          type: string
+          format: date-time
+        changes:
+          type: object
+          additionalProperties: {}
+      required:
+      - changes
+      - server_time
+      - since
+    SyncPushRequest:
+      type: object
+      properties:
+        device_id:
+          type: string
+          maxLength: 100
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/SyncOperationRequest'
+      required:
+      - operations
+    SyncPushResponse:
+      type: object
+      properties:
+        server_time:
+          type: string
+          format: date-time
+        summary:
+          type: object
+          additionalProperties: {}
+        results:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+      required:
+      - results
+      - server_time
+      - summary
     Teacher:
       type: object
       properties:
