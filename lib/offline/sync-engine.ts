@@ -11,11 +11,21 @@ import { stripMeta } from "./repository";
 import {
   OFFLINE_RESOURCES,
   RESOURCE_NAMES,
+  SYNC_PULL_PATH,
+  SYNC_PUSH_PATH,
   detailPath,
-  supportsDelta,
+  syncEntity,
   type ResourceName,
 } from "./resources";
-import { currentAccessToken, getDb, sessionKey } from "./session";
+import { currentAccessToken, getDb, newId, sessionKey } from "./session";
+import {
+  deviceId,
+  isObject,
+  parsePullChanges,
+  parsePushResults,
+  type OperationResult,
+  type PushOperation,
+} from "./sync-protocol";
 
 const CLOCK_SKEW_MS = 5 * 60_000;
 const PULL_INTERVAL_MS = 5 * 60_000;
@@ -23,6 +33,7 @@ const TICK_MS = 30_000;
 const STALE_AFTER_MS = 60_000;
 const KEEP_SYNCED_MS = 3 * 24 * 60 * 60_000;
 const MAX_BACKOFF_MS = 5 * 60_000;
+const PUSH_BATCH_SIZE = 50;
 
 export type SyncStatus = {
   online: boolean;
@@ -57,6 +68,7 @@ let rerun = false;
 let pushTimer: ReturnType<typeof setTimeout> | null = null;
 let queueSubscription: Subscription | null = null;
 let subscribedDb: OfflineDatabase | null = null;
+let syncEndpoints = { push: true, pull: true };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -262,6 +274,175 @@ async function processItem(db: OfflineDatabase, item: SyncQueueItem): Promise<It
   }
 }
 
+async function applyConflict(db: OfflineDatabase, item: SyncQueueItem, result: OperationResult) {
+  const table = db.records(item.resource);
+  const server = result.record;
+  const message = result.message ?? "O servidor tem uma versão mais recente deste registo.";
+
+  await db.transaction("rw", table, db.sync_queue, async () => {
+    await db.sync_queue.update(item.seq!, {
+      status: "synced",
+      syncedAt: new Date().toISOString(),
+      lastError: `Conflito: ${message}`,
+    });
+
+    const later = await db.sync_queue
+      .where("entityId")
+      .equals(item.entityId)
+      .filter((other) => other.seq !== item.seq && other.status !== "synced")
+      .count();
+    if (later > 0) return;
+
+    if (server && (server.deleted_at || server.is_deleted === true)) {
+      await table.delete(item.entityId);
+      return;
+    }
+    if (server) {
+      await table.put({ ...server, id: item.entityId, _sync: "synced", _deleted: 0, _error: null } as LocalRecord);
+      return;
+    }
+    if (item.action === "create") {
+      await table.update(item.entityId, { _sync: "synced", _error: null });
+      return;
+    }
+    await table.update(item.entityId, { _sync: "synced", _error: null, _deleted: 0 });
+  });
+
+  emit("conflict", { resource: item.resource, action: item.action, message });
+}
+
+async function toOperation(db: OfflineDatabase, item: SyncQueueItem): Promise<PushOperation> {
+  const record = await db.records(item.resource).get(item.entityId);
+  const action = item.action === "replace" ? "update" : item.action;
+  const operation: PushOperation = {
+    operation_id: item.id,
+    entity: syncEntity(item.resource)!,
+    action,
+    record_id: item.entityId,
+    client_updated_at: record?._localUpdatedAt ?? item.createdAt,
+  };
+  if (action !== "delete") operation.data = { ...(item.payload ?? {}), id: item.entityId };
+  return operation;
+}
+
+async function backoff(db: OfflineDatabase, items: SyncQueueItem[], message: string) {
+  await db.transaction("rw", db.sync_queue, async () => {
+    for (const item of items) {
+      const attempts = item.attempts + 1;
+      await db.sync_queue.update(item.seq!, {
+        status: "pending",
+        attempts,
+        lastError: message,
+        nextAttemptAt: Date.now() + Math.min(MAX_BACKOFF_MS, 5_000 * 2 ** attempts),
+      });
+    }
+  });
+}
+
+type BatchOutcome = { ok: number; stop: boolean };
+
+async function processBatch(db: OfflineDatabase, batch: SyncQueueItem[]): Promise<BatchOutcome> {
+  const accessToken = currentAccessToken();
+  if (!accessToken) return { ok: 0, stop: true };
+
+  await db.sync_queue.bulkUpdate(batch.map((item) => ({ key: item.seq!, changes: { status: "processing" as const } })));
+  const operations = await Promise.all(batch.map((item) => toOperation(db, item)));
+
+  let body: unknown;
+  try {
+    body = (
+      await API.post<unknown>(
+        SYNC_PUSH_PATH,
+        { device_id: deviceId(newId), operations },
+        { accessToken, offlineCache: false },
+      )
+    ).data;
+    network.reportSuccess();
+  } catch (error) {
+    const code = error instanceof ApiError ? error.status : 0;
+    const message = errorText(error);
+
+    if (code === 0 || code === 401) {
+      if (code === 0) network.reportFailure();
+      await db.sync_queue.bulkUpdate(
+        batch.map((item) => ({ key: item.seq!, changes: { status: "pending" as const, lastError: message } })),
+      );
+      return { ok: 0, stop: true };
+    }
+    if (code === 404 || code === 405) {
+      syncEndpoints = { ...syncEndpoints, push: false };
+      await db.sync_queue.bulkUpdate(batch.map((item) => ({ key: item.seq!, changes: { status: "pending" as const } })));
+      return { ok: 0, stop: false };
+    }
+    if (code >= 500 || code === 408 || code === 429) {
+      await backoff(db, batch, message);
+      return { ok: 0, stop: true };
+    }
+    if (batch.length > 1) {
+      await db.sync_queue.bulkUpdate(batch.map((item) => ({ key: item.seq!, changes: { status: "pending" as const } })));
+      let ok = 0;
+      for (const item of batch) {
+        const fresh = await db.sync_queue.get(item.seq!);
+        if (!fresh || fresh.status !== "pending") continue;
+        const single = await processBatch(db, [fresh]);
+        ok += single.ok;
+        if (single.stop) return { ok, stop: true };
+      }
+      return { ok, stop: false };
+    }
+    await reject(db, batch[0], message);
+    return { ok: 0, stop: false };
+  }
+
+  const results = parsePushResults(body, operations);
+  const unanswered: SyncQueueItem[] = [];
+  let ok = 0;
+
+  for (const item of batch) {
+    const result = results.get(item.id);
+    const current = await db.sync_queue.get(item.seq!);
+    if (!current || current.status === "failed") continue;
+
+    switch (result?.outcome) {
+      case "ok":
+        await applySuccess(db, item, result.record);
+        ok += 1;
+        break;
+      case "conflict":
+        await applyConflict(db, item, result);
+        ok += 1;
+        break;
+      case "error":
+        await reject(db, item, result.message ?? "Operação recusada pelo servidor.");
+        break;
+      default:
+        unanswered.push(item);
+    }
+  }
+
+  if (unanswered.length > 0) {
+    await backoff(db, unanswered, "O servidor não confirmou esta operação.");
+    return { ok, stop: true };
+  }
+  return { ok, stop: false };
+}
+
+async function nextBatch(db: OfflineDatabase): Promise<SyncQueueItem[]> {
+  const pending = await db.sync_queue.where("status").equals("pending").sortBy("seq");
+  const first = pending[0];
+  if (!first || (first.nextAttemptAt && first.nextAttemptAt > Date.now())) return [];
+  if (!syncEndpoints.push || !syncEntity(first.resource)) return [first];
+
+  const batch: SyncQueueItem[] = [];
+  for (const item of pending) {
+    if (!syncEntity(item.resource)) break;
+    if (item.nextAttemptAt && item.nextAttemptAt > Date.now()) break;
+    batch.push(item);
+    if (batch.length >= PUSH_BATCH_SIZE) break;
+  }
+  return batch;
+}
+
 async function pushQueue(db: OfflineDatabase): Promise<{ pushed: number; resources: Set<ResourceName> }> {
   const resources = new Set<ResourceName>();
   let pushed = 0;
@@ -269,15 +450,21 @@ async function pushQueue(db: OfflineDatabase): Promise<{ pushed: number; resourc
   for (;;) {
     if (!network.isOnline() && network.isDefinitelyOffline()) break;
 
-    const next = await db.sync_queue.where("status").equals("pending").sortBy("seq");
-    const item = next[0];
-    if (!item) break;
-    if (item.nextAttemptAt && item.nextAttemptAt > Date.now()) break;
+    const batch = await nextBatch(db);
+    if (batch.length === 0) break;
 
-    const outcome = await processItem(db, item);
-    if (outcome === "stop") break;
-    resources.add(item.resource);
-    if (outcome === "ok") pushed += 1;
+    if (batch.length === 1 && (!syncEndpoints.push || !syncEntity(batch[0].resource))) {
+      const outcome = await processItem(db, batch[0]);
+      if (outcome === "stop") break;
+      resources.add(batch[0].resource);
+      if (outcome === "ok") pushed += 1;
+      continue;
+    }
+
+    const { ok, stop } = await processBatch(db, batch);
+    batch.forEach((item) => resources.add(item.resource));
+    pushed += ok;
+    if (stop) break;
   }
 
   const cutoff = new Date(Date.now() - KEEP_SYNCED_MS).toISOString();
@@ -290,20 +477,106 @@ async function pushQueue(db: OfflineDatabase): Promise<{ pushed: number; resourc
   return { pushed, resources };
 }
 
-async function pullResource(db: OfflineDatabase, resource: ResourceName): Promise<boolean> {
+async function protectedIds(db: OfflineDatabase, resource: ResourceName, startedIso: string) {
+  const table = db.records(resource);
+  const busy = new Set(
+    (
+      await db.sync_queue
+        .where("status")
+        .anyOf("pending", "processing", "failed")
+        .filter((item) => item.resource === resource)
+        .toArray()
+    ).map((item) => item.entityId),
+  );
+  const touchedAfterStart = new Set(
+    (await table.filter((record) => (record._localUpdatedAt ?? "") > startedIso).primaryKeys()) as string[],
+  );
+  return (id: string) => busy.has(id) || touchedAfterStart.has(id);
+}
+
+async function pullDelta(db: OfflineDatabase, resources: ResourceName[], since: string): Promise<boolean> {
+  const accessToken = currentAccessToken();
+  if (!accessToken) return false;
+  const startedIso = new Date().toISOString();
+  const entities = resources.map((resource) => syncEntity(resource)!).join(",");
+
+  try {
+    const response = await API.get<unknown>(withQuery(SYNC_PULL_PATH, { since, entities }), {
+      accessToken,
+      cache: "no-store",
+      offlineCache: false,
+    });
+    network.reportSuccess();
+    const body = isObject(response.data) ? response.data : {};
+    const serverTime = typeof body.server_time === "string" ? body.server_time : null;
+    const changes = parsePullChanges(body.changes);
+
+    const tables = resources.map((resource) => db.records(resource));
+    await db.transaction("rw", [...tables, db.sync_queue, db.sync_meta], async () => {
+      for (const resource of resources) {
+        const table = db.records(resource);
+        const keep = await protectedIds(db, resource, startedIso);
+        const bucket = changes.get(resource);
+
+        if (bucket) {
+          const toDelete = bucket.deletes.filter((id) => !keep(id));
+          const upserts = bucket.upserts.filter((row) => !keep(row.id as string));
+          const existing = await table.bulkGet(upserts.map((row) => row.id as string));
+          await table.bulkPut(
+            upserts.map((row, index) => ({
+              ...(existing[index] ? stripMeta(existing[index]!) : {}),
+              ...row,
+              id: row.id as string,
+              _sync: "synced",
+              _deleted: 0,
+              _error: null,
+            })) as LocalRecord[],
+          );
+          await table.bulkDelete(toDelete);
+        }
+
+        const meta = await db.sync_meta.get(resource);
+        await db.sync_meta.put({
+          ...(meta ?? { resource }),
+          resource,
+          last_sync_at: serverTime ?? new Date(Date.now() - CLOCK_SKEW_MS).toISOString(),
+          lastPullAt: new Date().toISOString(),
+          lastError: null,
+        });
+      }
+    });
+
+    resources.forEach((resource) => lastPullAt.set(resource, Date.now()));
+    return true;
+  } catch (error) {
+    const code = error instanceof ApiError ? error.status : 0;
+    if (code === 404 || code === 405) {
+      syncEndpoints = { ...syncEndpoints, pull: false };
+      const results = await Promise.all(resources.map((resource) => pullSnapshot(db, resource)));
+      return results.every(Boolean);
+    }
+    if (code === 0) network.reportFailure();
+    for (const resource of resources) {
+      const meta = await db.sync_meta.get(resource);
+      await db.sync_meta.put({ ...(meta ?? { resource, last_sync_at: null }), lastError: errorText(error) });
+    }
+    setStatus({ lastError: errorText(error) });
+    return false;
+  }
+}
+
+async function pullSnapshot(db: OfflineDatabase, resource: ResourceName): Promise<boolean> {
   const accessToken = currentAccessToken();
   if (!accessToken) return false;
 
   const meta = await db.sync_meta.get(resource);
-  const delta = supportsDelta(resource) && Boolean(meta?.last_sync_at);
   const startedAt = Date.now();
   const startedIso = new Date(startedAt).toISOString();
-  const filters = delta ? { updated_since: meta!.last_sync_at } : {};
 
   try {
     const rows = await fetchAllPages(async (page) => {
       const response = await API.get<unknown>(
-        withQuery(OFFLINE_RESOURCES[resource].path, { ...filters, page }),
+        withQuery(OFFLINE_RESOURCES[resource].path, { page }),
         { accessToken, cache: "no-store", offlineCache: false },
       );
       return toPaginated<Record<string, unknown>>(response.data);
@@ -312,19 +585,7 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
 
     const table = db.records(resource);
     await db.transaction("rw", table, db.sync_queue, db.sync_meta, async () => {
-      const busy = new Set(
-        (
-          await db.sync_queue
-            .where("status")
-            .anyOf("pending", "processing", "failed")
-            .filter((item) => item.resource === resource)
-            .toArray()
-        ).map((item) => item.entityId),
-      );
-      const touchedAfterStart = new Set(
-        (await table.filter((record) => (record._localUpdatedAt ?? "") > startedIso).primaryKeys()) as string[],
-      );
-      const keep = (id: string) => busy.has(id) || touchedAfterStart.has(id);
+      const keep = await protectedIds(db, resource, startedIso);
 
       const incoming = rows.filter((row) => typeof row.id === "string");
       const toPut: LocalRecord[] = [];
@@ -340,11 +601,9 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
         toPut.push({ ...row, id, _sync: "synced", _deleted: 0, _error: null });
       }
 
-      if (!delta) {
-        const seen = new Set(incoming.map((row) => row.id as string));
-        const localIds = (await table.where("_sync").equals("synced").primaryKeys()) as string[];
-        for (const id of localIds) if (!seen.has(id) && !keep(id)) toDelete.push(id);
-      }
+      const seen = new Set(incoming.map((row) => row.id as string));
+      const localIds = (await table.where("_sync").equals("synced").primaryKeys()) as string[];
+      for (const id of localIds) if (!seen.has(id) && !keep(id)) toDelete.push(id);
 
       await table.bulkPut(toPut);
       await table.bulkDelete(toDelete);
@@ -370,15 +629,47 @@ async function pullResource(db: OfflineDatabase, resource: ResourceName): Promis
   }
 }
 
-function pull(resource: ResourceName): Promise<boolean> {
+async function pullMany(resources: ResourceName[]): Promise<boolean> {
   const db = getDb();
-  if (!db) return Promise.resolve(false);
-  const existing = pulls.get(resource);
-  if (existing) return existing;
+  if (!db || resources.length === 0) return Boolean(db);
 
-  const request = pullResource(db, resource).finally(() => pulls.delete(resource));
-  pulls.set(resource, request);
-  return request;
+  const waiting: Promise<boolean>[] = [];
+  const todo: ResourceName[] = [];
+  for (const resource of new Set(resources)) {
+    const existing = pulls.get(resource);
+    if (existing) waiting.push(existing);
+    else todo.push(resource);
+  }
+
+  const metas = await db.sync_meta.bulkGet(todo);
+  const groups = new Map<string, ResourceName[]>();
+  const snapshots: ResourceName[] = [];
+  todo.forEach((resource, index) => {
+    const since = metas[index]?.last_sync_at;
+    if (syncEndpoints.pull && syncEntity(resource) && since && metas[index]?.lastPullAt) {
+      groups.set(since, [...(groups.get(since) ?? []), resource]);
+    } else {
+      snapshots.push(resource);
+    }
+  });
+
+  for (const resource of snapshots) {
+    const request = pullSnapshot(db, resource).finally(() => pulls.delete(resource));
+    pulls.set(resource, request);
+    waiting.push(request);
+  }
+  for (const [since, group] of groups) {
+    const request = pullDelta(db, group, since).finally(() => group.forEach((resource) => pulls.delete(resource)));
+    group.forEach((resource) => pulls.set(resource, request));
+    waiting.push(request);
+  }
+
+  const results = await Promise.all(waiting);
+  return results.every(Boolean);
+}
+
+function pull(resource: ResourceName): Promise<boolean> {
+  return pullMany([resource]);
 }
 
 async function withSyncLock(task: () => Promise<void>) {
@@ -400,7 +691,7 @@ async function round(pullAll: boolean) {
       const { pushed, resources } = await pushQueue(db);
       const toPull = new Set<ResourceName>(resources);
       if (pullAll) active.forEach((resource) => toPull.add(resource));
-      await Promise.all([...toPull].map((resource) => pull(resource)));
+      await pullMany([...toPull]);
       if (pushed > 0 || toPull.size > 0) {
         emit("synced", { pushed, resources: [...toPull] });
       }
@@ -519,7 +810,7 @@ export const syncEngine = {
       }
       await db.sync_queue.bulkDelete(failed.map((item) => item.seq!));
     });
-    await Promise.all([...resources].map((resource) => pull(resource)));
+    await pullMany([...resources]);
   },
   async failedItems() {
     const db = getDb();
