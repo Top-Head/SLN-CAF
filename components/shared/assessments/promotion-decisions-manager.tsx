@@ -2,7 +2,8 @@
 
 import { CalendarRange, Gavel, MessageSquareText, UserRound } from "lucide-react";
 
-import { ResourceManager } from "@/components/shared/resource/resource-manager";
+import { ResourceManager, type ResourceFilter } from "@/components/shared/resource/resource-manager";
+import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tone";
 import { formatDateTime } from "@/lib/utils/format-date";
@@ -13,6 +14,7 @@ import {
 } from "@/services/promotion-decisions";
 import { promotionDecisionsStore } from "@/stores/use-promotion-decisions.store";
 
+import { distinctOptions } from "./distinct-options";
 import { idField, isUuid } from "./id-field";
 import { PROMOTION_STATUS_LABELS, optionsOf, promotionLabel } from "./labels";
 import { useAssessmentOptions } from "./use-assessment-options";
@@ -42,9 +44,46 @@ export function PromotionDecisionsManager() {
     enrollmentOptions.find((o) => o.value === id)?.label ?? `Matrícula ${id.slice(0, 8)}`;
   const yearOf = (id: string) =>
     schoolYearOptions.find((o) => o.value === id)?.label ?? "—";
+  const enrollments = useAllEnrollments().items;
+  const enrollmentById = new Map(enrollments.map((e) => [e.id, e]));
+  const filters: ResourceFilter<PromotionDecision>[] = [
+    {
+      key: "ano",
+      label: "Ano letivo",
+      allLabel: "Todos os anos",
+      options: [...schoolYearOptions],
+      match: (d, value) => d.school_year === value,
+    },
+    {
+      key: "classe",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: distinctOptions(enrollments, (e) => e.school_class_numero, (e) =>
+        e.school_class_numero ? `${e.school_class_numero}.ª classe` : null,
+      ),
+      match: (d, value) => String(enrollmentById.get(d.enrollment)?.school_class_numero) === value,
+    },
+    {
+      key: "turma",
+      label: "Turma",
+      allLabel: "Todas as turmas",
+      options: distinctOptions(enrollments, (e) => e.turma, (e) =>
+        e.turma_nome ? `${e.school_class_numero ? `${e.school_class_numero}.ª · ` : ""}${e.turma_nome}` : null,
+      ),
+      match: (d, value) => enrollmentById.get(d.enrollment)?.turma === value,
+    },
+    {
+      key: "decisao",
+      label: "Decisão",
+      allLabel: "Todas as decisões",
+      options: optionsOf(PROMOTION_STATUS_LABELS),
+      match: (d, value) => d.status === value,
+    },
+  ];
 
   return (
     <ResourceManager<PromotionDecision>
+      filters={filters}
       title="Decisões de promoção"
       noun="decisões"
       addLabel="Registar decisão"
