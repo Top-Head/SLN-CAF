@@ -16,6 +16,7 @@ import { promotionDecisionsStore } from "@/stores/use-promotion-decisions.store"
 import { idField, isUuid } from "./id-field";
 import { PROMOTION_STATUS_LABELS, optionsOf, promotionLabel } from "./labels";
 import { useAssessmentOptions } from "./use-assessment-options";
+import { compareText } from "@/lib/utils/compare-text";
 
 export const PROMOTION_TONES: Record<string, Tone> = {
   APROVADO: "positive",
@@ -76,7 +77,7 @@ export function PromotionDecisionsManager() {
       ]}
       getLabel={(d) => `decisão de ${studentOf(d.enrollment)}`}
       searchText={(d) => [studentOf(d.enrollment), promotionLabel(d.status), d.reason]}
-      compare={(a, b) => b.created_at.localeCompare(a.created_at)}
+      compare={(a, b) => compareText(b.created_at, a.created_at)}
       dialog={{
         titles: {
           create: "Registar decisão",

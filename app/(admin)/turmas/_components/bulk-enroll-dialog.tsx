@@ -19,6 +19,7 @@ import { matchesSearch } from "@/lib/utils/matches-search";
 import type { Student } from "@/services/students";
 import type { Turma } from "@/services/turmas";
 import { enrollmentsStore } from "@/stores/use-enrollments.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 const turmaLabel = (t: Turma) => (t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome);
 
@@ -43,7 +44,7 @@ export function BulkEnrollDialog({
   );
   const visible = students
     .filter((s) => matchesSearch(query, s.nome, s.numero_processo))
-    .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+    .sort((a, b) => compareText(a.nome, b.nome, "pt"));
   const allVisibleSelected = visible.length > 0 && visible.every((s) => selected.has(s.id));
 
   function toggle(id: string) {
@@ -89,7 +90,7 @@ export function BulkEnrollDialog({
     setSaving(true);
     const chosen = students
       .filter((s) => selected.has(s.id))
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+      .sort((a, b) => compareText(a.nome, b.nome, "pt"));
     let created = 0;
     const failures: string[] = [];
 

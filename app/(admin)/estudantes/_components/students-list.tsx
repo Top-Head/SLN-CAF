@@ -24,6 +24,7 @@ import { turmasStore } from "@/stores/use-turmas.store";
 
 import { StudentDialog } from "./student-dialog";
 import { StudentImportDialog } from "./student-import-dialog";
+import { compareText } from "@/lib/utils/compare-text";
 
 type DialogMode = "create" | "edit" | "view";
 
@@ -85,7 +86,7 @@ export function StudentsList() {
         value: t.id,
         label: [t.school_class_nome, t.nome, t.course_nome].filter(Boolean).join(" · "),
       }))
-      .sort((a, b) => a.label.localeCompare(b.label, "pt", { numeric: true }));
+      .sort((a, b) => compareText(a.label, b.label, "pt", { numeric: true }));
 
     return [
       {

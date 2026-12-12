@@ -20,6 +20,7 @@ import { gradesStore } from "@/stores/use-grades.store";
 import { miniPautasStore } from "@/stores/use-mini-pautas.store";
 
 import { miniPautaHref } from "../../_lib/teacher-api";
+import { compareText } from "@/lib/utils/compare-text";
 
 const COMPONENTS: { key: GradeComponent; field: "mac" | "pp" | "pt"; label: string; hint: string }[] = [
   { key: "MAC", field: "mac", label: "MAC", hint: "Aval. contínua" },
@@ -48,8 +49,8 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
   const options = [...classes.items].sort(
     (a, b) =>
       a.classe - b.classe ||
-      a.turma.localeCompare(b.turma, "pt", { numeric: true }) ||
-      a.disciplina.localeCompare(b.disciplina, "pt"),
+      compareText(a.turma, b.turma, "pt", { numeric: true }) ||
+      compareText(a.disciplina, b.disciplina, "pt"),
   );
   const current = options.find((o) => o.id === selectedId) ?? options[0] ?? null;
   const turmaDisciplinaId = current?.id ?? "";

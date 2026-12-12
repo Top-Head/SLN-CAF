@@ -29,6 +29,7 @@ import {
   type MiniPautaResultFilter,
   type MiniPautaStudent,
 } from "@/services/mini-pautas";
+import { compareText } from "@/lib/utils/compare-text";
 
 const PAGE_SIZE = 8;
 const SEARCH_DELAY_MS = 400;
@@ -105,8 +106,8 @@ export function MiniPautaView() {
   const options = [...classes.items].sort(
     (a, b) =>
       a.classe - b.classe ||
-      a.turma.localeCompare(b.turma, "pt", { numeric: true }) ||
-      a.disciplina.localeCompare(b.disciplina, "pt"),
+      compareText(a.turma, b.turma, "pt", { numeric: true }) ||
+      compareText(a.disciplina, b.disciplina, "pt"),
   );
   const turmaDisciplinaId = selectedId || options[0]?.id || "";
   // "Trimestre aberto": a API devolve 500 sem `trimestre`, por isso o número

@@ -7,6 +7,7 @@ import type { Turma } from "@/services/turmas";
 import { createResourceStore } from "@/stores/create-resource-store";
 import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { turmasStore } from "@/stores/use-turmas.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 /** Matrícula reduzida ao que os filtros offline precisam. */
 type EnrollmentFacts = {
@@ -95,6 +96,6 @@ export const studentOptionsStore = createResourceStore<Student, StudentListParam
     resource: "students",
     filter: matchesFilters,
     searchText: (s) => [s.nome, s.numero_processo],
-    compare: (a, b) => a.nome.localeCompare(b.nome, "pt"),
+    compare: (a, b) => compareText(a.nome, b.nome, "pt"),
   },
 });

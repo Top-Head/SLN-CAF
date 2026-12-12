@@ -10,9 +10,10 @@ import { useAllTurmaDisciplinas } from "@/hooks/academic/use-turma-disciplinas";
 import type { SelectOption } from "@/components/shared/resource/resource-form-dialog";
 
 import { trimesterLabel } from "./labels";
+import { compareText } from "@/lib/utils/compare-text";
 
 const byLabel = (a: SelectOption, b: SelectOption) =>
-  a.label.localeCompare(b.label, "pt", { numeric: true });
+  compareText(a.label, b.label, "pt", { numeric: true });
 
 function addOption(map: Map<string, string>, value: string, label: string) {
   if (value && !map.has(value)) map.set(value, label);

@@ -18,6 +18,7 @@ import {
 import { coursesStore } from "@/stores/use-courses.store";
 import { schoolClassesStore } from "@/stores/use-school-classes.store";
 import { schoolYearsStore } from "@/stores/use-school-years.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 export const schoolClassLabel = (c: Pick<SchoolClass, "numero">) =>
   `${c.numero}.ª classe`;
@@ -43,7 +44,7 @@ export function CoursesManager() {
       ]}
       getLabel={(course) => course.nome}
       searchText={(course) => [course.nome]}
-      compare={(a, b) => a.nome.localeCompare(b.nome, "pt")}
+      compare={(a, b) => compareText(a.nome, b.nome, "pt")}
       dialog={{
         titles: {
           create: "Novo curso",

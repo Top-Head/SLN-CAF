@@ -21,6 +21,7 @@ import {
   toDecimal,
 } from "./labels";
 import { useAssessmentOptions } from "./use-assessment-options";
+import { compareText } from "@/lib/utils/compare-text";
 
 const label = (g: Grade) => `${g.component ?? "MAC"} de ${g.student_nome}`;
 
@@ -98,9 +99,9 @@ export function GradesManager() {
       getLabel={label}
       searchText={(g) => [g.student_nome, g.turma_nome, g.subject_nome]}
       compare={(a, b) =>
-        a.turma_nome.localeCompare(b.turma_nome, "pt", { numeric: true }) ||
-        a.student_nome.localeCompare(b.student_nome, "pt") ||
-        a.subject_nome.localeCompare(b.subject_nome, "pt") ||
+        compareText(a.turma_nome, b.turma_nome, "pt", { numeric: true }) ||
+        compareText(a.student_nome, b.student_nome, "pt") ||
+        compareText(a.subject_nome, b.subject_nome, "pt") ||
         a.trimester_numero - b.trimester_numero
       }
       dialog={{

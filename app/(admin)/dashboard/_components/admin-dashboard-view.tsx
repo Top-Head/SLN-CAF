@@ -11,6 +11,7 @@ import { useTeacherOptions } from "@/hooks/teachers/use-teacher-options";
 
 import { LaunchStatusTable } from "./launch-status-table";
 import { PerformanceChart, type PerformancePoint } from "./performance-chart";
+import { compareText } from "@/lib/utils/compare-text";
 
 const toNumber = (value: string | null | undefined) => {
   const parsed = Number(value);
@@ -55,7 +56,7 @@ export function AdminDashboardView() {
         .sort(
           (a, b) =>
             Number(a.school_class_nome) - Number(b.school_class_nome) ||
-            a.nome.localeCompare(b.nome, "pt"),
+            compareText(a.nome, b.nome, "pt"),
         )
         .map((turma) => ({
           label: `${turma.school_class_nome}.ª ${turma.nome} · ${turma.course_nome}`,
@@ -67,7 +68,7 @@ export function AdminDashboardView() {
   const teacherOptions = useMemo(
     () =>
       [...teachers.items]
-        .sort((a, b) => a.nome.localeCompare(b.nome, "pt"))
+        .sort((a, b) => compareText(a.nome, b.nome, "pt"))
         .map((teacher) => ({ label: teacher.nome, value: teacher.id })),
     [teachers.items],
   );

@@ -38,6 +38,7 @@ import {
 import { turmasStore } from "@/stores/use-turmas.store";
 
 import { schoolClassLabel, schoolYearLabel } from "./structure-managers";
+import { compareText } from "@/lib/utils/compare-text";
 
 const ALL = "Todos";
 const FALLBACK_PAGE_SIZE = 10;
@@ -97,7 +98,7 @@ export function TurmasList() {
 
   const courseOptions = courses.items
     .map((c) => ({ value: c.id, label: c.nome }))
-    .sort((a, b) => a.label.localeCompare(b.label, "pt"));
+    .sort((a, b) => compareText(a.label, b.label, "pt"));
   const classOptions = [...classes.items]
     .sort((a, b) => a.numero - b.numero)
     .map((c) => ({ value: c.id, label: schoolClassLabel(c) }));
@@ -106,7 +107,7 @@ export function TurmasList() {
     .map((y) => ({ value: y.id, label: schoolYearLabel(y) }));
   const teacherOptions = teachers.items
     .map((t) => ({ value: t.id, label: t.nome }))
-    .sort((a, b) => a.label.localeCompare(b.label, "pt"));
+    .sort((a, b) => compareText(a.label, b.label, "pt"));
 
   function setFilter(key: keyof typeof filters, label: string, options: { value: string; label: string }[]) {
     const value = options.find((o) => o.label === label)?.value ?? "";

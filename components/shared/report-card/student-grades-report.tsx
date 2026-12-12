@@ -3,6 +3,7 @@ import type {
   AccessCodeValidation,
   StudentGrade,
 } from "@/services/access-codes";
+import { compareText } from "@/lib/utils/compare-text";
 
 const TRIMESTERS = [1, 2, 3] as const;
 const COMPONENT_ORDER = ["MAC", "PP", "PT"];
@@ -37,7 +38,7 @@ function groupBySubject(grades: StudentGrade[]): SubjectRow[] {
   }
 
   return [...rows.values()].sort((a, b) =>
-    a.subject.localeCompare(b.subject, "pt"),
+    compareText(a.subject, b.subject, "pt"),
   );
 }
 
