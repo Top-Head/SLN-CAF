@@ -8,7 +8,11 @@ import type {
   StudentsState,
 } from "@/services/students";
 import { createEntityListStore } from "@/stores/create-entity-list-store";
-import { studentOptionsStore } from "@/stores/use-student-options.store";
+import {
+  ensureEnrollmentIndex,
+  needsEnrollmentIndex,
+  studentOptionsStore,
+} from "@/stores/use-student-options.store";
 
 const entities = createEntityListStore<Student, StudentListParams>({
   resource: studentOptionsStore,
@@ -43,7 +47,12 @@ function getState(): StudentsState {
 
 async function fetchStudents(params: StudentListParams = {}): Promise<PaginatedStudents | null> {
   const search = params.search?.trim() ?? "";
-  return entities.fetchList({ page: params.page ?? 1, ...(search ? { search } : {}) });
+  if (needsEnrollmentIndex(params)) ensureEnrollmentIndex();
+  return entities.fetchList({
+    ...params,
+    page: params.page ?? 1,
+    search: search || undefined,
+  });
 }
 
 export const studentsStore = {
