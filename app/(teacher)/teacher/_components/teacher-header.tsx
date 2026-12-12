@@ -9,5 +9,5 @@ export function TeacherHeader() {
   const name = user?.name ?? user?.email ?? "Professor";
   const email = user?.email ?? "";
 
-  return <Header user={{ name, email }} hasNotifications role="teacher" />;
+  return <Header user={{ name, email }} role="teacher" />;
 }
