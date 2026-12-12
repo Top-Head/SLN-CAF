@@ -1,5 +1,6 @@
 import { Download, Plus, type LucideIcon } from "lucide-react";
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 type ListHeaderProps = {
   title: string;
@@ -13,6 +14,8 @@ type ListHeaderProps = {
   filterCount?: number;
   onExport?: () => void;
   addIcon?: LucideIcon;
+  /** Botões extra, mostrados antes de "Filtrar" (ex.: Importar). */
+  actions?: ReactNode;
 };
 
 export function ListHeader({
@@ -25,6 +28,7 @@ export function ListHeader({
   filterCount = 0,
   onExport,
   addIcon: AddIcon = Plus,
+  actions,
 }: ListHeaderProps) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
@@ -42,6 +46,7 @@ export function ListHeader({
             Exportar
           </button>
         )}
+        {actions}
         <button
           type="button"
           onClick={onFilter}
