@@ -13,13 +13,17 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { ResourceManager } from "@/components/shared/resource/resource-manager";
+import {
+  ResourceManager,
+  type ResourceFilter,
+} from "@/components/shared/resource/resource-manager";
 import { StatusBadge } from "@/components/shared/status-badge";
 import type { Tone } from "@/components/shared/tone";
 import { useAllCourses } from "@/hooks/academic/use-courses";
 import { useAllCurriculumSubjects } from "@/hooks/academic/use-curriculum-subjects";
 import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 import { useAllSchoolClasses } from "@/hooks/academic/use-school-classes";
+import { useAllSchoolYears } from "@/hooks/academic/use-school-years";
 import { useStudentOptions } from "@/hooks/academic/use-student-options";
 import { useAllSubjects } from "@/hooks/academic/use-subjects";
 import { useAllTurmas } from "@/hooks/academic/use-turmas";
@@ -44,6 +48,7 @@ import { turmaDisciplinasStore } from "@/stores/use-turma-disciplinas.store";
 
 import { BulkEnrollDialog } from "./bulk-enroll-dialog";
 import { compareText } from "@/lib/utils/compare-text";
+import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 
 export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
   ATIVA: "Ativa",
@@ -63,23 +68,49 @@ const statusOptions = (Object.keys(ENROLLMENT_STATUS_LABELS) as EnrollmentStatus
   (value) => ({ value, label: ENROLLMENT_STATUS_LABELS[value] }),
 );
 
-export const turmaOptionLabel = (t: Pick<Turma, "nome" | "school_year_label">) =>
-  t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome;
+export const turmaOptionLabel = (t: Turma) => turmaLabel(t);
 
 const byLabel = (a: { label: string }, b: { label: string }) =>
   compareText(a.label, b.label, "pt", { numeric: true });
 
 function useTurmaOptions() {
   const turmas = useAllTurmas();
+  const classes = useAllSchoolClasses();
+  const classNumber = (t: Turma) => classes.items.find((c) => c.id === t.school_class)?.numero;
   return {
     turmas: turmas.items,
     loading: turmas.status === "loading",
-    options: turmas.items.map((t) => ({ value: t.id, label: turmaOptionLabel(t) })).sort(byLabel),
+    // Classe e ano letivo no nome: só "A" não distingue a 10.ª A da 12.ª A.
+    options: [...turmas.items]
+      .sort(compareTurmas)
+      .map((t) => ({ value: t.id, label: turmaLabel(t, { classNumber: classNumber(t) }) })),
+  };
+}
+
+/** Opções partilhadas pelos filtros das abas (ano letivo, classe, turma, curso, disciplina). */
+function useFilterOptions() {
+  const years = useAllSchoolYears();
+  const classes = useAllSchoolClasses();
+  const courses = useAllCourses();
+  const subjects = useAllSubjects();
+  const { turmas, options: turmaOptions } = useTurmaOptions();
+  return {
+    turmas,
+    turmaOptions,
+    yearOptions: [...years.items]
+      .sort((a, b) => b.ano_inicio - a.ano_inicio)
+      .map((y) => ({ value: y.id, label: `${y.ano_inicio}/${y.ano_fim}` })),
+    classOptions: [...classes.items]
+      .sort((a, b) => a.numero - b.numero)
+      .map((c) => ({ value: c.id, label: `${c.numero}.ª classe` })),
+    courseOptions: courses.items.map((c) => ({ value: c.id, label: c.nome })).sort(byLabel),
+    subjectOptions: subjects.items.map((s) => ({ value: s.id, label: s.nome })).sort(byLabel),
   };
 }
 
 export function EnrollmentsManager() {
   const { turmas, options: turmaOptions, loading: turmasLoading } = useTurmaOptions();
+  const filterOptions = useFilterOptions();
   const students = useStudentOptions();
   const enrollments = useAllEnrollments();
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -91,6 +122,36 @@ export function EnrollmentsManager() {
   const activeStudents = new Set(
     enrollments.items.filter((e) => (e.status ?? "ATIVA") === "ATIVA").map((e) => e.student),
   );
+  const enrollmentFilters: ResourceFilter<Enrollment>[] = [
+    {
+      key: "school_year",
+      label: "Ano letivo",
+      allLabel: "Todos os anos",
+      options: filterOptions.yearOptions,
+      match: (e, value) => e.school_year === value,
+    },
+    {
+      key: "school_class",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: filterOptions.classOptions,
+      match: (e, value) => turmaOf(e.turma)?.school_class === value,
+    },
+    {
+      key: "turma",
+      label: "Turma",
+      allLabel: "Todas as turmas",
+      options: turmaOptions,
+      match: (e, value) => e.turma === value,
+    },
+    {
+      key: "status",
+      label: "Estado",
+      allLabel: "Todos os estados",
+      options: statusOptions,
+      match: (e, value) => (e.status ?? "ATIVA") === value,
+    },
+  ];
 
   return (
     <>
@@ -102,6 +163,7 @@ export function EnrollmentsManager() {
         searchPlaceholder="Pesquise por aluno, n.º de processo ou turma"
         emptyMessage="Ainda não existem matrículas. Matricule os alunos nas turmas para poderem ter notas."
         store={enrollmentsStore}
+        filters={enrollmentFilters}
         toolbar={
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-5 py-3 text-xs text-muted-foreground">
             <span>
@@ -133,7 +195,12 @@ export function EnrollmentsManager() {
               </span>
             ),
           },
-          { label: "Turma", className: "w-[120px]", render: (e) => e.turma_nome },
+          {
+            label: "Turma",
+            className: "w-[150px]",
+            render: (e) =>
+              e.school_class_numero ? `${e.school_class_numero}.ª · ${e.turma_nome}` : e.turma_nome,
+          },
           { label: "Ano letivo", className: "w-[110px]", render: (e) => e.school_year_label },
           {
             label: "Estado",
@@ -146,7 +213,12 @@ export function EnrollmentsManager() {
           },
         ]}
         getLabel={(e) => `a matrícula de ${e.student_nome}`}
-        searchText={(e) => [e.student_nome, e.student_numero_processo, e.turma_nome]}
+        searchText={(e) => [
+          e.student_nome,
+          e.student_numero_processo,
+          e.turma_nome,
+          e.school_class_numero ? `${e.school_class_numero}.ª` : "",
+        ]}
         compare={(a, b) =>
           compareText(a.turma_nome, b.turma_nome, "pt", { numeric: true }) ||
           (a.numero_ordem ?? 9999) - (b.numero_ordem ?? 9999) ||
@@ -265,10 +337,48 @@ export function TurmaDisciplinasManager() {
   const subjects = useAllSubjects();
   const teachers = useTeacherOptions();
   const curriculum = useAllCurriculumSubjects();
+  const filterOptions = useFilterOptions();
 
   const subjectOptions = subjects.items.map((s) => ({ value: s.id, label: s.nome })).sort(byLabel);
   const teacherOptions = teachers.items.map((t) => ({ value: t.id, label: t.nome })).sort(byLabel);
   const turmaOf = (id: string) => turmas.find((t) => t.id === id);
+  const assignmentFilters: ResourceFilter<TurmaDisciplina>[] = [
+    {
+      key: "school_year",
+      label: "Ano letivo",
+      allLabel: "Todos os anos",
+      options: filterOptions.yearOptions,
+      match: (td, value) => td.school_year === value,
+    },
+    {
+      key: "school_class",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: filterOptions.classOptions,
+      match: (td, value) => td.school_class === value,
+    },
+    {
+      key: "turma",
+      label: "Turma",
+      allLabel: "Todas as turmas",
+      options: turmaOptions,
+      match: (td, value) => td.turma === value,
+    },
+    {
+      key: "subject",
+      label: "Disciplina",
+      allLabel: "Todas as disciplinas",
+      options: subjectOptions,
+      match: (td, value) => td.subject === value,
+    },
+    {
+      key: "teacher",
+      label: "Professor",
+      allLabel: "Todos os professores",
+      options: teacherOptions,
+      match: (td, value) => td.teacher === value,
+    },
+  ];
 
   function payloadOf(values: Record<string, string>) {
     const turma = turmaOf(values.turma);
@@ -285,13 +395,14 @@ export function TurmaDisciplinasManager() {
 
   return (
     <ResourceManager<TurmaDisciplina>
-      title="Disciplinas por turma"
-      noun="disciplinas por turma"
+      title="Disciplinas atribuídas às turmas"
+      noun="atribuições"
       addLabel="Atribuir disciplina"
       icon={BookOpen}
       searchPlaceholder="Pesquise por turma, disciplina ou professor"
       emptyMessage="Ainda não há disciplinas atribuídas às turmas. Sem isto os professores não podem lançar notas."
       store={turmaDisciplinasStore}
+      filters={assignmentFilters}
       columns={[
         { label: "Turma", className: "w-[120px]", render: (td) => <span className="font-medium">{td.turma_nome}</span> },
         { label: "Disciplina", render: (td) => td.subject_nome },
@@ -386,6 +497,29 @@ export function CurriculumManager() {
     .sort((a, b) => a.numero - b.numero)
     .map((c) => ({ value: c.id, label: `${c.numero}.ª classe` }));
   const subjectOptions = subjects.items.map((s) => ({ value: s.id, label: s.nome })).sort(byLabel);
+  const curriculumFilters: ResourceFilter<CurriculumSubject>[] = [
+    {
+      key: "course",
+      label: "Curso",
+      allLabel: "Todos os cursos",
+      options: courseOptions,
+      match: (c, value) => c.course === value,
+    },
+    {
+      key: "school_class",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: classOptions,
+      match: (c, value) => c.school_class === value,
+    },
+    {
+      key: "subject",
+      label: "Disciplina",
+      allLabel: "Todas as disciplinas",
+      options: subjectOptions,
+      match: (c, value) => c.subject === value,
+    },
+  ];
 
   return (
     <ResourceManager<CurriculumSubject>
@@ -396,6 +530,7 @@ export function CurriculumManager() {
       searchPlaceholder="Pesquise por curso, classe ou disciplina"
       emptyMessage="Ainda não há plano curricular. Defina que disciplinas pertencem a cada curso e classe."
       store={curriculumSubjectsStore}
+      filters={curriculumFilters}
       columns={[
         { label: "Curso", render: (c) => <span className="font-medium">{c.course_nome}</span> },
         { label: "Classe", className: "w-[100px]", render: (c) => `${c.school_class_numero}.ª` },

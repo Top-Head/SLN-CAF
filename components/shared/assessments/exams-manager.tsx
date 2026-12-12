@@ -2,7 +2,11 @@
 
 import { BookOpen, FileCheck2, Hash, PenLine, UserRound } from "lucide-react";
 
-import { ResourceManager } from "@/components/shared/resource/resource-manager";
+import {
+  ResourceManager,
+  type ResourceFilter,
+} from "@/components/shared/resource/resource-manager";
+import { useResourceAll } from "@/hooks/resources/use-resource";
 import {
   getExamGradeById,
   type ExamGrade,
@@ -20,6 +24,7 @@ import {
   optionsOf,
   toDecimal,
 } from "./labels";
+import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";
 
@@ -54,9 +59,36 @@ function toPayload(values: Record<string, string>): ExamGradePayload {
 
 export function ExamsManager() {
   const { enrollmentOptions, subjectOptions, loading } = useAssessmentOptions();
+  const { items } = useResourceAll(examsStore);
+  const filters: ResourceFilter<ExamGrade>[] = [
+    {
+      key: "classe",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: distinctOptions(items, (e) => e.school_class_numero, (e) =>
+        e.school_class_numero ? `${e.school_class_numero}.ª classe` : null,
+      ),
+      match: (e, value) => String(e.school_class_numero) === value,
+    },
+    {
+      key: "disciplina",
+      label: "Disciplina",
+      allLabel: "Todas as disciplinas",
+      options: distinctOptions(items, (e) => e.subject_nome, (e) => e.subject_nome),
+      match: (e, value) => e.subject_nome === value,
+    },
+    {
+      key: "tipo",
+      label: "Tipo",
+      allLabel: "Todos os tipos",
+      options: optionsOf(EXAM_TYPE_LABELS),
+      match: (e, value) => typeOf(e) === value,
+    },
+  ];
 
   return (
     <ResourceManager<ExamGrade>
+      filters={filters}
       title="Notas de exame"
       noun="exames"
       addLabel="Lançar exame"

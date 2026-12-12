@@ -20,8 +20,8 @@ import type { Student } from "@/services/students";
 import type { Turma } from "@/services/turmas";
 import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { compareText } from "@/lib/utils/compare-text";
+import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 
-const turmaLabel = (t: Turma) => (t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome);
 
 export function BulkEnrollDialog({
   open,
@@ -39,9 +39,7 @@ export function BulkEnrollDialog({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [saving, setSaving] = useState(false);
 
-  const sortedTurmas = [...turmas].sort((a, b) =>
-    turmaLabel(a).localeCompare(turmaLabel(b), "pt", { numeric: true }),
-  );
+  const sortedTurmas = [...turmas].sort(compareTurmas);
   const visible = students
     .filter((s) => matchesSearch(query, s.nome, s.numero_processo))
     .sort((a, b) => compareText(a.nome, b.nome, "pt"));

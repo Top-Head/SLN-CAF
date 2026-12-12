@@ -9,7 +9,11 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { FilterSelect } from "@/components/shared/filter-select";
+import {
+  FILTER_ALL,
+  FilterPanel,
+  type FilterField,
+} from "@/components/shared/filter-panel";
 import { ListHeader } from "@/components/shared/list-header";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { ListTableHeader } from "@/components/shared/list-table-header";
@@ -40,7 +44,6 @@ import { turmasStore } from "@/stores/use-turmas.store";
 import { schoolClassLabel, schoolYearLabel } from "./structure-managers";
 import { compareText } from "@/lib/utils/compare-text";
 
-const ALL = "Todos";
 const FALLBACK_PAGE_SIZE = 10;
 
 const COLUMNS = [
@@ -109,14 +112,18 @@ export function TurmasList() {
     .map((t) => ({ value: t.id, label: t.nome }))
     .sort((a, b) => compareText(a.label, b.label, "pt"));
 
-  function setFilter(key: keyof typeof filters, label: string, options: { value: string; label: string }[]) {
-    const value = options.find((o) => o.label === label)?.value ?? "";
-    setFilters((current) => ({ ...current, [key]: value }));
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const activeFilters = Object.values(filters).filter(Boolean).length;
+  const filterFields: FilterField[] = [
+    { key: "course", label: "Curso", options: [{ label: "Todos os cursos", value: FILTER_ALL }, ...courseOptions] },
+    { key: "school_class", label: "Classe", options: [{ label: "Todas as classes", value: FILTER_ALL }, ...classOptions] },
+    { key: "school_year", label: "Ano letivo", options: [{ label: "Todos os anos", value: FILTER_ALL }, ...yearOptions] },
+  ];
+
+  function setFilter(key: string, value: string) {
+    setFilters((current) => ({ ...current, [key]: value === FILTER_ALL ? "" : value }));
     setPage(1);
   }
-
-  const labelOf = (options: { value: string; label: string }[], value: string) =>
-    options.find((o) => o.value === value)?.label ?? ALL;
 
   function openDialog(mode: DialogMode, turma?: Turma) {
     setDialogMode(mode);
@@ -182,29 +189,23 @@ export function TurmasList() {
         count={turmas.count}
         addLabel="Nova turma"
         onAdd={() => openDialog("create")}
+        onFilter={() => setFiltersOpen((open) => !open)}
+        filterOpen={filtersOpen}
+        filterCount={activeFilters}
       />
 
-      <div className="mt-8 flex flex-wrap items-center gap-3 rounded-lg border bg-card px-6 py-4">
-        <span className="text-xs font-medium text-[#1e1e1e]">Filtrar por</span>
-        <FilterSelect
-          label="Curso"
-          value={labelOf(courseOptions, filters.course)}
-          options={[ALL, ...courseOptions.map((o) => o.label)]}
-          onChange={(label) => setFilter("course", label, courseOptions)}
+      {filtersOpen && (
+        <FilterPanel
+          className="mt-6"
+          fields={filterFields}
+          values={filters}
+          onChange={setFilter}
+          onClear={() => {
+            setFilters({ course: "", school_class: "", school_year: "" });
+            setPage(1);
+          }}
         />
-        <FilterSelect
-          label="Classe"
-          value={labelOf(classOptions, filters.school_class)}
-          options={[ALL, ...classOptions.map((o) => o.label)]}
-          onChange={(label) => setFilter("school_class", label, classOptions)}
-        />
-        <FilterSelect
-          label="Ano letivo"
-          value={labelOf(yearOptions, filters.school_year)}
-          options={[ALL, ...yearOptions.map((o) => o.label)]}
-          onChange={(label) => setFilter("school_year", label, yearOptions)}
-        />
-      </div>
+      )}
 
       {turmas.status === "error" && (
         <p
