@@ -1,6 +1,6 @@
 "use client";
 
-import { Calculator, CalendarDays, CalendarRange, Gavel, UserRound } from "lucide-react";
+import { Calculator, CalendarDays, CalendarRange, Gavel, School, UserRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { currentAccessToken } from "@/components/shared/resource/resource-manager";
@@ -29,7 +29,9 @@ import {
   type TrimesterResult,
 } from "@/services/results";
 import { promotionDecisionsStore } from "@/stores/use-promotion-decisions.store";
+import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 
+import { distinctOptions } from "./distinct-options";
 import { GradeValue } from "./grades-manager";
 import { isUuid } from "./id-field";
 import { PROMOTION_STATUS_LABELS, formatDecimal, optionsOf } from "./labels";
@@ -43,10 +45,13 @@ type Results = {
 };
 
 const EMPTY: Results = { trimester: null, annual: null, promotion: null };
+const ALL_TURMAS = "all";
 
 export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
   const { enrollmentOptions, trimesterOptions, schoolYearOptions, enrollmentYear, loading } =
     useAssessmentOptions({ decisions: canDecide });
+  const enrollmentList = useAllEnrollments();
+  const [turma, setTurma] = useState(ALL_TURMAS);
   const [enrollment, setEnrollment] = useState("");
   const [trimester, setTrimester] = useState("");
   const [schoolYear, setSchoolYear] = useState("");
@@ -55,6 +60,16 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
   const [decisionOpen, setDecisionOpen] = useState(false);
 
   const year = schoolYear || enrollmentYear.get(enrollment) || "";
+  // Filtro por turma: com centenas de alunos, escolher primeiro a turma.
+  const turmaOf = new Map(enrollmentList.items.map((e) => [e.id, e.turma]));
+  const turmaOptions = [
+    { value: ALL_TURMAS, label: "Todas as turmas" },
+    ...distinctOptions(enrollmentList.items, (e) => e.turma, (e) =>
+      e.turma_nome ? `${e.school_class_numero ? `${e.school_class_numero}.ª · ` : ""}${e.turma_nome}` : null,
+    ),
+  ];
+  const studentOptions =
+    turma === ALL_TURMAS ? enrollmentOptions : enrollmentOptions.filter((o) => turmaOf.get(o.value) === turma);
   const passing = (value?: string) => (value ? Number(value) : undefined);
 
   async function load() {
@@ -101,10 +116,23 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
     <div className="flex flex-col gap-6">
       <section className="flex flex-wrap items-end gap-3 rounded-lg border bg-card px-6 py-4">
         <Picker
+          label="Turma"
+          icon={<School className="size-4" />}
+          value={turma}
+          options={turmaOptions}
+          onChange={(next) => {
+            setTurma(next);
+            if (next !== ALL_TURMAS && turmaOf.get(enrollment) !== next) {
+              setEnrollment("");
+              setResults(EMPTY);
+            }
+          }}
+        />
+        <Picker
           label="Estudante (matrícula)"
           icon={<UserRound className="size-4" />}
           value={enrollment}
-          options={enrollmentOptions}
+          options={studentOptions}
           loading={loading}
           manual
           onChange={(next) => {

@@ -7,6 +7,8 @@ type ReportInfoProps = {
   director: string;
   period: string;
   classMean: number | null;
+  /** Nota mínima de aprovação da escala da classe (0–10 ou 0–20). */
+  passing?: number;
   status: React.ReactNode;
 };
 
@@ -16,6 +18,7 @@ export function ReportInfo({
   director,
   period,
   classMean,
+  passing = PASS_GRADE,
   status,
 }: ReportInfoProps) {
   const items = [
@@ -26,7 +29,7 @@ export function ReportInfo({
     {
       label: "Média da turma",
       value: (
-        <span className={cn(classMean !== null && classMean < PASS_GRADE && "text-negative")}>
+        <span className={cn(classMean !== null && classMean < passing && "text-negative")}>
           {formatGrade(classMean)}
         </span>
       ),
