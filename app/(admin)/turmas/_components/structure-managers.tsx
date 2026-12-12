@@ -2,7 +2,13 @@
 
 import { CalendarRange, GraduationCap, Layers } from "lucide-react";
 
-import { ResourceManager } from "@/components/shared/resource/resource-manager";
+import {
+  ResourceManager,
+  type ResourceFilter,
+} from "@/components/shared/resource/resource-manager";
+import { useAllTrimesters } from "@/hooks/assessments/use-trimesters";
+import { useAllCurriculumSubjects } from "@/hooks/academic/use-curriculum-subjects";
+import { useAllTurmas } from "@/hooks/academic/use-turmas";
 import {
   getCourseById,
   type Course,
@@ -27,8 +33,33 @@ export const schoolYearLabel = (y: Pick<SchoolYear, "ano_inicio" | "ano_fim">) =
   `${y.ano_inicio}/${y.ano_fim}`;
 
 export function CoursesManager() {
+  const curriculum = useAllCurriculumSubjects();
+  const turmas = useAllTurmas();
+  const filters: ResourceFilter<Course>[] = [
+    {
+      key: "plano",
+      label: "Plano curricular",
+      allLabel: "Com e sem plano curricular",
+      options: [
+        { value: "with", label: "Com plano curricular" },
+        { value: "without", label: "Sem plano curricular" },
+      ],
+      match: (item, value) => curriculum.items.some((c) => c.course === item.id) === (value === "with"),
+    },
+    {
+      key: "turmas",
+      label: "Turmas",
+      allLabel: "Com e sem turmas",
+      options: [
+        { value: "with", label: "Com turmas" },
+        { value: "without", label: "Sem turmas" },
+      ],
+      match: (item, value) => turmas.items.some((t) => t.course === item.id) === (value === "with"),
+    },
+  ];
   return (
     <ResourceManager<Course>
+      filters={filters}
       title="Lista de cursos"
       noun="cursos"
       addLabel="Novo curso"
@@ -94,8 +125,31 @@ function parseClassNumber(value: string) {
 }
 
 export function SchoolClassesManager() {
+  const filters: ResourceFilter<SchoolClass>[] = [
+    {
+      key: "notas",
+      label: "Notas",
+      allLabel: "Todas as classes",
+      options: [
+        { value: "grades", label: "Com lançamento de notas" },
+        { value: "initiation", label: "Iniciação (sem notas)" },
+      ],
+      match: (c, value) => Boolean(c.is_initiation) === (value === "initiation"),
+    },
+    {
+      key: "escala",
+      label: "Escala",
+      allLabel: "Todas as escalas",
+      options: [
+        { value: "10", label: "0 a 10 valores" },
+        { value: "20", label: "0 a 20 valores" },
+      ],
+      match: (c, value) => (c.numero <= 6 ? "10" : "20") === value,
+    },
+  ];
   return (
     <ResourceManager<SchoolClass>
+      filters={filters}
       title="Lista de classes"
       noun="classes"
       addLabel="Nova classe"
@@ -210,8 +264,33 @@ function parseYear(value: string) {
 }
 
 export function SchoolYearsManager() {
+  const trimesters = useAllTrimesters();
+  const turmas = useAllTurmas();
+  const filters: ResourceFilter<SchoolYear>[] = [
+    {
+      key: "aberto",
+      label: "Trimestre",
+      allLabel: "Com e sem trimestre aberto",
+      options: [
+        { value: "with", label: "Com trimestre aberto" },
+        { value: "without", label: "Sem trimestre aberto" },
+      ],
+      match: (item, value) => trimesters.items.some((t) => t.school_year === item.id && t.status !== "FECHADO") === (value === "with"),
+    },
+    {
+      key: "turmas",
+      label: "Turmas",
+      allLabel: "Com e sem turmas",
+      options: [
+        { value: "with", label: "Com turmas" },
+        { value: "without", label: "Sem turmas" },
+      ],
+      match: (item, value) => turmas.items.some((t) => t.school_year === item.id) === (value === "with"),
+    },
+  ];
   return (
     <ResourceManager<SchoolYear>
+      filters={filters}
       title="Lista de anos letivos"
       noun="anos letivos"
       addLabel="Novo ano letivo"

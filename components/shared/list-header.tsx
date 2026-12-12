@@ -47,6 +47,7 @@ export function ListHeader({
           </button>
         )}
         {actions}
+        {onFilter && (
         <button
           type="button"
           onClick={onFilter}
@@ -65,6 +66,7 @@ export function ListHeader({
             </span>
           )}
         </button>
+        )}
         {onAdd && (
         <button
           type="button"

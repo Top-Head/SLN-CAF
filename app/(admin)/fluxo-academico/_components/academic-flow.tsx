@@ -205,7 +205,7 @@ export function AcademicFlow() {
           state: countState(turmaDisciplinas.status, turmaDisciplinas.items.length),
           summary: `${plural(turmaDisciplinas.items.length, "atribuição", "atribuições")} · ${turmasWithSubjects} de ${turmas.items.length} turmas`,
           href: "/turmas?tab=disciplinas",
-          hrefLabel: "Turmas → Disciplinas por turma",
+          hrefLabel: "Gestão académica → Atribuir disciplinas",
         },
       ],
     },

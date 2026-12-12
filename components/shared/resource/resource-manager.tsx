@@ -3,6 +3,12 @@
 import type { LucideIcon } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
+import {
+  FILTER_ALL,
+  FilterPanel,
+  nextFilters,
+  type FilterField,
+} from "@/components/shared/filter-panel";
 import { ListHeader } from "@/components/shared/list-header";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { ListTableHeader } from "@/components/shared/list-table-header";
@@ -30,6 +36,16 @@ export type ResourceColumn<T> = {
   label: string;
   className?: string;
   render: (item: T) => ReactNode;
+};
+
+/** Filtro local de uma lista do `ResourceManager` (as listas vêm inteiras do IndexedDB/API). */
+export type ResourceFilter<T> = {
+  key: string;
+  label: string;
+  /** Texto da opção "todos" (ex.: "Todas as turmas"). */
+  allLabel: string;
+  options: { label: string; value: string }[];
+  match: (item: T, value: string) => boolean;
 };
 
 export function currentAccessToken() {
@@ -69,6 +85,8 @@ type ResourceManagerProps<T extends { id: string }> = {
   onCreate?: (values: FormValues, accessToken?: string) => Promise<unknown>;
   rowActions?: (item: T) => ReactNode;
   toolbar?: ReactNode;
+  /** Filtros do painel que o botão "Filtrar" abre. */
+  filters?: ResourceFilter<T>[];
   onUpdate?: (
     item: T,
     values: FormValues,
@@ -96,6 +114,7 @@ export function ResourceManager<T extends { id: string }>({
   onCreate,
   rowActions,
   toolbar,
+  filters = [],
   onUpdate,
   onDelete,
 }: ResourceManagerProps<T>) {
@@ -106,8 +125,18 @@ export function ResourceManager<T extends { id: string }>({
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selected, setSelected] = useState<T | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [filterValues, setFilterValues] = useState<Record<string, string | undefined>>({});
+  const [filtersOpen, setFiltersOpen] = useState(false);
+
+  const activeFilters = filters.filter((f) => filterValues[f.key]);
+  const filterFields: FilterField[] = filters.map((f) => ({
+    key: f.key,
+    label: f.label,
+    options: [{ label: f.allLabel, value: FILTER_ALL }, ...f.options],
+  }));
 
   const filtered = items
+    .filter((item) => activeFilters.every((f) => f.match(item, filterValues[f.key]!)))
     .filter((item) => matchesSearch(query, ...searchText(item)))
     .sort(compare ?? (() => 0));
   const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -167,11 +196,30 @@ export function ResourceManager<T extends { id: string }>({
         count={items.length}
         addLabel={addLabel}
         onAdd={onCreate ? () => openDialog("create") : undefined}
+        onFilter={filters.length ? () => setFiltersOpen((open) => !open) : undefined}
+        filterOpen={filtersOpen}
+        filterCount={activeFilters.length}
       />
+
+      {filtersOpen && filters.length > 0 && (
+        <FilterPanel
+          className="mt-6"
+          fields={filterFields}
+          values={filterValues}
+          onChange={(key, value) => {
+            setFilterValues((current) => nextFilters(current, key, value));
+            setPage(1);
+          }}
+          onClear={() => {
+            setFilterValues({});
+            setPage(1);
+          }}
+        />
+      )}
 
       {toolbar && <div className="mt-4">{toolbar}</div>}
 
-      <div className="mt-8">
+      <div className={filtersOpen ? "mt-4" : "mt-8"}>
         <SearchCard
           placeholder={searchPlaceholder}
           onSearch={(value) => {
@@ -235,7 +283,11 @@ export function ResourceManager<T extends { id: string }>({
               ))}
               {status === "success" && rows.length === 0 && (
                 <MessageRow colSpan={allColumns.length}>
-                  {query ? `Nenhum resultado para "${query}".` : emptyMessage}
+                  {query
+                    ? `Nenhum resultado para "${query}".`
+                    : activeFilters.length > 0
+                      ? "Nenhum registo corresponde aos filtros."
+                      : emptyMessage}
                 </MessageRow>
               )}
             </TableBody>

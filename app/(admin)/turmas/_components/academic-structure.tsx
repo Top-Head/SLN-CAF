@@ -19,7 +19,7 @@ import { TurmasList } from "./turmas-list";
 const TABS = [
   { key: "turmas", label: "Turmas", render: () => <TurmasList /> },
   { key: "matriculas", label: "Matrículas", render: () => <EnrollmentsManager /> },
-  { key: "disciplinas", label: "Disciplinas por turma", render: () => <TurmaDisciplinasManager /> },
+  { key: "disciplinas", label: "Atribuir disciplinas", render: () => <TurmaDisciplinasManager /> },
   { key: "plano", label: "Plano curricular", render: () => <CurriculumManager /> },
   { key: "cursos", label: "Cursos", render: () => <CoursesManager /> },
   { key: "classes", label: "Classes", render: () => <SchoolClassesManager /> },

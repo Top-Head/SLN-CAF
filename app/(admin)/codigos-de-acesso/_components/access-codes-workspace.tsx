@@ -25,7 +25,7 @@ import {
 
 import { AccessCodesTable, isExpired } from "./access-codes-table";
 import { ValidateCodeCard } from "./validate-code-card";
-import { compareText } from "@/lib/utils/compare-text";
+import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 
 const NO_TURMA = "Selecione a turma";
 
@@ -61,11 +61,7 @@ export function AccessCodesWorkspace() {
   const [revealed, setRevealed] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState<string | null>(null);
 
-  const turmaLabel = (t: { nome: string; school_year_label: string }) =>
-    t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome;
-  const options = [...turmas.items].sort((a, b) =>
-    compareText(a.nome, b.nome, "pt", { numeric: true }),
-  );
+  const options = [...turmas.items].sort(compareTurmas);
   const turma = options.find((t) => t.id === turmaId) ?? null;
   const rows = turma ? (byTurma[turma.id] ?? []) : [];
   const expired = rows.filter(isExpired).length;
@@ -180,7 +176,7 @@ export function AccessCodesWorkspace() {
                 ? "A carregar turmas..."
                 : NO_TURMA
           }
-          options={options.map(turmaLabel)}
+          options={options.map((t) => turmaLabel(t))}
           onChange={(label) => {
             setTurmaId(options.find((t) => turmaLabel(t) === label)?.id ?? null);
           }}

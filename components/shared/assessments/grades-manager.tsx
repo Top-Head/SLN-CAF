@@ -2,7 +2,11 @@
 
 import { BookOpen, CalendarDays, ClipboardList, Hash, UserRound } from "lucide-react";
 
-import { ResourceManager } from "@/components/shared/resource/resource-manager";
+import {
+  ResourceManager,
+  type ResourceFilter,
+} from "@/components/shared/resource/resource-manager";
+import { useResourceAll } from "@/hooks/resources/use-resource";
 import { cn } from "@/lib/utils";
 import {
   getGradeById,
@@ -20,6 +24,7 @@ import {
   optionsOf,
   toDecimal,
 } from "./labels";
+import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";
 
@@ -63,9 +68,73 @@ function toPayload(values: Record<string, string>): GradePayload {
 export function GradesManager() {
   const { enrollmentOptions, subjectOptions, trimesterOptions, loading } =
     useAssessmentOptions();
+  const { items } = useResourceAll(gradesStore);
+  const filters: ResourceFilter<Grade>[] = [
+    {
+      key: "classe",
+      label: "Classe",
+      allLabel: "Todas as classes",
+      options: distinctOptions(items, (g) => g.school_class_numero, (g) =>
+        g.school_class_numero ? `${g.school_class_numero}.ª classe` : null,
+      ),
+      match: (g, value) => String(g.school_class_numero) === value,
+    },
+    {
+      key: "turma",
+      label: "Turma",
+      allLabel: "Todas as turmas",
+      options: distinctOptions(items, (g) => g.turma, (g) =>
+        g.turma_nome
+          ? g.school_class_numero ? `${g.school_class_numero}.ª · ${g.turma_nome}` : g.turma_nome
+          : null,
+      ),
+      match: (g, value) => g.turma === value,
+    },
+    {
+      key: "disciplina",
+      label: "Disciplina",
+      allLabel: "Todas as disciplinas",
+      options: distinctOptions(items, (g) => g.subject_nome, (g) => g.subject_nome),
+      match: (g, value) => g.subject_nome === value,
+    },
+    {
+      key: "trimestre",
+      label: "Trimestre",
+      allLabel: "Todos os trimestres",
+      options: distinctOptions(items, (g) => g.trimester_numero, (g) =>
+        g.trimester_numero ? `${g.trimester_numero}.º trimestre` : null,
+      ),
+      match: (g, value) => String(g.trimester_numero) === value,
+    },
+    {
+      key: "componente",
+      label: "Componente",
+      allLabel: "Todas as componentes",
+      options: [
+        { value: "MAC", label: "MAC" },
+        { value: "PP", label: "PP" },
+        { value: "PT", label: "PT" },
+      ],
+      match: (g, value) => (g.component ?? "MAC") === value,
+    },
+    {
+      key: "resultado",
+      label: "Resultado",
+      allLabel: "Positivas e negativas",
+      options: [
+        { value: "positiva", label: "Positivas" },
+        { value: "negativa", label: "Negativas" },
+      ],
+      match: (g, value) => {
+        const passing = g.scale?.passing ?? (g.school_class_numero <= 6 ? 5 : 10);
+        return (Number(g.value) >= passing) === (value === "positiva");
+      },
+    },
+  ];
 
   return (
     <ResourceManager<Grade>
+      filters={filters}
       title="Notas lançadas"
       noun="notas"
       addLabel="Lançar nota"
@@ -78,7 +147,12 @@ export function GradesManager() {
           label: "Estudante",
           render: (g) => <span className="font-medium">{g.student_nome}</span>,
         },
-        { label: "Turma", className: "w-[120px]", render: (g) => g.turma_nome },
+        {
+          label: "Turma",
+          className: "w-[130px]",
+          render: (g) =>
+            g.school_class_numero ? `${g.school_class_numero}.ª · ${g.turma_nome}` : g.turma_nome,
+        },
         { label: "Disciplina", render: (g) => g.subject_nome },
         {
           label: "Trimestre",
