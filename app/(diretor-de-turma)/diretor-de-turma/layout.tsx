@@ -14,7 +14,7 @@ export default function DirectorLayout({ children }: { children: React.ReactNode
     <div className="flex min-h-dvh w-full">
       <Sidebar role="director" footer={<ReadOnlyCard />} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header user={currentUser} hasNotifications role="director" />
+        <Header user={currentUser} role="director" />
         <main
           id="conteudo"
           tabIndex={-1}

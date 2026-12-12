@@ -1,9 +1,10 @@
 "use client";
 
-import { Bell, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "@/components/shared/mobile-nav";
+import { NotificationBell } from "@/components/shared/notifications/notification-bell";
 import { SyncStatusIndicator } from "@/components/shared/offline/sync-status-indicator";
 import { getPageTitle, roleFromPath, type Role } from "@/constants/navigation";
 import { useAuth } from "@/hooks/auth/use-auth";
@@ -11,7 +12,6 @@ import type { User } from "@/types/user.types";
 
 type HeaderProps = {
   user: User;
-  hasNotifications?: boolean;
   role?: Role;
 };
 
@@ -21,7 +21,7 @@ function getInitials(name: string) {
     .toUpperCase();
 }
 
-export function Header({ user: fallbackUser, hasNotifications, role }: HeaderProps) {
+export function Header({ user: fallbackUser, role }: HeaderProps) {
   const { user: sessionUser } = useAuth();
   const user: User = sessionUser
     ? {
@@ -43,16 +43,7 @@ export function Header({ user: fallbackUser, hasNotifications, role }: HeaderPro
       <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-6">
         <SyncStatusIndicator />
 
-        <button
-          type="button"
-          aria-label={hasNotifications ? "Notificações (há novidades)" : "Notificações"}
-          className="relative flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
-          <Bell className="size-5 lg:size-6" strokeWidth={2} aria-hidden />
-          {hasNotifications && (
-            <span aria-hidden className="absolute top-2 right-2 size-2 rounded-full bg-primary ring-2 ring-background" />
-          )}
-        </button>
+        <NotificationBell />
 
         <div className="flex items-center gap-3">
           <div

@@ -12,7 +12,7 @@ export default function DashboardLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-dvh w-full">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Header user={currentUser} hasNotifications />
+        <Header user={currentUser} />
         <main
           id="conteudo"
           tabIndex={-1}
