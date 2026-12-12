@@ -1,5 +1,12 @@
+import { Suspense } from "react";
+
 import { GradesTabs } from "./_components/grades-tabs";
 
 export default function GradeEntryPage() {
-  return <GradesTabs />;
+  // Conteúdo 100% do cliente (IndexedDB/API): não há nada útil a pré-renderizar.
+  return (
+    <Suspense fallback={null}>
+      <GradesTabs />
+    </Suspense>
+  );
 }

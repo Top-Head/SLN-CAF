@@ -110,7 +110,10 @@ export function GradeSheet({
       : null,
   );
   const allStudents: MiniPautaStudent[] = miniPauta?.alunos ?? [];
-  const startYear = Number(current?.ano_letivo?.split("/")[0]) || new Date().getFullYear();
+  // Ano de início da turma, para escolher a regra em vigor. Sem ano conhecido
+  // vale a regra mais recente. (Não usar `new Date()` aqui: a página é
+  // pré-renderizada e o Next recusa ler a hora durante o render.)
+  const startYear = Number(current?.ano_letivo?.split("/")[0]) || Number.POSITIVE_INFINITY;
   const inForce = <R extends { effective_from?: number }>(rules: R[]) =>
     rules
       .filter((r) => (r.effective_from ?? 0) <= startYear)
