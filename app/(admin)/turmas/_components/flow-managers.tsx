@@ -43,6 +43,7 @@ import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { turmaDisciplinasStore } from "@/stores/use-turma-disciplinas.store";
 
 import { BulkEnrollDialog } from "./bulk-enroll-dialog";
+import { compareText } from "@/lib/utils/compare-text";
 
 export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
   ATIVA: "Ativa",
@@ -66,7 +67,7 @@ export const turmaOptionLabel = (t: Pick<Turma, "nome" | "school_year_label">) =
   t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome;
 
 const byLabel = (a: { label: string }, b: { label: string }) =>
-  a.label.localeCompare(b.label, "pt", { numeric: true });
+  compareText(a.label, b.label, "pt", { numeric: true });
 
 function useTurmaOptions() {
   const turmas = useAllTurmas();
@@ -147,9 +148,9 @@ export function EnrollmentsManager() {
         getLabel={(e) => `a matrícula de ${e.student_nome}`}
         searchText={(e) => [e.student_nome, e.student_numero_processo, e.turma_nome]}
         compare={(a, b) =>
-          a.turma_nome.localeCompare(b.turma_nome, "pt", { numeric: true }) ||
+          compareText(a.turma_nome, b.turma_nome, "pt", { numeric: true }) ||
           (a.numero_ordem ?? 9999) - (b.numero_ordem ?? 9999) ||
-          a.student_nome.localeCompare(b.student_nome, "pt")
+          compareText(a.student_nome, b.student_nome, "pt")
         }
         dialog={{
           titles: { create: "Nova matrícula", edit: "Editar matrícula", view: "Dados da matrícula" },
@@ -301,8 +302,8 @@ export function TurmaDisciplinasManager() {
       getLabel={(td) => `${td.subject_nome} da turma ${td.turma_nome}`}
       searchText={(td) => [td.turma_nome, td.subject_nome, td.teacher_nome, td.course_nome]}
       compare={(a, b) =>
-        a.turma_nome.localeCompare(b.turma_nome, "pt", { numeric: true }) ||
-        a.subject_nome.localeCompare(b.subject_nome, "pt")
+        compareText(a.turma_nome, b.turma_nome, "pt", { numeric: true }) ||
+        compareText(a.subject_nome, b.subject_nome, "pt")
       }
       dialog={{
         titles: {
@@ -403,9 +404,9 @@ export function CurriculumManager() {
       getLabel={(c) => `${c.subject_nome} (${c.course_nome}, ${c.school_class_numero}.ª)`}
       searchText={(c) => [c.course_nome, `${c.school_class_numero}.ª`, c.subject_nome]}
       compare={(a, b) =>
-        a.course_nome.localeCompare(b.course_nome, "pt") ||
+        compareText(a.course_nome, b.course_nome, "pt") ||
         a.school_class_numero - b.school_class_numero ||
-        a.subject_nome.localeCompare(b.subject_nome, "pt")
+        compareText(a.subject_nome, b.subject_nome, "pt")
       }
       dialog={{
         titles: {

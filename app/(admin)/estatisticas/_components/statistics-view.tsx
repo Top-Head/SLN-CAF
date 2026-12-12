@@ -14,6 +14,7 @@ import { useAllSubjects } from "@/hooks/academic/use-subjects";
 import type { StatisticsDashboard } from "@/services/statistics";
 
 import { StatisticsFilters } from "./statistics-filters";
+import { compareText } from "@/lib/utils/compare-text";
 
 const ALL = "all";
 
@@ -121,13 +122,13 @@ export function StatisticsView() {
   );
   const turmaOpts = useMemo(
     () => [{ label: "Todas as turmas", value: ALL }, ...[...turmas.items]
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt"))
+      .sort((a, b) => compareText(a.nome, b.nome, "pt"))
       .map((t) => ({ label: t.nome, value: t.id }))],
     [turmas.items],
   );
   const subjectOpts = useMemo(
     () => [{ label: "Todas as disciplinas", value: ALL }, ...[...subjects.items]
-      .sort((a, b) => a.nome.localeCompare(b.nome, "pt"))
+      .sort((a, b) => compareText(a.nome, b.nome, "pt"))
       .map((s) => ({ label: s.nome, value: s.id }))],
     [subjects.items],
   );

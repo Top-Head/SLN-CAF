@@ -3,6 +3,7 @@
 import { getAllTeachers } from "@/services/teachers";
 import type { Teacher, TeacherListParams, TeacherPresenceFilter } from "@/services/teachers";
 import { createResourceStore } from "@/stores/create-resource-store";
+import { compareText } from "@/lib/utils/compare-text";
 
 function matchesPresence(value: string | null | undefined, filter?: TeacherPresenceFilter) {
   if (!filter) return true;
@@ -24,6 +25,6 @@ export const teacherOptionsStore = createResourceStore<Teacher, TeacherListParam
     resource: "teachers",
     filter: matchesFilters,
     searchText: (t) => [t.nome, t.email ?? "", t.telefone, t.bi ?? "", t.username],
-    compare: (a, b) => a.nome.localeCompare(b.nome, "pt"),
+    compare: (a, b) => compareText(a.nome, b.nome, "pt"),
   },
 });

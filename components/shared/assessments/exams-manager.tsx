@@ -21,6 +21,7 @@ import {
   toDecimal,
 } from "./labels";
 import { useAssessmentOptions } from "./use-assessment-options";
+import { compareText } from "@/lib/utils/compare-text";
 
 const typeOf = (e: ExamGrade): ExamType => e.exam_type ?? "SIMPLE";
 const label = (e: ExamGrade) => `exame de ${e.subject_nome} de ${e.student_nome}`;
@@ -100,8 +101,8 @@ export function ExamsManager() {
       getLabel={label}
       searchText={(e) => [e.student_nome, e.subject_nome]}
       compare={(a, b) =>
-        a.student_nome.localeCompare(b.student_nome, "pt") ||
-        a.subject_nome.localeCompare(b.subject_nome, "pt")
+        compareText(a.student_nome, b.student_nome, "pt") ||
+        compareText(a.subject_nome, b.subject_nome, "pt")
       }
       dialog={{
         titles: {

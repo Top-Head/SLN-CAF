@@ -25,6 +25,7 @@ import {
 
 import { AccessCodesTable, isExpired } from "./access-codes-table";
 import { ValidateCodeCard } from "./validate-code-card";
+import { compareText } from "@/lib/utils/compare-text";
 
 const NO_TURMA = "Selecione a turma";
 
@@ -63,7 +64,7 @@ export function AccessCodesWorkspace() {
   const turmaLabel = (t: { nome: string; school_year_label: string }) =>
     t.school_year_label ? `${t.nome} · ${t.school_year_label}` : t.nome;
   const options = [...turmas.items].sort((a, b) =>
-    a.nome.localeCompare(b.nome, "pt", { numeric: true }),
+    compareText(a.nome, b.nome, "pt", { numeric: true }),
   );
   const turma = options.find((t) => t.id === turmaId) ?? null;
   const rows = turma ? (byTurma[turma.id] ?? []) : [];

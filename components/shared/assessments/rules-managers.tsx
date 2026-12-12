@@ -36,6 +36,7 @@ import { gradingScalesStore } from "@/stores/use-grading-scales.store";
 import { subjectExamRulesStore } from "@/stores/use-subject-exam-rules.store";
 
 import { formatDecimal, isDecimal, toDecimal } from "./labels";
+import { compareText } from "@/lib/utils/compare-text";
 
 const ROUNDING_LABELS: Record<RoundingMode, string> = {
   HALF_UP: "Meio para cima (14,5 → 15)",
@@ -194,7 +195,7 @@ export function ClassRulesManager() {
   const subjects = useAllSubjects();
   const subjectOptions = subjects.items
     .map((s) => ({ value: s.id, label: s.nome }))
-    .sort((a, b) => a.label.localeCompare(b.label, "pt"));
+    .sort((a, b) => compareText(a.label, b.label, "pt"));
 
   const toPayload = (v: Record<string, string>): ClassRulePayload => ({
     school_class_numero: Number(v.school_class_numero),
@@ -349,7 +350,7 @@ export function SubjectExamRulesManager() {
   const subjects = useAllSubjects();
   const subjectOptions = subjects.items
     .map((s) => ({ value: s.id, label: s.nome }))
-    .sort((a, b) => a.label.localeCompare(b.label, "pt"));
+    .sort((a, b) => compareText(a.label, b.label, "pt"));
 
   const toPayload = (v: Record<string, string>) => ({
     school_class_numero: Number(v.school_class_numero),
@@ -383,7 +384,7 @@ export function SubjectExamRulesManager() {
       ]}
       getLabel={(r) => `a regra de exame de ${r.subject_nome} (${r.school_class_numero}.ª)`}
       searchText={(r) => [r.subject_nome, `${r.school_class_numero}.ª`]}
-      compare={(a, b) => a.school_class_numero - b.school_class_numero || a.subject_nome.localeCompare(b.subject_nome, "pt")}
+      compare={(a, b) => a.school_class_numero - b.school_class_numero || compareText(a.subject_nome, b.subject_nome, "pt")}
       dialog={{
         titles: { create: "Nova regra de exame", edit: "Editar regra de exame", view: "Regra de exame" },
         descriptions: {

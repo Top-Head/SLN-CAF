@@ -9,6 +9,7 @@ import { matchesSearch } from "@/lib/utils/matches-search";
 import type { Grade, GradeComponent } from "@/services/grades";
 import type { MiniPauta, MiniPautaParams, MiniPautaStudent } from "@/services/mini-pautas";
 import { miniPautasStore } from "@/stores/use-mini-pautas.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 const valueOf = (grades: Grade[], component: GradeComponent) =>
   grades.find((g) => (g.component ?? "MAC") === component)?.value ?? null;
@@ -56,7 +57,7 @@ export function useMiniPauta(params: MiniPautaParams | null) {
     .sort(
       (a, b) =>
         (a.numero_ordem ?? 9999) - (b.numero_ordem ?? 9999) ||
-        a.student_nome.localeCompare(b.student_nome, "pt"),
+        compareText(a.student_nome, b.student_nome, "pt"),
     );
 
   const allStudents: MiniPautaStudent[] = active.map((e, index) => {

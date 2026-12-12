@@ -13,6 +13,7 @@ import {
   type ManagedAccessCode,
 } from "@/services/access-codes";
 import { managedAccessCodesStore } from "@/stores/use-managed-access-codes.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 type CodeState = "active" | "expired" | "revoked";
 
@@ -90,7 +91,7 @@ export function IssuedCodesManager() {
       ]}
       getLabel={(c) => `o código de ${c.student_nome}`}
       searchText={(c) => [c.student_nome, c.student_numero_processo]}
-      compare={(a, b) => b.created_at.localeCompare(a.created_at)}
+      compare={(a, b) => compareText(b.created_at, a.created_at)}
       rowActions={(c) =>
         stateOf(c) === "active" ? (
           <button

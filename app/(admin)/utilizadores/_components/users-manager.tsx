@@ -13,6 +13,7 @@ import {
   type UserRole,
 } from "@/services/users";
 import { appUsersStore } from "@/stores/use-app-users.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 const ROLE_LABELS: Record<UserRole, string> = {
   ADMIN: "Administrador",
@@ -78,7 +79,7 @@ export function UsersManager() {
       ]}
       getLabel={(u) => u.username}
       searchText={(u) => [u.username, u.email, ROLE_LABELS[u.role]]}
-      compare={(a, b) => a.role.localeCompare(b.role) || a.username.localeCompare(b.username, "pt")}
+      compare={(a, b) => compareText(a.role, b.role) || compareText(a.username, b.username, "pt")}
       dialog={{
         titles: { create: "", edit: "Editar utilizador", view: "Dados do utilizador" },
         descriptions: {

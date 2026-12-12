@@ -42,6 +42,7 @@ import {
   type StudentImportIssue,
   type StudentImportResult,
 } from "@/services/students";
+import { compareText } from "@/lib/utils/compare-text";
 
 const MAX_SIZE = 5 * 1024 * 1024;
 const AUTO = "auto";
@@ -102,7 +103,7 @@ export function StudentImportDialog({ open, onOpenChange, onImported }: StudentI
   const years = useAllSchoolYears({ enabled: open });
   const courses = useAllCourses({ enabled: open });
   const yearOptions = [...years.items].sort((a, b) => b.ano_inicio - a.ano_inicio);
-  const courseOptions = [...courses.items].sort((a, b) => a.nome.localeCompare(b.nome, "pt"));
+  const courseOptions = [...courses.items].sort((a, b) => compareText(a.nome, b.nome, "pt"));
 
   function reset() {
     setFile(null);

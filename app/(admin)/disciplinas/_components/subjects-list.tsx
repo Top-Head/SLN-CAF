@@ -8,6 +8,7 @@ import {
   type Subject,
 } from "@/services/subjects";
 import { subjectsStore } from "@/stores/use-subjects.store";
+import { compareText } from "@/lib/utils/compare-text";
 
 export function SubjectsList() {
   return (
@@ -29,7 +30,7 @@ export function SubjectsList() {
       ]}
       getLabel={(subject) => subject.nome}
       searchText={(subject) => [subject.nome]}
-      compare={(a, b) => a.nome.localeCompare(b.nome, "pt")}
+      compare={(a, b) => compareText(a.nome, b.nome, "pt")}
       dialog={{
         titles: {
           create: "Nova disciplina",
