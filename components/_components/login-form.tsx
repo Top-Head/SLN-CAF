@@ -31,7 +31,7 @@ export function LoginForm() {
   const router = useRouter();
   const { login, isPending, error, resetError } = useLogin();
 
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -40,7 +40,7 @@ export function LoginForm() {
     event.preventDefault();
 
     const result = await login({
-      email: email.trim(),
+      identifier: identifier.trim(),
       password,
       remember,
     });
@@ -59,8 +59,8 @@ export function LoginForm() {
 
       <div className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="email" className="text-xs font-semibold">
-            Seu email
+          <Label htmlFor="identifier" className="text-xs font-semibold">
+            Email ou telefone
           </Label>
           <div className="relative">
             <Image
@@ -71,19 +71,21 @@ export function LoginForm() {
               className="absolute left-3 top-1/2 size-4 -translate-y-1/2"
             />
             <Input
-              id="email"
-              name="email"
-              type="email"
-              placeholder="Informe o seu email"
+              id="identifier"
+              name="identifier"
+              type="text"
+              placeholder="Email ou número de telefone"
               className="h-11 pl-9 text-[12px] text-[#999999]"
-              value={email}
+              value={identifier}
               aria-invalid={Boolean(error)}
               aria-describedby={error ? "login-error" : undefined}
               onChange={(event) => {
-                setEmail(event.target.value);
+                setIdentifier(event.target.value);
                 resetError();
               }}
-              autoComplete="email"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               disabled={isPending}
               required
             />

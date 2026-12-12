@@ -2,34 +2,46 @@ export type TeacherGender = "MASCULINO" | "FEMENINO";
 
 export type Teacher = {
   id: string;
+  /** Id da conta (`AppUser`) — o mesmo `id` do utilizador autenticado. */
+  user_id?: string;
+  /** Gerado pela API a partir do nome. */
   username: string;
-  email: string;
+  /** Opcional: sem email o professor entra com o telefone. */
+  email: string | null;
   nome: string;
+  /** 9 dígitos, único; também serve para entrar no sistema. */
   telefone: string;
-  bi: string;
+  bi: string | null;
   genero: TeacherGender;
+  /** Estado da conta de acesso. */
+  active?: boolean;
 };
+
+export type TeacherPresenceFilter = "with" | "without";
 
 export type TeacherListParams = {
   page?: number;
+  search?: string;
+  genero?: TeacherGender;
+  active?: "true" | "false";
+  email?: TeacherPresenceFilter;
+  bi?: TeacherPresenceFilter;
 };
 
 export type CreateTeacherPayload = {
-  username: string;
-  email: string;
+  email?: string | null;
   password: string;
   nome: string;
   telefone: string;
-  bi: string;
+  bi?: string | null;
   genero: TeacherGender;
 };
 
 export type TeacherUpdatePayload = {
-  username: string;
-  email: string;
+  email: string | null;
   nome: string;
   telefone: string;
-  bi: string;
+  bi: string | null;
   genero: TeacherGender;
 };
 

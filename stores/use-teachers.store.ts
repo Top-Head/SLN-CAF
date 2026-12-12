@@ -41,7 +41,7 @@ function getState(): TeachersState {
 }
 
 async function fetchTeachers(params: TeacherListParams = {}): Promise<PaginatedTeachers | null> {
-  return entities.fetchList({ page: params.page ?? 1 });
+  return entities.fetchList({ ...params, page: params.page ?? 1 });
 }
 
 export const teachersStore = {

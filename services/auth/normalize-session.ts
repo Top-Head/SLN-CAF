@@ -42,6 +42,9 @@ function normalizeUser(
     name:
       apiName ??
       (typeof claimName === "string" ? claimName : undefined),
+    username:
+      apiUser?.username ??
+      (typeof claims?.username === "string" ? claims.username : undefined),
     role:
       apiUser?.role ??
       (typeof claimRole === "string" ? claimRole : undefined),

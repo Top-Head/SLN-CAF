@@ -7,6 +7,10 @@ type ListHeaderProps = {
   addLabel: string;
   onAdd?: () => void;
   onFilter?: () => void;
+  /** Painel de filtros aberto (para `aria-expanded` e estado visual). */
+  filterOpen?: boolean;
+  /** Número de filtros ativos, mostrado no botão. */
+  filterCount?: number;
   onExport?: () => void;
   addIcon?: LucideIcon;
 };
@@ -17,6 +21,8 @@ export function ListHeader({
   addLabel,
   onAdd,
   onFilter,
+  filterOpen,
+  filterCount = 0,
   onExport,
   addIcon: AddIcon = Plus,
 }: ListHeaderProps) {
@@ -39,10 +45,20 @@ export function ListHeader({
         <button
           type="button"
           onClick={onFilter}
-          className="flex h-10 items-center gap-2 rounded-md border-2 border-[#e0e0e0] px-4 text-sm font-medium text-[#6b6b6b] transition-colors hover:bg-muted"
+          aria-expanded={filterOpen}
+          className={`flex h-10 items-center gap-2 rounded-md border-2 px-4 text-sm font-medium transition-colors hover:bg-muted ${
+            filterOpen || filterCount > 0
+              ? "border-primary/40 text-primary"
+              : "border-[#e0e0e0] text-[#6b6b6b]"
+          }`}
         >
           <Image src="/icons/filter.svg" alt="" width={16} height={16} />
           Filtrar
+          {filterCount > 0 && (
+            <span className="rounded-lg bg-accent px-1.5 py-px text-[11px] font-semibold text-primary">
+              {filterCount}
+            </span>
+          )}
         </button>
         {onAdd && (
         <button

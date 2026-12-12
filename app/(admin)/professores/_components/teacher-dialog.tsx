@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AtSign,
   Check,
   CircleAlert,
   Eye,
@@ -61,7 +60,6 @@ type TeacherDialogProps = {
 };
 
 type TeacherForm = {
-  username: string;
   email: string;
   nome: string;
   telefone: string;
@@ -71,7 +69,6 @@ type TeacherForm = {
 };
 
 const EMPTY_FORM: TeacherForm = {
-  username: "",
   email: "",
   nome: "",
   telefone: "",
@@ -82,11 +79,10 @@ const EMPTY_FORM: TeacherForm = {
 
 function toForm(teacher: Teacher): TeacherForm {
   return {
-    username: teacher.username,
-    email: teacher.email,
+    email: teacher.email ?? "",
     nome: teacher.nome,
     telefone: teacher.telefone,
-    bi: teacher.bi,
+    bi: teacher.bi ?? "",
     genero: teacher.genero,
     password: "",
   };
@@ -124,23 +120,17 @@ export function TeacherDialog({
       return;
     }
 
+    // Email e BI são opcionais: vazio vai para a API como null.
     const payload: TeacherUpdatePayload = {
-      username: form.username.trim(),
-      email: form.email.trim(),
-      nome: form.nome.trim(),
+      email: form.email.trim().toLowerCase() || null,
+      nome: form.nome.trim().replace(/\s+/g, " "),
       telefone: form.telefone.trim(),
-      bi: form.bi.trim(),
+      bi: form.bi.trim().toUpperCase() || null,
       genero: form.genero,
     };
 
-    if (
-      !payload.username ||
-      !payload.email ||
-      !payload.nome ||
-      !payload.telefone ||
-      !payload.bi
-    ) {
-      setError("Preencha todos os campos obrigatórios.");
+    if (!payload.nome || !payload.telefone) {
+      setError("Preencha o nome e o telefone.");
       return;
     }
 
@@ -149,7 +139,7 @@ export function TeacherDialog({
       return;
     }
 
-    if (payload.bi.length < 6 || payload.bi.length > 16) {
+    if (payload.bi && (payload.bi.length < 6 || payload.bi.length > 16)) {
       setError("O BI deve ter entre 6 e 16 caracteres.");
       return;
     }
@@ -174,6 +164,9 @@ export function TeacherDialog({
           { ...payload, password: form.password },
           accessToken,
         );
+        // A conta é criada direto na API: força a atualização da cópia local
+        // para o novo professor aparecer já na lista.
+        void teacherOptionsStore.fetchAll(true);
         notify.success(`Professor ${payload.nome} cadastrado com sucesso.`);
       } else {
         if (!teacherId) {
@@ -279,20 +272,24 @@ export function TeacherDialog({
                   />
                 </FormField>
 
-                <FormField label="BI" id="teacher-bi">
+                <FormField label="BI" id="teacher-bi" optional>
                   <IconInput
                     icon={IdCard}
                     id="teacher-bi"
                     value={form.bi}
                     minLength={6}
                     maxLength={16}
+                    placeholder={isReadOnly ? "—" : "Ex.: 001234567LA042"}
                     onChange={(event) => updateField("bi", event.target.value)}
                     disabled={isReadOnly || isPending}
-                    required
                   />
                 </FormField>
 
-                <FormField label="Telefone" id="teacher-telefone">
+                <FormField
+                  label="Telefone"
+                  id="teacher-telefone"
+                  hint={isReadOnly ? undefined : "9 dígitos. Também serve para entrar no sistema."}
+                >
                   <IconInput
                     icon={Phone}
                     id="teacher-telefone"
@@ -343,33 +340,23 @@ export function TeacherDialog({
             <section className="space-y-3">
               <SectionTitle icon={ShieldCheck}>Acesso ao sistema</SectionTitle>
               <div className="grid gap-4 sm:grid-cols-2">
-                <FormField label="Nome de utilizador" id="teacher-username">
-                  <IconInput
-                    icon={AtSign}
-                    id="teacher-username"
-                    value={form.username}
-                    maxLength={50}
-                    onChange={(event) =>
-                      updateField("username", event.target.value)
-                    }
-                    disabled={isReadOnly || isPending}
-                    autoComplete="username"
-                    required
-                  />
-                </FormField>
-
-                <FormField label="Email" id="teacher-email">
+                <FormField
+                  label="Email"
+                  id="teacher-email"
+                  optional
+                  hint={isReadOnly ? undefined : "Sem email, o professor entra com o telefone."}
+                >
                   <IconInput
                     icon={Mail}
                     id="teacher-email"
                     type="email"
                     value={form.email}
+                    placeholder={isReadOnly ? "—" : "professor@escola.ao"}
                     onChange={(event) =>
                       updateField("email", event.target.value)
                     }
                     disabled={isReadOnly || isPending}
                     autoComplete="email"
-                    required
                   />
                 </FormField>
 
@@ -377,7 +364,6 @@ export function TeacherDialog({
                   <FormField
                     label="Senha"
                     id="teacher-password"
-                    className="sm:col-span-2"
                     hint="Mínimo de 8 caracteres."
                   >
                     <PasswordInput
@@ -523,12 +509,14 @@ function FormField({
   label,
   id,
   hint,
+  optional,
   className,
   children,
 }: {
   label: string;
   id: string;
   hint?: string;
+  optional?: boolean;
   className?: string;
   children: ReactNode;
 }) {
@@ -536,6 +524,7 @@ function FormField({
     <div className={cn("space-y-2", className)}>
       <Label htmlFor={id} className="text-xs font-semibold text-[#2C2E3B]">
         {label}
+        {optional && <span className="font-normal text-[#A098AE]">(opcional)</span>}
       </Label>
       {children}
       {hint && <p className="text-[11px] text-[#A098AE]">{hint}</p>}

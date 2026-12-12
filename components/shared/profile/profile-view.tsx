@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, IdCard, Mail, Phone, UserRound, VenusAndMars } from "lucide-react";
+import { IdCard, Mail, Phone, UserRound, VenusAndMars } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -74,10 +74,9 @@ function replaceField(fields: ProfileField[], label: string, value?: string | nu
 function toValues(teacher: Teacher): FormValues {
   return {
     nome: teacher.nome,
-    username: teacher.username,
-    email: teacher.email,
+    email: teacher.email ?? "",
     telefone: teacher.telefone,
-    bi: teacher.bi,
+    bi: teacher.bi ?? "",
     genero: teacher.genero,
   };
 }
@@ -107,7 +106,12 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
 
   let personalInfo = fallback.personalInfo;
   personalInfo = replaceField(personalInfo, "Nome completo", displayName);
-  personalInfo = replaceField(personalInfo, "N.º do Bilhete de Identidade", teacher?.bi);
+  // BI é opcional: sem BI mostra "—" em vez do valor de demonstração.
+  personalInfo = replaceField(
+    personalInfo,
+    "N.º do Bilhete de Identidade",
+    teacher ? teacher.bi || "—" : undefined,
+  );
   personalInfo = replaceField(
     personalInfo,
     "Género",
@@ -180,10 +184,9 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
           submitLabel="Guardar"
           fields={[
             { name: "nome", label: "Nome completo", icon: UserRound, maxLength: 150, required: true, wide: true },
-            { name: "username", label: "Nome de utilizador", icon: AtSign, maxLength: 50, required: true },
-            { name: "email", label: "Email", icon: Mail, maxLength: 254, required: true },
+            { name: "email", label: "Email (opcional)", icon: Mail, maxLength: 254 },
             { name: "telefone", label: "Telefone", icon: Phone, maxLength: 9, required: true, placeholder: "923000000" },
-            { name: "bi", label: "N.º do BI", icon: IdCard, maxLength: 16, required: true },
+            { name: "bi", label: "N.º do BI (opcional)", icon: IdCard, maxLength: 16 },
             {
               name: "genero",
               label: "Género",
@@ -196,16 +199,16 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
               ],
             },
           ]}
-          emptyValues={{ nome: "", username: "", email: "", telefone: "", bi: "", genero: "" }}
+          emptyValues={{ nome: "", email: "", telefone: "", bi: "", genero: "" }}
           toValues={toValues}
           validate={(values) => {
             if (!/^\d{9}$/.test(values.telefone)) {
               return "O telefone deve ter 9 dígitos.";
             }
-            if (values.bi.length < 6) {
+            if (values.bi && values.bi.length < 6) {
               return "O número do BI deve ter pelo menos 6 caracteres.";
             }
-            if (!/^\S+@\S+\.\S+$/.test(values.email)) {
+            if (values.email && !/^\S+@\S+\.\S+$/.test(values.email)) {
               return "Indique um email válido.";
             }
             return null;
@@ -213,8 +216,11 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
           onSubmit={async (values) => {
             // Envia só os campos alterados.
             const original = toValues(teacher);
+            // Email e BI vazios são enviados como null (campos opcionais).
             const changed = Object.fromEntries(
-              Object.entries(values).filter(([key, value]) => original[key] !== value),
+              Object.entries(values)
+                .filter(([key, value]) => original[key] !== value)
+                .map(([key, value]) => [key, (key === "email" || key === "bi") && !value ? null : value]),
             );
             if (Object.keys(changed).length === 0) {
               notify.info("Não há alterações para guardar.");
