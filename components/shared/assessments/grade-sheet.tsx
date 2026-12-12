@@ -20,6 +20,8 @@ import { gradesStore } from "@/stores/use-grades.store";
 import { miniPautasStore } from "@/stores/use-mini-pautas.store";
 import { compareText } from "@/lib/utils/compare-text";
 
+import { useLaunchWindow } from "./use-launch-window";
+
 const COMPONENTS: { key: GradeComponent; field: "mac" | "pp" | "pt"; label: string; hint: string }[] = [
   { key: "MAC", field: "mac", label: "MAC", hint: "Aval. contínua" },
   { key: "PP", field: "pp", label: "PP", hint: "Prova professor" },
@@ -56,6 +58,8 @@ type GradeSheetProps = {
   miniPautaHref?: (turmaDisciplinaId: string) => string;
   /** Filtros que estreitam `options` (ex.: na direcção). */
   toolbar?: ReactNode;
+  /** Professor: fora do prazo de lançamento a folha fica só de leitura. */
+  enforceDeadlines?: boolean;
 };
 
 type View = "all" | "pending";
@@ -72,6 +76,7 @@ export function GradeSheet({
   noOptionsMessage,
   miniPautaHref,
   toolbar,
+  enforceDeadlines = false,
 }: GradeSheetProps) {
   const trimesters = useAllTrimesters();
   const grades = useAllGrades();
@@ -103,6 +108,9 @@ export function GradeSheet({
   const numero = selectedTrimester ?? openTrimester?.numero ?? null;
   const trimester = yearTrimesters.find((t) => t.numero === numero) ?? null;
   const closed = trimester?.status === "FECHADO";
+  const launch = useLaunchWindow(trimester?.id, turmaDisciplinaId);
+  // Fora do prazo só os professores ficam bloqueados; a direcção pode corrigir.
+  const locked = closed || (enforceDeadlines && launch.locked);
 
   const { miniPauta, status, error, fallback } = useMiniPauta(
     turmaDisciplinaId
@@ -268,7 +276,7 @@ export function GradeSheet({
       <input
         value={value}
         onChange={(event) => setValue(student.enrollment_id, c.key, event.target.value)}
-        disabled={closed || saving || isDisabled(c.key)}
+        disabled={locked || saving || isDisabled(c.key)}
         title={isDisabled(c.key) ? "PT não se aplica neste trimestre" : undefined}
         inputMode="decimal"
         maxLength={5}
@@ -339,7 +347,7 @@ export function GradeSheet({
           <button
             type="button"
             onClick={() => void save()}
-            disabled={changes.length === 0 || saving || closed}
+            disabled={changes.length === 0 || saving || locked}
             className="flex h-11 flex-[2] items-center justify-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50 sm:h-10 sm:flex-none"
           >
             <Save className="size-4" />
@@ -362,6 +370,17 @@ export function GradeSheet({
       {closed && (
         <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
           Este trimestre está fechado: as notas só podem ser consultadas.
+        </p>
+      )}
+      {!closed && launch.message && (
+        <p
+          className={cn(
+            "rounded-md px-3 py-2 text-sm",
+            launch.locked ? "bg-amber-50 text-amber-700" : "bg-sky-50 text-sky-700",
+          )}
+        >
+          {launch.message}
+          {launch.locked && !enforceDeadlines && " Como direcção, pode corrigir as notas na mesma."}
         </p>
       )}
       {!trimester && trimesters.status === "success" && current && (

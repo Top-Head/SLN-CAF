@@ -15,6 +15,7 @@ export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisc
       error={classes.error}
       initialTurmaDisciplina={initialTurmaDisciplina}
       miniPautaHref={miniPautaHref}
+      enforceDeadlines
       noOptionsMessage="Ainda não tem turmas e disciplinas atribuídas. A direcção tem de lhe atribuir uma disciplina numa turma (turma-disciplina)."
     />
   );

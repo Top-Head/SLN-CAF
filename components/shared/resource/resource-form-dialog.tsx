@@ -40,7 +40,7 @@ export const NONE_VALUE = "__none__";
 export type FieldDef = {
   name: string;
   label: string;
-  type?: "text" | "number" | "select";
+  type?: "text" | "number" | "select" | "date";
   icon?: LucideIcon;
   placeholder?: string;
   maxLength?: number;
@@ -297,7 +297,7 @@ function Field({
           )}
           <Input
             id={id}
-            type={field.type === "number" ? "number" : "text"}
+            type={field.type === "number" || field.type === "date" ? field.type : "text"}
             inputMode={field.type === "number" ? "numeric" : undefined}
             value={value}
             placeholder={field.placeholder}
