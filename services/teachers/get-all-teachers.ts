@@ -1,20 +1,13 @@
-import { API } from "../data";
+import { API, withQuery } from "../data";
 import type { PaginatedTeachers, TeacherListParams } from "./type";
 
+/** Lista paginada; aceita os filtros `search`, `genero`, `active`, `email` e `bi`. */
 export async function getAllTeachers(
   params: TeacherListParams = {},
   accessToken?: string,
 ): Promise<PaginatedTeachers> {
-  const search = new URLSearchParams();
-
-  if (params.page !== undefined) {
-    search.set("page", String(params.page));
-  }
-
-  const query = search.toString();
-
   const response = await API.get<PaginatedTeachers>(
-    `/api/auth/teachers/${query ? `?${query}` : ""}`,
+    withQuery("/api/auth/teachers/", params),
     { accessToken, cache: "no-store" },
   );
 

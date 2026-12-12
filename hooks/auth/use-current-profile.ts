@@ -75,7 +75,7 @@ export function useCurrentProfile() {
     );
     cache.set(id, updated);
     setTeacher(updated);
-    authStore.updateUser({ name: updated.nome, email: updated.email });
+    authStore.updateUser({ name: updated.nome, email: updated.email ?? undefined });
     return updated;
   }
 

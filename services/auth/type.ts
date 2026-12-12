@@ -9,7 +9,8 @@ export type AuthUser = {
 };
 
 export type LoginPayload = {
-  email: string;
+  /** Email ou número de telefone. */
+  identifier: string;
   password: string;
   remember?: boolean;
 };

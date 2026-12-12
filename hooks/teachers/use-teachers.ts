@@ -2,37 +2,33 @@
 
 import { useEffect } from "react";
 
+import type { TeacherListParams } from "@/services/teachers";
+import { paramsKeyOf } from "@/stores/create-resource-store";
+import { teacherOptionsStore } from "@/stores/use-teacher-options.store";
 import { teachersStore, useTeachersState } from "@/stores/use-teachers.store";
 
-export type UseTeachersOptions = {
-  page?: number;
+export type UseTeachersOptions = TeacherListParams & {
   enabled?: boolean;
 };
 
-export function useTeachers({
-  page,
-  enabled = true,
-}: UseTeachersOptions = {}) {
+/** Lista paginada de professores; `page` e os filtros vão para a API (ou para o IndexedDB, offline). */
+export function useTeachers({ enabled = true, ...params }: UseTeachersOptions = {}) {
   const state = useTeachersState();
-  const { listStatus, page: loadedPage } = state;
+  const query = { ...params, page: params.page ?? 1 };
+  const key = paramsKeyOf(query);
+  const loadedKey = teacherOptionsStore.useResourceState().paramsKey;
 
   useEffect(() => {
-    if (!enabled || listStatus === "loading") return;
-
-    if (page !== undefined && page !== loadedPage) {
-      void teachersStore.fetchTeachers({ page });
-      return;
-    }
-
-    if (listStatus === "idle") {
-      void teachersStore.fetchTeachers({ page: page ?? 1 });
-    }
-  }, [enabled, page, listStatus, loadedPage]);
+    if (!enabled || loadedKey === key) return;
+    void teachersStore.fetchTeachers(query);
+    // `key` resume `query`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled, key, loadedKey]);
 
   return {
     ...state,
     fetchTeachers: teachersStore.fetchTeachers,
-    refetch: () => teachersStore.fetchTeachers({ page: page ?? state.page }),
+    refetch: () => teachersStore.fetchTeachers(query),
     reset: teachersStore.reset,
   };
 }

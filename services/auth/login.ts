@@ -8,11 +8,13 @@ import type { AuthSession, LoginPayload } from "./type";
 
 export async function login(payload: LoginPayload): Promise<AuthSession> {
   const response = await API.post<LoginApiResponse>("/api/auth/login/", {
-    email: payload.email,
+    identifier: payload.identifier,
     password: payload.password,
   });
 
-  const session = normalizeSession(response.data, payload.email);
+  // Ao entrar com o telefone não há email conhecido para usar como recurso.
+  const fallbackEmail = payload.identifier.includes("@") ? payload.identifier : "";
+  const session = normalizeSession(response.data, fallbackEmail);
 
   return {
     ...session,

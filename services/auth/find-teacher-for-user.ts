@@ -21,18 +21,21 @@ export async function findTeacherForUser(
     }
   }
 
+  const userId = user.id !== undefined ? String(user.id) : null;
   const email = user.email?.trim().toLowerCase();
   const username = user.username?.trim().toLowerCase();
-  if (!email && !username) return null;
+  if (!userId && !email && !username) return null;
 
   const teachers = await fetchAllPages((page) =>
     getAllTeachers({ page }, accessToken),
   );
 
+  // O id da conta é o mais fiável: o email é opcional e o nome pode mudar.
   return (
     teachers.find(
       (t) =>
-        (email && t.email.trim().toLowerCase() === email) ||
+        (userId && t.user_id === userId) ||
+        (email && t.email?.trim().toLowerCase() === email) ||
         (username && t.username.trim().toLowerCase() === username),
     ) ?? null
   );
