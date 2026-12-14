@@ -21,6 +21,7 @@ import { notify } from "@/lib/notify";
 import { matchesSearch } from "@/lib/utils/matches-search";
 import type {
   ResourceListParams,
+  ResourceStatus,
   ResourceStore,
 } from "@/stores/create-resource-store";
 import { authStore } from "@/stores/use-auth.store";
@@ -61,7 +62,17 @@ type ResourceManagerProps<T extends { id: string }> = {
   searchPlaceholder: string;
   emptyMessage: string;
   store: ResourceStore<T, ResourceListParams>;
+  itemsOverride?: T[];
   columns: ResourceColumn<T>[];
+  renderRows?: (
+    rows: T[],
+    context: {
+      status: ResourceStatus;
+      emptyMessage: string;
+      query: string;
+      hasActiveFilters: boolean;
+    },
+  ) => ReactNode;
   getLabel: (item: T) => string;
   searchText: (item: T) => string[];
   compare?: (a: T, b: T) => number;
@@ -83,7 +94,14 @@ type ResourceManagerProps<T extends { id: string }> = {
   };
   fetchOne?: (id: string, accessToken?: string) => Promise<T>;
   onCreate?: (values: FormValues, accessToken?: string) => Promise<unknown>;
-  rowActions?: (item: T) => ReactNode;
+  rowActions?: (
+    item: T,
+    actions: {
+      openDialog: (mode: DialogMode, item?: T) => void;
+      handleDelete: (item: T) => Promise<void>;
+    },
+  ) => ReactNode;
+  hideDefaultActions?: boolean;
   toolbar?: ReactNode;
   /** Filtros do painel que o botão "Filtrar" abre. */
   filters?: ResourceFilter<T>[];
@@ -103,7 +121,9 @@ export function ResourceManager<T extends { id: string }>({
   searchPlaceholder,
   emptyMessage,
   store,
+  itemsOverride,
   columns,
+  renderRows,
   getLabel,
   searchText,
   compare,
@@ -113,12 +133,14 @@ export function ResourceManager<T extends { id: string }>({
   fetchOne,
   onCreate,
   rowActions,
+  hideDefaultActions = false,
   toolbar,
   filters = [],
   onUpdate,
   onDelete,
 }: ResourceManagerProps<T>) {
-  const { items, status, error } = useResourceAll(store);
+  const { items: storedItems, status, error } = useResourceAll(store);
+  const items = itemsOverride ?? storedItems;
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [dialogMode, setDialogMode] = useState<DialogMode>("create");
@@ -239,60 +261,73 @@ export function ResourceManager<T extends { id: string }>({
       )}
 
       <section className="mt-5 overflow-hidden rounded-lg border bg-card sm:mt-[30px]">
-        <div className="px-3 pt-1 sm:px-6 sm:pt-4">
-          <Table stack>
-            <ListTableHeader columns={allColumns} />
-            <TableBody>
-              {(status === "loading" || status === "idle") &&
-                items.length === 0 && (
+        {renderRows ? (
+          <div className="px-3 py-4 sm:px-6 sm:py-5">
+            {renderRows(rows, {
+              status,
+              emptyMessage,
+              query,
+              hasActiveFilters: activeFilters.length > 0,
+            })}
+          </div>
+        ) : (
+          <div className="px-3 pt-1 sm:px-6 sm:pt-4">
+            <Table stack>
+              <ListTableHeader columns={allColumns} />
+              <TableBody>
+                {(status === "loading" || status === "idle") &&
+                  items.length === 0 && (
+                    <MessageRow colSpan={allColumns.length}>
+                      A carregar {noun}...
+                    </MessageRow>
+                  )}
+                {rows.map((item, index) => (
+                  <TableRow key={item.id} className="h-14 text-[13px] last:border-0">
+                    <TableCell className="pl-4 text-xs text-muted-foreground">
+                      {String((currentPage - 1) * pageSize + index + 1).padStart(
+                        2,
+                        "0",
+                      )}
+                    </TableCell>
+                    {columns.map((column, columnIndex) => (
+                      <TableCell key={column.label} className={column.className}>
+                        {column.render(item)}
+                        {columnIndex === 0 && <SyncBadge record={item} />}
+                      </TableCell>
+                    ))}
+                    <TableCell className="pr-4">
+                      <div className="flex items-center justify-center gap-2">
+                        {rowActions?.(item, { openDialog, handleDelete })}
+                        {!hideDefaultActions && (
+                          <RowActionsMenu
+                            label={getLabel(item)}
+                            onView={() => openDialog("view", item)}
+                            onEdit={onUpdate ? () => openDialog("edit", item) : undefined}
+                            onDelete={onDelete ? () => void handleDelete(item) : undefined}
+                            triggerClassName={
+                              deletingId === item.id
+                                ? "pointer-events-none opacity-50"
+                                : ""
+                            }
+                          />
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {status === "success" && rows.length === 0 && (
                   <MessageRow colSpan={allColumns.length}>
-                    A carregar {noun}...
+                    {query
+                      ? `Nenhum resultado para "${query}".`
+                      : activeFilters.length > 0
+                        ? "Nenhum registo corresponde aos filtros."
+                        : emptyMessage}
                   </MessageRow>
                 )}
-              {rows.map((item, index) => (
-                <TableRow key={item.id} className="h-14 text-[13px] last:border-0">
-                  <TableCell className="pl-4 text-xs text-muted-foreground">
-                    {String((currentPage - 1) * pageSize + index + 1).padStart(
-                      2,
-                      "0",
-                    )}
-                  </TableCell>
-                  {columns.map((column, columnIndex) => (
-                    <TableCell key={column.label} className={column.className}>
-                      {column.render(item)}
-                      {columnIndex === 0 && <SyncBadge record={item} />}
-                    </TableCell>
-                  ))}
-                  <TableCell className="pr-4">
-                    <div className="flex items-center justify-center gap-2">
-                      {rowActions?.(item)}
-                      <RowActionsMenu
-                        label={getLabel(item)}
-                        onView={() => openDialog("view", item)}
-                        onEdit={onUpdate ? () => openDialog("edit", item) : undefined}
-                        onDelete={onDelete ? () => void handleDelete(item) : undefined}
-                        triggerClassName={
-                          deletingId === item.id
-                            ? "pointer-events-none opacity-50"
-                            : ""
-                        }
-                      />
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-              {status === "success" && rows.length === 0 && (
-                <MessageRow colSpan={allColumns.length}>
-                  {query
-                    ? `Nenhum resultado para "${query}".`
-                    : activeFilters.length > 0
-                      ? "Nenhum registo corresponde aos filtros."
-                      : emptyMessage}
-                </MessageRow>
-              )}
-            </TableBody>
-          </Table>
-        </div>
+              </TableBody>
+            </Table>
+          </div>
+        )}
 
         <ListPagination
           page={currentPage}

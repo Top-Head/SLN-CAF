@@ -40,6 +40,7 @@ export const NONE_VALUE = "__none__";
 export type FieldDef = {
   name: string;
   label: string;
+  modes?: DialogMode[];
   type?: "text" | "number" | "select" | "date";
   icon?: LucideIcon;
   placeholder?: string;
@@ -131,6 +132,9 @@ export function ResourceFormDialog<T>({
     ...edits,
   };
   const isReadOnly = mode === "view";
+  const activeFields = fields.filter(
+    (field) => !field.modes || field.modes.includes(mode),
+  );
 
   function updateField(name: string, value: string) {
     setEdits((prev) => ({ ...prev, [name]: value }));
@@ -143,7 +147,7 @@ export function ResourceFormDialog<T>({
     const trimmed = Object.fromEntries(
       Object.entries(values).map(([key, value]) => [key, value.trim()]),
     );
-    const missing = fields.find((f) => f.required && !trimmed[f.name]);
+    const missing = activeFields.find((f) => f.required && !trimmed[f.name]);
     if (missing) {
       setError(`Preencha o campo "${missing.label}".`);
       return;
@@ -197,7 +201,7 @@ export function ResourceFormDialog<T>({
           )}
 
           <div className="grid gap-4 sm:grid-cols-2">
-            {fields.map((field) => (
+            {activeFields.map((field) => (
               <Field
                 key={field.name}
                 field={field}
