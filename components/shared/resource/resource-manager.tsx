@@ -111,6 +111,8 @@ type ResourceManagerProps<T extends { id: string }> = {
     accessToken?: string,
   ) => Promise<unknown>;
   onDelete?: (item: T, accessToken?: string) => Promise<unknown>;
+  /** Linhas só de consulta (sem editar/eliminar) quando devolve false. */
+  canModify?: (item: T) => boolean;
 };
 
 export function ResourceManager<T extends { id: string }>({
@@ -138,6 +140,7 @@ export function ResourceManager<T extends { id: string }>({
   filters = [],
   onUpdate,
   onDelete,
+  canModify,
 }: ResourceManagerProps<T>) {
   const { items: storedItems, status, error } = useResourceAll(store);
   const items = itemsOverride ?? storedItems;

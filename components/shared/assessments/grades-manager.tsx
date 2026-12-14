@@ -35,6 +35,7 @@ import {
   optionsOf,
   toDecimal,
 } from "./labels";
+import { useCanModify } from "./use-can-modify";
 import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";

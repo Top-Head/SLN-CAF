@@ -15,7 +15,24 @@ export type Teacher = {
   genero: TeacherGender;
   /** Estado da conta de acesso. */
   active?: boolean;
+  /** Turmas que dirige no ano letivo mais recente (vazio se não é director de turma). */
+  direcao_turmas?: DirectedTurma[];
 };
+
+export type DirectedTurma = {
+  id: string;
+  /** Código da turma, ex.: "IG". */
+  nome: string;
+  classe: number;
+  ano_letivo: string;
+};
+
+/** "Diretor de Turma IG" (ou "IA, IB"); null se não dirige nenhuma turma. */
+export function directorRoleLabel(teacher?: Pick<Teacher, "direcao_turmas"> | null) {
+  const turmas = teacher?.direcao_turmas ?? [];
+  if (turmas.length === 0) return null;
+  return `Diretor de Turma ${turmas.map((t) => t.nome).join(", ")}`;
+}
 
 export type TeacherPresenceFilter = "with" | "without";
 
