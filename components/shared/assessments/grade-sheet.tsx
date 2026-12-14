@@ -56,10 +56,6 @@ type GradeSheetProps = {
   noOptionsMessage: string;
   /** Ligação para a mini-pauta (o professor tem uma página própria). */
   miniPautaHref?: (turmaDisciplinaId: string) => string;
-  /** Em vez da ligação: abre a mini-pauta noutra aba da mesma página. */
-  onOpenMiniPauta?: (turmaDisciplinaId: string) => void;
-  /** Avisa o pai da turma-disciplina escolhida (ex.: para a mini-pauta mostrar a mesma). */
-  onTurmaDisciplinaChange?: (turmaDisciplinaId: string) => void;
   /** Filtros que estreitam `options` (ex.: na direcção). */
   toolbar?: ReactNode;
   /** Professor: fora do prazo de lançamento a folha fica só de leitura. */
@@ -79,8 +75,6 @@ export function GradeSheet({
   initialTurmaDisciplina,
   noOptionsMessage,
   miniPautaHref,
-  onOpenMiniPauta,
-  onTurmaDisciplinaChange,
   toolbar,
   enforceDeadlines = false,
 }: GradeSheetProps) {
@@ -198,10 +192,7 @@ export function GradeSheet({
     if (changes.length > 0 && !window.confirm("Há notas por guardar. Descartar as alterações?")) {
       return;
     }
-    if (next.id !== undefined) {
-      setSelectedId(next.id);
-      onTurmaDisciplinaChange?.(next.id);
-    }
+    if (next.id !== undefined) setSelectedId(next.id);
     if (next.trimester !== undefined) setSelectedTrimester(next.trimester);
     setEdits({});
   }
@@ -411,23 +402,10 @@ export function GradeSheet({
               {ptDisabled && ` · PT não se aplica no ${numero}.º trimestre desta classe`}
             </p>
           </div>
-          {current && onOpenMiniPauta ? (
-            <button
-              type="button"
-              onClick={() => {
-                if (changes.length > 0 && !window.confirm("Há notas por guardar. Descartar as alterações?")) return;
-                onOpenMiniPauta(current.id);
-              }}
-              className="text-[13px] font-medium text-primary hover:underline"
-            >
+          {current && miniPautaHref && (
+            <Link href={miniPautaHref(current.id)} className="text-[13px] font-medium text-primary hover:underline">
               Ver mini-pauta
-            </button>
-          ) : (
-            current && miniPautaHref && (
-              <Link href={miniPautaHref(current.id)} className="text-[13px] font-medium text-primary hover:underline">
-                Ver mini-pauta
-              </Link>
-            )
+            </Link>
           )}
         </header>
         <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">

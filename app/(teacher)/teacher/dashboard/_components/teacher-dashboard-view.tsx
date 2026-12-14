@@ -2,7 +2,6 @@
 
 import { CheckCircle2, Clock, FileText, GraduationCap } from "lucide-react";
 
-import { ProximosPrazosCard } from "@/components/proximo-prazo-card";
 import {
   MiniPautasCard,
   type MiniPautaItem,
@@ -18,9 +17,9 @@ import {
 import { formatDateTime } from "@/lib/utils/format-date";
 
 import { launchStatusOf, miniPautaHref, trimesterLabel } from "../../_lib/teacher-api";
-import { PROXIMOS_PRAZOS_MOCK } from "../_lib/mock-data";
 import { ActivityCard, type ActivityItem } from "./activity-card";
 import { WelcomeBanner } from "./banner";
+import { LaunchProgressChart } from "./launch-progress-chart";
 
 const ESTADO: Record<ReturnType<typeof launchStatusOf>, MiniPautaItem["estado"]> = {
   completed: "concluido",
@@ -135,7 +134,13 @@ export function TeacherDashboardView() {
         </div>
 
         <div className="space-y-6">
-          <ProximosPrazosCard prazos={PROXIMOS_PRAZOS_MOCK} />
+          <LaunchProgressChart
+            launched={board.items.reduce((sum, item) => sum + item.lancadas, 0)}
+            expected={board.items.reduce((sum, item) => sum + item.esperado, 0)}
+            trimester={summary ? trimesterLabel(summary.trimestre) : "Sem trimestre aberto"}
+            reports={board.items.length}
+            loading={board.status === "loading" || board.status === "idle"}
+          />
           <ActivityCard
             items={activities}
             emptyMessage={
