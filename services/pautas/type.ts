@@ -5,7 +5,6 @@ export type PautaGrade = {
   mac: string | null;
   pp: string | null;
   pt: string | null;
-  /** Média trimestral, arredondada pela escala; `null` se faltar uma componente. */
   mt: string | null;
 };
 

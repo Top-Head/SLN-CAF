@@ -11,8 +11,10 @@ import {
 } from "@/components/shared/filter-panel";
 import { ListHeader } from "@/components/shared/list-header";
 import { useAllTurmaDisciplinas } from "@/hooks/academic/use-turma-disciplinas";
+import { useResourceAll } from "@/hooks/resources/use-resource";
 import { compareText } from "@/lib/utils/compare-text";
 import type { TurmaDisciplina } from "@/services/turma-disciplinas";
+import { gradesStore } from "@/stores/use-grades.store";
 
 type Filters = Partial<Record<"school_year" | "school_class" | "turma" | "subject" | "teacher", string>>;
 
@@ -38,12 +40,15 @@ function optionsOf(
  */
 export function AdminGradeSheet() {
   const turmaDisciplinas = useAllTurmaDisciplinas();
+  const grades = useResourceAll(gradesStore);
   const [filters, setFilters] = useState<Filters>({});
   const [filtersOpen, setFiltersOpen] = useState(true);
 
   const all = turmaDisciplinas.items;
+  const launchedIds = new Set(grades.items.map((grade) => grade.turma_disciplina));
+  const launched = all.filter((td) => launchedIds.has(td.id));
   // Cada filtro só oferece valores compatíveis com os anteriores.
-  const inYear = all.filter((td) => !filters.school_year || td.school_year === filters.school_year);
+  const inYear = launched.filter((td) => !filters.school_year || td.school_year === filters.school_year);
   const inClass = inYear.filter((td) => !filters.school_class || td.school_class === filters.school_class);
   const inTurma = inClass.filter((td) => !filters.turma || td.turma === filters.turma);
   const inSubject = inTurma.filter((td) => !filters.subject || td.subject === filters.subject);
@@ -55,7 +60,7 @@ export function AdminGradeSheet() {
       label: "Ano letivo",
       options: [
         { label: "Todos os anos", value: FILTER_ALL },
-        ...optionsOf(all, (td) => td.school_year, (td) => td.school_year_label, (a, b) =>
+        ...optionsOf(launched, (td) => td.school_year, (td) => td.school_year_label, (a, b) =>
           b.label.localeCompare(a.label),
         ),
       ],
@@ -126,12 +131,20 @@ export function AdminGradeSheet() {
       // Mudar os filtros volta a escolher a primeira turma-disciplina visível.
       key={JSON.stringify(filters)}
       options={options}
-      status={turmaDisciplinas.status}
-      error={turmaDisciplinas.error}
+      status={
+        turmaDisciplinas.status === "error" || grades.status === "error"
+          ? "error"
+          : turmaDisciplinas.status === "success" && grades.status === "success"
+            ? "success"
+            : "loading"
+      }
+      error={turmaDisciplinas.error ?? grades.error}
       noOptionsMessage={
         all.length === 0
           ? "Ainda não há disciplinas atribuídas às turmas. Atribua-as em Gestão académica → Atribuir disciplinas."
-          : "Nenhuma turma-disciplina corresponde aos filtros."
+          : launched.length === 0
+            ? "Ainda não há notas lançadas para as disciplinas."
+            : "Nenhuma turma-disciplina corresponde aos filtros."
       }
       toolbar={
         <div className="flex flex-col gap-4">
