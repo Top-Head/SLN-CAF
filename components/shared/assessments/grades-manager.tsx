@@ -24,6 +24,7 @@ import {
   optionsOf,
   toDecimal,
 } from "./labels";
+import { useCanModify } from "./use-can-modify";
 import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";
@@ -69,6 +70,7 @@ export function GradesManager() {
   const { enrollmentOptions, subjectOptions, trimesterOptions, loading } =
     useAssessmentOptions();
   const { items } = useResourceAll(gradesStore);
+  const canModify = useCanModify();
   const filters: ResourceFilter<Grade>[] = [
     {
       key: "classe",
@@ -253,6 +255,7 @@ export function GradesManager() {
       onCreate={(values) => gradesStore.create(toPayload(values))}
       onUpdate={(g, values) => gradesStore.update(g.id, toPayload(values))}
       onDelete={(g) => gradesStore.remove(g.id)}
+      canModify={canModify}
     />
   );
 }

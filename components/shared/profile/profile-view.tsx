@@ -10,7 +10,7 @@ import {
 import { useCurrentProfile } from "@/hooks/auth/use-current-profile";
 import { notify } from "@/lib/notify";
 import { requestPasswordReset } from "@/services/auth";
-import type { Teacher, TeacherGender } from "@/services/teachers";
+import { directorRoleLabel, type Teacher, type TeacherGender } from "@/services/teachers";
 import type {
   ActiveSession,
   Profile,
@@ -91,7 +91,10 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
   const [editOpen, setEditOpen] = useState(false);
   const [passwordPending, setPasswordPending] = useState(false);
 
-  const role = roleLabel(user?.role);
+  // Um professor que também dirige turmas: "Professor | Diretor de Turma IG".
+  const baseRole = roleLabel(user?.role);
+  const directorRole = directorRoleLabel(teacher);
+  const role = baseRole && directorRole ? `${baseRole} | ${directorRole}` : baseRole ?? directorRole;
   const displayName =
     teacher?.nome ?? user?.name ?? user?.nome ?? fallback.profile.displayName;
   const email = teacher?.email ?? user?.email ?? fallback.profile.email;
