@@ -93,6 +93,8 @@ type ResourceManagerProps<T extends { id: string }> = {
     accessToken?: string,
   ) => Promise<unknown>;
   onDelete?: (item: T, accessToken?: string) => Promise<unknown>;
+  /** Linhas só de consulta (sem editar/eliminar) quando devolve false. */
+  canModify?: (item: T) => boolean;
 };
 
 export function ResourceManager<T extends { id: string }>({
@@ -117,6 +119,7 @@ export function ResourceManager<T extends { id: string }>({
   filters = [],
   onUpdate,
   onDelete,
+  canModify,
 }: ResourceManagerProps<T>) {
   const { items, status, error } = useResourceAll(store);
   const [query, setQuery] = useState("");
@@ -269,8 +272,16 @@ export function ResourceManager<T extends { id: string }>({
                       <RowActionsMenu
                         label={getLabel(item)}
                         onView={() => openDialog("view", item)}
-                        onEdit={onUpdate ? () => openDialog("edit", item) : undefined}
-                        onDelete={onDelete ? () => void handleDelete(item) : undefined}
+                        onEdit={
+                          onUpdate && (canModify?.(item) ?? true)
+                            ? () => openDialog("edit", item)
+                            : undefined
+                        }
+                        onDelete={
+                          onDelete && (canModify?.(item) ?? true)
+                            ? () => void handleDelete(item)
+                            : undefined
+                        }
                         triggerClassName={
                           deletingId === item.id
                             ? "pointer-events-none opacity-50"

@@ -25,6 +25,7 @@ import {
   toDecimal,
 } from "./labels";
 import { distinctOptions } from "./distinct-options";
+import { useCanModify } from "./use-can-modify";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";
 
@@ -60,6 +61,7 @@ function toPayload(values: Record<string, string>): ExamGradePayload {
 export function ExamsManager() {
   const { enrollmentOptions, subjectOptions, loading } = useAssessmentOptions();
   const { items } = useResourceAll(examsStore);
+  const canModify = useCanModify();
   const filters: ResourceFilter<ExamGrade>[] = [
     {
       key: "classe",
@@ -221,6 +223,7 @@ export function ExamsManager() {
       onCreate={(values) => examsStore.create(toPayload(values))}
       onUpdate={(e, values) => examsStore.update(e.id, toPayload(values))}
       onDelete={(e) => examsStore.remove(e.id)}
+      canModify={canModify}
     />
   );
 }

@@ -511,9 +511,21 @@ async function pullDelta(db: OfflineDatabase, resources: ResourceName[], since: 
     const serverTime = typeof body.server_time === "string" ? body.server_time : null;
     const changes = parsePullChanges(body.changes);
 
-    const tables = resources.map((resource) => db.records(resource));
+    // O que o utilizador pode ver mudou (ex.: passou a director de turma, ou
+    // dados antigos de outros professores): o delta não traz os registos
+    // antigos nem apaga os que deixaram de ser visíveis — descarrega tudo.
+    const scopes = isObject(body.scopes) ? body.scopes : {};
+    const metas = await db.sync_meta.bulkGet(resources);
+    const rescoped = new Map<ResourceName, string>();
+    resources.forEach((resource, index) => {
+      const scope = scopes[syncEntity(resource)!];
+      if (typeof scope === "string" && metas[index]?.scope !== scope) rescoped.set(resource, scope);
+    });
+    const incremental = resources.filter((resource) => !rescoped.has(resource));
+
+    const tables = incremental.map((resource) => db.records(resource));
     await db.transaction("rw", [...tables, db.sync_queue, db.sync_meta], async () => {
-      for (const resource of resources) {
+      for (const resource of incremental) {
         const table = db.records(resource);
         const keep = await protectedIds(db, resource, startedIso);
         const bucket = changes.get(resource);
@@ -546,8 +558,12 @@ async function pullDelta(db: OfflineDatabase, resources: ResourceName[], since: 
       }
     });
 
-    resources.forEach((resource) => lastPullAt.set(resource, Date.now()));
-    return true;
+    incremental.forEach((resource) => lastPullAt.set(resource, Date.now()));
+    if (rescoped.size === 0) return true;
+    const results = await Promise.all(
+      [...rescoped].map(([resource, scope]) => pullSnapshot(db, resource, scope)),
+    );
+    return results.every(Boolean);
   } catch (error) {
     const code = error instanceof ApiError ? error.status : 0;
     if (code === 404 || code === 405) {
@@ -565,7 +581,7 @@ async function pullDelta(db: OfflineDatabase, resources: ResourceName[], since: 
   }
 }
 
-async function pullSnapshot(db: OfflineDatabase, resource: ResourceName): Promise<boolean> {
+async function pullSnapshot(db: OfflineDatabase, resource: ResourceName, scope?: string): Promise<boolean> {
   const accessToken = currentAccessToken();
   if (!accessToken) return false;
 
@@ -612,6 +628,8 @@ async function pullSnapshot(db: OfflineDatabase, resource: ResourceName): Promis
         last_sync_at: new Date(startedAt - CLOCK_SKEW_MS).toISOString(),
         lastPullAt: new Date().toISOString(),
         lastError: null,
+        // Sem âmbito novo, mantém o que já se sabia (o snapshot vem da mesma lista filtrada).
+        scope: scope ?? meta?.scope,
       });
     });
 

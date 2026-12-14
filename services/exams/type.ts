@@ -22,6 +22,8 @@ export type ExamGrade = {
   neo?: string | null;
   scale: GradeScale;
   created_by_teacher: string;
+  /** Conta do professor da disciplina; só ele (ou a direcção) altera o exame. */
+  teacher_user_id?: string | null;
   created_at: string;
   updated_at: string;
 };

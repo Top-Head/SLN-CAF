@@ -28,6 +28,8 @@ export type Grade = {
   school_class_numero: number;
   scale: GradeScale;
   created_by_teacher: string;
+  /** Conta do professor da disciplina; só ele (ou a direcção) altera a nota. */
+  teacher_user_id?: string | null;
   created_at: string;
   updated_at: string;
 };
