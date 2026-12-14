@@ -6,15 +6,7 @@ import { useTeacherClasses } from "@/hooks/teacher-dashboard/use-teacher-dashboa
 import { miniPautaHref } from "../../_lib/teacher-api";
 
 /** Folha de lançamento do professor: só as turmas-disciplinas que lhe foram atribuídas. */
-export function TeacherGradeSheet({
-  initialTurmaDisciplina,
-  onOpenMiniPauta,
-  onTurmaDisciplinaChange,
-}: {
-  initialTurmaDisciplina?: string;
-  onOpenMiniPauta?: (turmaDisciplinaId: string) => void;
-  onTurmaDisciplinaChange?: (turmaDisciplinaId: string) => void;
-}) {
+export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisciplina?: string }) {
   const classes = useTeacherClasses();
   return (
     <GradeSheet
@@ -23,8 +15,6 @@ export function TeacherGradeSheet({
       error={classes.error}
       initialTurmaDisciplina={initialTurmaDisciplina}
       miniPautaHref={miniPautaHref}
-      onOpenMiniPauta={onOpenMiniPauta}
-      onTurmaDisciplinaChange={onTurmaDisciplinaChange}
       enforceDeadlines
       noOptionsMessage="Ainda não tem turmas e disciplinas atribuídas. A direcção tem de lhe atribuir uma disciplina numa turma (turma-disciplina)."
     />
