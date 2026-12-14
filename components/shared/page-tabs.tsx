@@ -15,12 +15,22 @@ export function PageTabs({
   tabs,
   label,
   defaultTab,
+  tab: controlledTab,
+  onTabChange,
 }: {
   tabs: PageTab[];
   label: string;
   defaultTab?: string;
+  /** Aba controlada pelo pai (ex.: para mudar de aba a partir do conteúdo). */
+  tab?: string;
+  onTabChange?: (key: string) => void;
 }) {
-  const [tab, setTab] = useState(defaultTab ?? tabs[0]?.key);
+  const [ownTab, setOwnTab] = useState(defaultTab ?? tabs[0]?.key);
+  const tab = controlledTab ?? ownTab;
+  const setTab = (key: string) => {
+    setOwnTab(key);
+    onTabChange?.(key);
+  };
   const active = tabs.find((t) => t.key === tab) ?? tabs[0];
 
   return (

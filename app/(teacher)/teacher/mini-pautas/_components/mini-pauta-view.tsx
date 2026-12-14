@@ -6,7 +6,6 @@ import {
   ChevronLeft,
   ChevronRight,
   FileDown,
-  History,
   Info,
   Pencil,
   Printer,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { formatDecimal } from "@/components/shared/assessments/labels";
 import { currentAccessToken } from "@/components/shared/resource/resource-manager";
@@ -70,6 +69,22 @@ function GradeText({ value }: { value: string | null }) {
   );
 }
 
+/** Link para a folha de lançamento, ou botão quando a mini-pauta está dentro dela. */
+function LaunchLink({
+  href,
+  onLaunch,
+  ...props
+}: {
+  href: string;
+  onLaunch?: () => void;
+  className: string;
+  "aria-label"?: string;
+  children: ReactNode;
+}) {
+  if (onLaunch) return <button type="button" onClick={onLaunch} {...props} />;
+  return <Link href={href} {...props} />;
+}
+
 function saveFile(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -83,10 +98,21 @@ function saveFile(blob: Blob, filename: string) {
  * Mini-pauta (só leitura) de uma turma-disciplina do professor:
  * `GET /api/teacher/mini-pautas/` e `GET /api/teacher/mini-pautas/pdf/`.
  */
-export function MiniPautaView() {
+export function MiniPautaView({
+  initialTurmaDisciplina,
+  onLaunch,
+  onTurmaDisciplinaChange,
+}: {
+  initialTurmaDisciplina?: string;
+  onTurmaDisciplinaChange?: (turmaDisciplinaId: string) => void;
+  /** Dentro do lançamento de notas: abre a folha desta turma-disciplina em vez de navegar. */
+  onLaunch?: (turmaDisciplinaId: string) => void;
+} = {}) {
   const searchParams = useSearchParams();
   const classes = useTeacherClasses();
-  const [selectedId, setSelectedId] = useState(searchParams.get("turmaDisciplina") ?? "");
+  const [selectedId, setSelectedId] = useState(
+    initialTurmaDisciplina ?? searchParams.get("turmaDisciplina") ?? "",
+  );
   const [trimestre, setTrimestre] = useState<number | "">(() => {
     const value = Number(searchParams.get("trimestre"));
     return TRIMESTERS.includes(value as 1 | 2 | 3) ? value : "";
@@ -142,6 +168,7 @@ export function MiniPautaView() {
   const launchHref = turmaDisciplinaId
     ? `/teacher/lancamento-de-notas?turmaDisciplina=${turmaDisciplinaId}`
     : "/teacher/lancamento-de-notas";
+  const launch = onLaunch && turmaDisciplinaId ? () => onLaunch(turmaDisciplinaId) : undefined;
 
   const loading =
     classes.status === "loading" || classes.status === "idle" || status === "loading";
@@ -230,6 +257,7 @@ export function MiniPautaView() {
               value={turmaDisciplinaId}
               onChange={(event) => {
                 setSelectedId(event.target.value);
+                onTurmaDisciplinaChange?.(event.target.value);
                 setPage(1);
               }}
               disabled={options.length === 0}
@@ -409,13 +437,14 @@ export function MiniPautaView() {
                       )}
                     </td>
                     <td className="px-3 py-3 text-right">
-                      <Link
+                      <LaunchLink
                         href={launchHref}
+                        onLaunch={launch}
                         className="inline-flex size-8 items-center justify-center rounded-lg text-gray-300 transition hover:bg-gray-100 hover:text-gray-600"
                         aria-label={`Ver lançamento de ${student.aluno}`}
                       >
                         <ChevronRight className="size-4" />
-                      </Link>
+                      </LaunchLink>
                     </td>
                   </tr>
                 );
@@ -492,20 +521,14 @@ export function MiniPautaView() {
 
         <div className="flex w-full items-center justify-end gap-2.5 sm:w-auto">
           {/* Sem endpoint de histórico por mini-pauta: mantém-se como estava. */}
-          <button
-            type="button"
-            className="flex items-center gap-1.5 rounded-xl border border-gray-200 px-4 py-2.5 text-xs font-semibold text-gray-700 transition hover:bg-gray-50"
-          >
-            <History className="size-3.5 text-gray-500" />
-            <span>Ver histórico</span>
-          </button>
-          <Link
+          <LaunchLink
             href={launchHref}
+            onLaunch={launch}
             className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
           >
             <Pencil className="size-3.5" />
             <span>Ir para lançamento</span>
-          </Link>
+          </LaunchLink>
         </div>
       </div>
     </div>
