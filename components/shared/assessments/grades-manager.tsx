@@ -16,6 +16,12 @@ import {
 } from "@/components/ui/dialog";
 import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 import { useResourceAll } from "@/hooks/resources/use-resource";
+import { RowActionsMenu } from "@/components/shared/row-actions-menu";
+import {
+  ResourceFormDialog,
+  type FormValues,
+} from "@/components/shared/resource/resource-form-dialog";
+import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
 import { averageOf } from "@/lib/utils/format-grade";
 import {
@@ -35,7 +41,6 @@ import {
   optionsOf,
   toDecimal,
 } from "./labels";
-import { useCanModify } from "./use-can-modify";
 import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
 import { compareText } from "@/lib/utils/compare-text";
@@ -126,6 +131,135 @@ function averageOfRow(row: GradeRow) {
   );
 }
 
+async function updateDisciplineGrades(row: GradeRow, values: FormValues) {
+  const failures: string[] = [];
+
+  for (const component of COMPONENTS) {
+    const grade = componentOf(row, component);
+    const decimal = toDecimal(values[component.toLowerCase()]);
+
+    try {
+      if (grade && decimal === null) {
+        await gradesStore.remove(grade.id);
+      } else if (grade && decimal !== null) {
+        if (Number(grade.value) !== Number(decimal)) {
+          await gradesStore.update(grade.id, { value: decimal });
+        }
+      } else if (decimal !== null) {
+        await gradesStore.create({
+          enrollment: row.enrollment,
+          turma_disciplina: row.turma_disciplina,
+          trimester: row.trimester,
+          component,
+          value: decimal,
+        });
+      }
+    } catch (cause) {
+      failures.push(
+        `${component}: ${cause instanceof Error ? cause.message : "erro ao guardar"}`,
+      );
+    }
+  }
+
+  if (failures.length > 0) {
+    throw new Error(`Não foi possível guardar ${failures.join("; ")}.`);
+  }
+
+  await gradesStore.invalidate();
+}
+
+async function deleteDisciplineGrades(row: GradeRow) {
+  const components = COMPONENTS.flatMap((component) => {
+    const grade = componentOf(row, component);
+    return grade ? [{ component, grade }] : [];
+  });
+
+  if (
+    !window.confirm(
+      `Tem certeza que deseja eliminar todas as notas de ${row.subject_nome}?`,
+    )
+  ) {
+    return;
+  }
+
+  const failures: string[] = [];
+  for (const { component, grade } of components) {
+    try {
+      await gradesStore.remove(grade.id);
+    } catch (cause) {
+      failures.push(
+        `${component}: ${cause instanceof Error ? cause.message : "erro ao eliminar"}`,
+      );
+    }
+  }
+
+  await gradesStore.invalidate();
+
+  if (failures.length > 0) {
+    notify.error(`Não foi possível eliminar ${failures.join("; ")}.`);
+    return;
+  }
+
+  notify.success(`Notas de ${row.subject_nome} eliminadas.`);
+}
+
+function DisciplineEditDialog({
+  row,
+  onClose,
+}: {
+  row: GradeRow | null;
+  onClose: () => void;
+}) {
+  return (
+    <ResourceFormDialog<GradeRow>
+      key={row?.id ?? "closed"}
+      open={row !== null}
+      mode="edit"
+      item={row}
+      icon={ClipboardList}
+      titles={{
+        create: "",
+        edit: "Editar notas",
+        view: "",
+      }}
+      descriptions={{
+        create: "",
+        edit: `Atualize MAC, PP e PT de ${row?.subject_nome ?? "disciplina"}.`,
+        view: "",
+      }}
+      submitLabel="Guardar"
+      fields={COMPONENTS.map((component) => ({
+        name: component.toLowerCase(),
+        label: component,
+        icon: Hash,
+        maxLength: 5,
+        placeholder: "Ex.: 14,5",
+      }))}
+      emptyValues={{ mac: "", pp: "", pt: "" }}
+      toValues={(item) => ({
+        mac: formatDecimal(componentOf(item, "MAC")?.value).replace("—", ""),
+        pp: formatDecimal(componentOf(item, "PP")?.value).replace("—", ""),
+        pt: formatDecimal(componentOf(item, "PT")?.value).replace("—", ""),
+      })}
+      validate={(values) =>
+        COMPONENTS.some(
+          (component) =>
+            values[component.toLowerCase()] !== "" &&
+            !isDecimal(values[component.toLowerCase()]),
+        )
+          ? "A nota deve ser um número com até duas casas decimais (ex.: 14,5)."
+          : null
+      }
+      onSubmit={async (values) => {
+        if (!row) return;
+        await updateDisciplineGrades(row, values);
+        notify.success(`Notas de ${row.subject_nome} atualizadas.`);
+      }}
+      onOpenChange={(open) => !open && onClose()}
+    />
+  );
+}
+
 export function GradeValue({
   value,
   passing,
@@ -158,6 +292,7 @@ function StudentGradesDialog({
   student: StudentGradeRow | null;
   onClose: () => void;
 }) {
+  const [editingRow, setEditingRow] = useState<GradeRow | null>(null);
   const trimesters = student
     ? [...new Set(student.disciplineRows.map((row) => row.trimester_numero))].sort(
         (a, b) => a - b,
@@ -191,15 +326,22 @@ function StudentGradesDialog({
                         key={row.id}
                         className="rounded-lg border bg-card p-4 shadow-sm"
                       >
-                        <div className="mb-3">
-                          <p className="font-medium text-foreground">
-                            {row.subject_nome}
-                          </p>
-                          <p className="text-xs text-muted-foreground">
-                            {row.school_class_numero
-                              ? `${row.school_class_numero}.ª · ${row.turma_nome}`
-                              : row.turma_nome}
-                          </p>
+                        <div className="mb-3 flex items-start justify-between gap-2">
+                          <div>
+                            <p className="font-medium text-foreground">
+                              {row.subject_nome}
+                            </p>
+                            <p className="text-xs text-muted-foreground">
+                              {row.school_class_numero
+                                ? `${row.school_class_numero}.ª · ${row.turma_nome}`
+                                : row.turma_nome}
+                            </p>
+                          </div>
+                          <RowActionsMenu
+                            label={row.subject_nome}
+                            onEdit={() => setEditingRow(row)}
+                            onDelete={() => void deleteDisciplineGrades(row)}
+                          />
                         </div>
                         <div className="grid grid-cols-4 gap-2 text-center">
                           {COMPONENTS.map((component) => (
@@ -231,6 +373,10 @@ function StudentGradesDialog({
           </div>
         )}
       </DialogContent>
+      <DisciplineEditDialog
+        row={editingRow}
+        onClose={() => setEditingRow(null)}
+      />
     </Dialog>
   );
 }
@@ -288,7 +434,7 @@ function StudentCardGrid({
           >
             <span className="absolute top-3 left-3 rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
               Nº processo:{" "}
-              {processNumberByEnrollment.get(student.enrollment) ?? "—"}
+              {processNumberByEnrollment.get(student.enrollment) }
             </span>
             <span className="mb-2 flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary">
               <UserRound className="size-4" aria-hidden />
@@ -350,9 +496,9 @@ export function GradesManager() {
     [launchedItems],
   );
   const students = useMemo(() => groupedStudents(disciplineRows), [disciplineRows]);
-  const [selectedStudent, setSelectedStudent] = useState<StudentGradeRow | null>(
-    null,
-  );
+  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(null);
+  const selectedStudent =
+    students.find((student) => student.id === selectedStudentId) ?? null;
   const filters: ResourceFilter<Grade>[] = [
     {
       key: "classe",
@@ -448,7 +594,7 @@ export function GradesManager() {
         <StudentCardGrid
           rows={rows as StudentGradeRow[]}
           {...context}
-          onSelect={setSelectedStudent}
+          onSelect={(student) => setSelectedStudentId(student.id)}
           processNumberByEnrollment={processNumberByEnrollment}
         />
       )}
@@ -545,7 +691,7 @@ export function GradesManager() {
       />
       <StudentGradesDialog
         student={selectedStudent}
-        onClose={() => setSelectedStudent(null)}
+        onClose={() => setSelectedStudentId(null)}
       />
     </>
   );
