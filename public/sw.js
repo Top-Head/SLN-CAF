@@ -14,6 +14,7 @@ const APP_ROUTES = [
   "/disciplinas",
   "/fluxo-academico",
   "/lancamento-de-notas",
+  "/mini-pautas",
   "/pautas",
   "/estatisticas",
   "/periodos-de-lancamento",
