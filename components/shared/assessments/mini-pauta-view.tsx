@@ -13,13 +13,12 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { formatDecimal } from "@/components/shared/assessments/labels";
 import { currentAccessToken } from "@/components/shared/resource/resource-manager";
 import { useMiniPauta } from "@/hooks/teacher-dashboard/use-mini-pauta";
 import { useAllTrimesters } from "@/hooks/assessments/use-trimesters";
-import { useTeacherClasses } from "@/hooks/teacher-dashboard/use-teacher-dashboard";
 import { paginate } from "@/hooks/catalog/use-catalog-state";
 import { notify } from "@/lib/notify";
 import { cn } from "@/lib/utils";
@@ -82,9 +81,37 @@ function saveFile(blob: Blob, filename: string) {
  * Mini-pauta (só leitura) de uma turma-disciplina do professor:
  * `GET /api/teacher/mini-pautas/` e `GET /api/teacher/mini-pautas/pdf/`.
  */
-export function MiniPautaView() {
+/** Turma-disciplina que se pode abrir na mini-pauta. */
+export type MiniPautaOption = {
+  id: string;
+  turma: string;
+  disciplina: string;
+  classe: number;
+  ano_letivo: string;
+  professor?: string;
+};
+
+type MiniPautaViewProps = {
+  options: MiniPautaOption[];
+  optionsStatus: "idle" | "loading" | "success" | "error";
+  optionsError?: string | null;
+  /** Página de lançamento desta turma-disciplina. */
+  launchHref: (turmaDisciplinaId?: string) => string;
+  /** Mostrado quando não há nenhuma turma-disciplina para escolher. */
+  noOptionsMessage: string;
+  /** Filtros que estreitam `options` (ex.: na direcção). */
+  toolbar?: ReactNode;
+};
+
+export function MiniPautaView({
+  options: rawOptions,
+  optionsStatus,
+  optionsError,
+  launchHref: launchHrefOf,
+  noOptionsMessage,
+  toolbar,
+}: MiniPautaViewProps) {
   const searchParams = useSearchParams();
-  const classes = useTeacherClasses();
   const [selectedId, setSelectedId] = useState(searchParams.get("turmaDisciplina") ?? "");
   const [trimestre, setTrimestre] = useState<number | "">(() => {
     const value = Number(searchParams.get("trimestre"));
@@ -102,13 +129,15 @@ export function MiniPautaView() {
     return () => clearTimeout(timer);
   }, [query]);
 
-  const options = [...classes.items].sort(
+  const options = [...rawOptions].sort(
     (a, b) =>
       a.classe - b.classe ||
       compareText(a.turma, b.turma, "pt", { numeric: true }) ||
       compareText(a.disciplina, b.disciplina, "pt"),
   );
-  const turmaDisciplinaId = selectedId || options[0]?.id || "";
+  // A escolhida, se ainda estiver nas opções (os filtros podem tê-la escondido).
+  const turmaDisciplinaId =
+    (options.some((o) => o.id === selectedId) ? selectedId : options[0]?.id) || "";
   // "Trimestre aberto": a API devolve 500 sem `trimestre`, por isso o número
   // do trimestre aberto do ano letivo da turma é calculado aqui.
   const trimesters = useAllTrimesters();
@@ -138,12 +167,10 @@ export function MiniPautaView() {
   const rows = paginate(students, currentPage, PAGE_SIZE);
   const firstRow = students.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const lastRow = Math.min(currentPage * PAGE_SIZE, students.length);
-  const launchHref = turmaDisciplinaId
-    ? `/teacher/lancamento-de-notas?turmaDisciplina=${turmaDisciplinaId}`
-    : "/teacher/lancamento-de-notas";
+  const launchHref = launchHrefOf(turmaDisciplinaId || undefined);
 
   const loading =
-    classes.status === "loading" || classes.status === "idle" || status === "loading";
+    optionsStatus === "loading" || optionsStatus === "idle" || status === "loading";
 
   const changeView = (next: MiniPautaResultFilter) => {
     setView(next);
@@ -182,6 +209,8 @@ export function MiniPautaView() {
 
   return (
     <div className="flex flex-col gap-6">
+      {toolbar && <div className="print:hidden">{toolbar}</div>}
+
       {/* Título e barra de ações */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
@@ -234,10 +263,12 @@ export function MiniPautaView() {
               disabled={options.length === 0}
               className={selectClass}
             >
-              {options.length === 0 && <option value="">Sem turmas atribuídas</option>}
+              {options.length === 0 && <option value="">Sem turmas e disciplinas</option>}
               {options.map((item) => (
                 <option key={item.id} value={item.id}>
+                  {item.classe ? `${item.classe}.ª ` : ""}
                   {item.turma} · {item.disciplina}
+                  {item.professor ? ` · ${item.professor}` : ""}
                 </option>
               ))}
             </select>
@@ -273,9 +304,9 @@ export function MiniPautaView() {
           matrículas e das notas lançadas; a MT e o resultado aparecem quando a API voltar.
         </p>
       )}
-      {(error || classes.error) && (
+      {(error || optionsError) && (
         <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-          {error ?? classes.error}
+          {error ?? optionsError}
         </p>
       )}
 
@@ -307,7 +338,7 @@ export function MiniPautaView() {
             {loading
               ? "A carregar..."
               : options.length === 0
-                ? "Ainda não tem turmas e disciplinas atribuídas. A direcção tem de lhe atribuir uma disciplina numa turma (turma-disciplina)."
+                ? noOptionsMessage
                 : "Escolha outro trimestre ou turma para ver a mini-pauta."}
           </p>
         )}
