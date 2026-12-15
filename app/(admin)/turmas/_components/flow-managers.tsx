@@ -11,7 +11,7 @@ import {
   UserRound,
   UsersRound,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import {
   ResourceManager,
@@ -45,6 +45,9 @@ import type { Turma } from "@/services/turmas";
 import { curriculumSubjectsStore } from "@/stores/use-curriculum-subjects.store";
 import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { turmaDisciplinasStore } from "@/stores/use-turma-disciplinas.store";
+
+import { splitValues } from "@/components/shared/resource/multi-select-field";
+import type { FormValues } from "@/components/shared/resource/resource-form-dialog";
 
 import { BulkEnrollDialog } from "./bulk-enroll-dialog";
 import { compareText } from "@/lib/utils/compare-text";
@@ -491,6 +494,21 @@ export function CurriculumManager() {
   const courses = useAllCourses();
   const classes = useAllSchoolClasses();
   const subjects = useAllSubjects();
+  const plan = useAllCurriculumSubjects();
+  /** Disciplinas já no plano de um curso e classe (não se podem repetir). */
+  const inPlan = (course: string, schoolClass: string) =>
+    new Set(
+      plan.items
+        .filter((c) => c.course === course && c.school_class === schoolClass)
+        .map((c) => c.subject),
+    );
+  /** Quantas foram adicionadas no último envio (para a mensagem de sucesso). */
+  const addedCount = useRef(0);
+  /** Disciplinas marcadas que ainda não estão no plano do curso e classe escolhidos. */
+  const newSubjects = (values: FormValues) => {
+    const existing = inPlan(values.course, values.school_class);
+    return splitValues(values.subjects ?? "").filter((id) => !existing.has(id));
+  };
 
   const courseOptions = courses.items.map((c) => ({ value: c.id, label: c.nome })).sort(byLabel);
   const classOptions = [...classes.items]
@@ -545,12 +563,12 @@ export function CurriculumManager() {
       }
       dialog={{
         titles: {
-          create: "Adicionar disciplina ao plano",
+          create: "Adicionar disciplinas ao plano",
           edit: "Editar plano curricular",
           view: "Plano curricular",
         },
         descriptions: {
-          create: "A combinação curso + classe + disciplina é única.",
+          create: "Escolha o curso e a classe e marque as disciplinas — pode marcar várias de uma vez.",
           edit: "Altere o curso, a classe ou a disciplina.",
           view: "Consulte o registo do plano.",
         },
@@ -580,29 +598,70 @@ export function CurriculumManager() {
             label: "Disciplina",
             type: "select",
             icon: BookOpen,
-            required: true,
+            modes: ["edit", "view"],
             options: subjectOptions,
             optionsLoading: subjects.status === "loading",
           },
+          {
+            name: "subjects",
+            label: "Disciplinas",
+            type: "multiselect",
+            modes: ["create"],
+            options: subjectOptions,
+            optionsLoading: subjects.status === "loading",
+            disabledOptions: (values) =>
+              values.course && values.school_class
+                ? Object.fromEntries(
+                    [...inPlan(values.course, values.school_class)].map((id) => [id, "já no plano"]),
+                  )
+                : {},
+          },
         ],
-        emptyValues: { course: "", school_class: "", subject: "" },
-        toValues: (c) => ({ course: c.course, school_class: c.school_class, subject: c.subject }),
-        validate: (values) =>
-          !values.course || !values.school_class || !values.subject
-            ? "Selecione o curso, a classe e a disciplina."
-            : null,
+        emptyValues: { course: "", school_class: "", subject: "", subjects: "" },
+        toValues: (c) => ({ course: c.course, school_class: c.school_class, subject: c.subject, subjects: "" }),
+        validate: (values) => {
+          if (!values.course || !values.school_class) return "Selecione o curso e a classe.";
+          // Criar: pelo menos uma disciplina marcada; editar: a disciplina.
+          if (!values.subjects && !values.subject) return "Selecione pelo menos uma disciplina.";
+          return null;
+        },
       }}
       messages={{
-        created: () => "Disciplina adicionada ao plano curricular.",
+        created: () => {
+          const count = addedCount.current;
+          return count === 1
+            ? "Disciplina adicionada ao plano curricular."
+            : `${count} disciplinas adicionadas ao plano curricular.`;
+        },
         updated: (c) => `Plano de ${c.subject_nome} atualizado.`,
         deleted: (c) => `${c.subject_nome} retirada do plano de ${c.course_nome} (${c.school_class_numero}.ª).`,
       }}
       fetchOne={getCurriculumSubjectById}
-      onCreate={(values) =>
-        curriculumSubjectsStore.create(
-          { course: values.course, school_class: values.school_class, subject: values.subject },
-        )
-      }
+      onCreate={async (values) => {
+        const ids = newSubjects(values);
+        addedCount.current = ids.length;
+        if (ids.length === 0) throw new Error("As disciplinas escolhidas já estão no plano desta classe.");
+        // Uma a uma (funciona offline); se alguma falhar, diz quais ficaram por adicionar.
+        const failed: string[] = [];
+        for (const subject of ids) {
+          try {
+            await curriculumSubjectsStore.create({
+              course: values.course,
+              school_class: values.school_class,
+              subject,
+            });
+          } catch (cause) {
+            const name = subjects.items.find((s) => s.id === subject)?.nome ?? subject;
+            failed.push(`${name} (${cause instanceof Error ? cause.message : "erro"})`);
+          }
+        }
+        if (failed.length > 0) {
+          const added = ids.length - failed.length;
+          throw new Error(
+            `${added > 0 ? `${added} adicionadas. ` : ""}Não foi possível adicionar: ${failed.join("; ")}.`,
+          );
+        }
+      }}
       onUpdate={(c, values) =>
         curriculumSubjectsStore.update(
           c.id,

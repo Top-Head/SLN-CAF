@@ -29,6 +29,8 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
+import { MultiSelectField } from "./multi-select-field";
+
 export type DialogMode = "create" | "edit" | "view";
 
 export type FormValues = Record<string, string>;
@@ -41,7 +43,8 @@ export type FieldDef = {
   name: string;
   label: string;
   modes?: DialogMode[];
-  type?: "text" | "number" | "select" | "date";
+  /** "multiselect": vários valores, guardados como ids separados por vírgulas. */
+  type?: "text" | "number" | "select" | "date" | "multiselect";
   icon?: LucideIcon;
   placeholder?: string;
   maxLength?: number;
@@ -52,6 +55,8 @@ export type FieldDef = {
   options?: SelectOption[];
   optionsLoading?: boolean;
   noneLabel?: string;
+  /** Escolha múltipla: opções indisponíveis (valor → motivo), conforme o resto do formulário. */
+  disabledOptions?: (values: FormValues) => Record<string, string>;
 };
 
 type ResourceFormDialogProps<T> = {
@@ -206,6 +211,7 @@ export function ResourceFormDialog<T>({
                 key={field.name}
                 field={field}
                 value={values[field.name] ?? ""}
+                values={values}
                 disabled={isReadOnly || isPending}
                 onChange={(value) => updateField(field.name, value)}
               />
@@ -249,11 +255,13 @@ export function ResourceFormDialog<T>({
 function Field({
   field,
   value,
+  values,
   disabled,
   onChange,
 }: {
   field: FieldDef;
   value: string;
+  values: FormValues;
   disabled: boolean;
   onChange: (value: string) => void;
 }) {
@@ -261,11 +269,21 @@ function Field({
   const Icon = field.icon;
 
   return (
-    <div className={cn("space-y-2", field.wide && "sm:col-span-2")}>
+    <div className={cn("space-y-2", (field.wide || field.type === "multiselect") && "sm:col-span-2")}>
       <Label htmlFor={id} className="text-xs font-semibold text-[#373737]">
         {field.label}
       </Label>
-      {field.type === "select" ? (
+      {field.type === "multiselect" ? (
+        <MultiSelectField
+          id={id}
+          options={field.options ?? []}
+          value={value}
+          disabled={disabled}
+          loading={field.optionsLoading}
+          disabledReasons={field.disabledOptions?.(values)}
+          onChange={onChange}
+        />
+      ) : field.type === "select" ? (
         <Select
           value={value || (field.noneLabel ? NONE_VALUE : undefined)}
           onValueChange={(next) => onChange(next === NONE_VALUE ? "" : next)}
