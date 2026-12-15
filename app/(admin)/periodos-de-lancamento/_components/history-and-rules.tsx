@@ -66,7 +66,7 @@ export function HistoryAndRules({ events, loading }: { events: AuditLog[]; loadi
     .slice(0, 5);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section className="flex flex-col gap-3.5 rounded-lg border bg-card px-6 py-5">
         <div className="flex items-center gap-4">
           <h2 className="flex-1 font-sans text-[15px] font-semibold">Histórico recente</h2>

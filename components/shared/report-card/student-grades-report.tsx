@@ -61,7 +61,7 @@ export function StudentGradesReport({ result }: { result: AccessCodeValidation }
 
   return (
     <div className="flex flex-col gap-4">
-      <dl className="grid gap-3 rounded-lg border bg-[#FAFAFB] px-4 py-3 text-sm sm:grid-cols-2">
+      <dl className="grid grid-cols-1 gap-3 rounded-lg border bg-[#FAFAFB] px-4 py-3 text-sm sm:grid-cols-2">
         <Info label="Estudante" value={result.student.nome} />
         <Info label="N.º de processo" value={result.student.numero_processo} />
         <Info label="Turma" value={turmas.join(", ") || "—"} />

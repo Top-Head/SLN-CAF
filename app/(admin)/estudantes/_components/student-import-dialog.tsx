@@ -308,7 +308,7 @@ export function StudentImportDialog({ open, onOpenChange, onImported }: StudentI
             <p className="-mt-2 text-xs text-muted-foreground">
               Deixe em branco para usar o que o ficheiro indica e o ano letivo atual.
             </p>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <Field label="Ano letivo" id="import-year">
                 <Select
                   value={options.school_year}

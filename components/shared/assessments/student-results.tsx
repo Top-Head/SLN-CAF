@@ -190,7 +190,7 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
             )
           }
         >
-          <div className="grid gap-4 px-6 pb-5 text-sm sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 px-6 pb-5 text-sm sm:grid-cols-4">
             <Stat label="Situação" value={<PromotionBadge status={results.promotion.status} />} />
             <Stat label="Sugestão do sistema" value={<PromotionBadge status={results.promotion.suggested_status} />} />
             <Stat

@@ -85,7 +85,7 @@ export function FormulasSection({ value, onChange }: SectionProps<"formulas">) {
       title="Fórmulas de cálculo"
       description="Como o sistema calcula as médias a partir das notas lançadas pelos professores"
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {FORMULAS.map((formula) => (
           <div key={formula.name} className="flex flex-col gap-2.5 rounded-lg border p-4">
             <div className="flex items-center gap-2">

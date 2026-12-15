@@ -117,7 +117,7 @@ export function IssuedCodesManager() {
         emptyValues: {},
         toValues: () => ({}),
         renderView: (c) => (
-          <dl className="grid gap-3 rounded-lg border bg-[#FAFAFB] px-4 py-3 text-sm sm:grid-cols-2">
+          <dl className="grid grid-cols-1 gap-3 rounded-lg border bg-[#FAFAFB] px-4 py-3 text-sm sm:grid-cols-2">
             <Info label="Estudante">{c.student_nome}</Info>
             <Info label="N.º de processo">{c.student_numero_processo}</Info>
             <Info label="Estado">{STATE[stateOf(c)].label}</Info>

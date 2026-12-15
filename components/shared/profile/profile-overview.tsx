@@ -73,7 +73,7 @@ export function ProfileOverview({
         Editar perfil
       </button>
 
-      <div className="grid gap-x-6 gap-y-8 px-[33px] pt-[72px] pb-9 md:grid-cols-[284px_minmax(0,283px)_1fr]">
+      <div className="grid grid-cols-1 gap-x-6 gap-y-8 px-[33px] pt-[72px] pb-9 md:grid-cols-[284px_minmax(0,283px)_1fr]">
         <div className="flex flex-col">
           <h2 className="font-sans text-[28px] font-bold">{profile.displayName}</h2>
           <p className="mt-1.5 text-sm font-medium text-neutral">{profile.role}</p>

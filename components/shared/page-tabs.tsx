@@ -29,7 +29,7 @@ export function PageTabs({
         role="tablist"
         aria-label={label}
         onKeyDown={(event) => moveTabFocus(event, tabs.map((t) => t.key), active.key, setTab)}
-        className="-mx-4 flex h-12 snap-x gap-6 overflow-x-auto border-b px-4 scrollbar-none sm:mx-0 sm:px-0"
+        className="-mx-4 flex h-12 snap-x scroll-px-4 gap-6 overflow-x-auto border-b px-4 scrollbar-none sm:mx-0 sm:scroll-px-0 sm:px-0"
       >
         {tabs.map(({ key, label: text }) => (
           <button

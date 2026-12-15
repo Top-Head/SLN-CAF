@@ -50,8 +50,8 @@ export function PerformanceTable({
         : "bg-primary";
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border bg-card p-6">
-      <div className="flex items-center gap-4">
+    <section className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="font-sans text-[15px] font-semibold">{title}</h2>
           <p className="text-xs text-muted-foreground">{description}</p>
@@ -94,7 +94,7 @@ export function PerformanceTable({
                       aria-valuemin={0}
                       aria-valuemax={100}
                       aria-valuenow={rate}
-                      className="h-1.5 w-[180px] overflow-hidden rounded-[3px] bg-[#f0f0f4]"
+                      className="h-1.5 w-full max-w-[180px] overflow-hidden rounded-[3px] bg-[#f0f0f4]"
                     >
                       <div
                         className={cn("h-full rounded-[3px]", rateColor(rate))}

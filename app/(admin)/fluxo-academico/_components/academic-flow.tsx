@@ -282,8 +282,8 @@ export function AcademicFlow() {
         />
       </div>
 
-      <section className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-6 py-4">
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <section className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-4 py-4 sm:px-6">
+        <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col gap-1">
           <span className="text-sm font-semibold">
             {done} de {tracked} etapas da plataforma com dados
           </span>
@@ -298,7 +298,7 @@ export function AcademicFlow() {
            
           </span>
         </div>
-        <div className="h-2 w-48 overflow-hidden rounded-full bg-muted">
+        <div className="h-2 w-full overflow-hidden rounded-full bg-muted sm:w-48">
           <div
             className="h-full rounded-full bg-primary transition-all"
             style={{ width: `${tracked ? Math.round((done / tracked) * 100) : 0}%` }}
@@ -309,7 +309,7 @@ export function AcademicFlow() {
       {phases.map((phase) => (
         <section key={phase.title} className="flex flex-col gap-3">
           <h2 className="font-sans text-[15px] font-semibold">{phase.title}</h2>
-          <ol className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {phase.steps.map((step) => (
               <StepCard key={step.title} step={step} />
             ))}

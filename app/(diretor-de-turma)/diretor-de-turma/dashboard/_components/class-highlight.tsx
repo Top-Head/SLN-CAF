@@ -20,18 +20,18 @@ export function ClassHighlight({
   average,
 }: ClassHighlightProps) {
   return (
-    <section className="relative isolate flex flex-wrap items-center gap-6 overflow-hidden rounded-[10px] bg-primary px-8 py-[26px] text-white">
+    <section className="relative isolate flex flex-wrap items-center gap-6 overflow-hidden rounded-[10px] bg-primary px-5 py-6 text-white sm:px-8 sm:py-[26px]">
       <span
         aria-hidden
-        className="absolute top-[70px] left-[73%] -z-10 size-[260px] rounded-full bg-leaf"
+        className="absolute -right-24 -bottom-36 -z-10 size-[260px] rounded-full bg-leaf sm:top-[70px] sm:right-auto sm:bottom-auto sm:left-[73%]"
       />
       <span
         aria-hidden
-        className="absolute top-5 left-[82.5%] -z-10 size-[300px] rounded-full bg-[#ffc43d]"
+        className="absolute -right-40 -bottom-44 -z-10 size-[300px] rounded-full bg-[#ffc43d] sm:top-5 sm:right-auto sm:bottom-auto sm:left-[82.5%]"
       />
 
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
-        <h2 className="font-sans text-2xl font-bold">
+      <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col items-start gap-2">
+        <h2 className="font-sans text-xl font-bold sm:text-2xl">
           {name} · {course}
         </h2>
         <p className="max-w-[540px] text-[13px] opacity-90">

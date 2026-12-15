@@ -362,7 +362,7 @@ function SubjectsDetail({ row }: { row: LaunchStatusRow }) {
   return (
     <TableRow className="bg-muted/40 hover:bg-muted/40">
       <TableCell colSpan={6} className="px-4 py-3">
-        <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {row.subjects.map((subject) => {
             const percent = subject.grades_expected
               ? Math.round((subject.grades_launched / subject.grades_expected) * 100)

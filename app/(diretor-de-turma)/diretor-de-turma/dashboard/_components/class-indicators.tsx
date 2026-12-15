@@ -20,7 +20,7 @@ const TONES: Record<ClassIndicator["tone"], string> = {
 
 export function ClassIndicators({ items }: { items: ClassIndicator[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {items.map(({ label, value, hint, icon: Icon, tone }) => (
         <div key={label} className="flex items-center gap-3.5 rounded-lg border bg-card p-[18px]">
           <span

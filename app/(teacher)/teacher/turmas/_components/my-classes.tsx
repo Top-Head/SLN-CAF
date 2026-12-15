@@ -232,7 +232,7 @@ export function MyClasses({
     <div className="flex flex-col gap-6">
       <h1 className="text-2xl font-bold text-foreground">Minhas turmas</h1>
 
-      <section className="space-y-6 rounded-xl border bg-card p-6">
+      <section className="space-y-6 rounded-xl border bg-card p-4 sm:p-6">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div>
             <h2 className="text-lg font-bold text-foreground">
@@ -259,7 +259,7 @@ export function MyClasses({
               onChange={setTrimester}
             />
 
-            <div className="relative w-full min-w-0 flex-1 sm:w-64 sm:flex-none">
+            <div className="relative min-w-0 basis-full sm:w-64 sm:flex-none sm:basis-auto">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="search"

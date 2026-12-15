@@ -54,7 +54,7 @@ export function UsersSection() {
             Gerir professores
           </Link>
         </div>
-        <ul className="grid gap-3 sm:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {ADMINS.map((admin) => (
             <li key={admin.email} className="flex items-center gap-2.5 rounded-lg border px-3 py-2.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">
