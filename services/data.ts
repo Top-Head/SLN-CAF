@@ -151,6 +151,14 @@ function extractErrorMessage(data: unknown, fallback: string): string {
   const record = data as Record<string, unknown>;
 
   if (typeof record.detail === "string") return record.detail;
+
+  // {message: "Dados inválidos.", errors: {campo: ["motivo"]}}: o motivo diz ao
+  // utilizador o que corrigir (ex.: "Esta palavra-passe é demasiado comum.").
+  if (record.errors && typeof record.errors === "object") {
+    const reason = extractErrorMessage(record.errors, "");
+    if (reason) return reason;
+  }
+
   if (typeof record.message === "string") return record.message;
 
   const firstValue = Object.values(record)[0];
@@ -289,7 +297,14 @@ async function send<T>(
         ? `O servidor teve um erro (${response.status}). Tente novamente mais tarde.`
         : (config.fallbackErrorMessage ?? DEFAULT_ERROR_MESSAGE);
 
-    throw new ApiError(extractErrorMessage(data, fallback), response.status, data);
+    // Num 5xx, texto solto é o traceback do Django (DEBUG): não vai para o ecrã.
+    // Um JSON com `message` (ex.: 503 do envio de email) continua a ser mostrado.
+    const message =
+      response.status >= 500 && typeof data === "string"
+        ? fallback
+        : extractErrorMessage(data, fallback);
+
+    throw new ApiError(message, response.status, data);
   }
 
   return data as T;

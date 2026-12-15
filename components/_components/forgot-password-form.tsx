@@ -21,7 +21,7 @@ export default function ForgotPasswordForm() {
     const result = await requestPasswordReset({ email: email.trim() });
 
     if (result.ok) {
-      notify.success(`Enviámos o link de redefinição para ${email.trim()}.`);
+      notify.success("Pedido enviado. Verifique o seu email.");
       router.push("/sending-email");
     }
   }

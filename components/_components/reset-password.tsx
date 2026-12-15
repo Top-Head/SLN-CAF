@@ -162,12 +162,18 @@ export default function ResetPassword({ token }: ResetPasswordProps) {
       </div>
 
       {(error || passwordsMatchError) && (
-        <p
+        <div
           role="alert"
-          className="rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-600"
+          className="space-y-1 rounded-md bg-red-50 px-3 py-2 text-[13px] text-red-600"
         >
-          {passwordsMatchError ?? error}
-        </p>
+          <p>{passwordsMatchError ?? error}</p>
+          {/* Link expirado, já usado ou incompleto: o único caminho é pedir outro. */}
+          {(!token || /token|link/i.test(error ?? "")) && (
+            <Link href="/forgot-password" className="font-semibold underline">
+              Pedir um novo link
+            </Link>
+          )}
+        </div>
       )}
 
       {isSuccess ? (

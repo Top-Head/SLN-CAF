@@ -165,7 +165,14 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
         <SecurityCard
           security={fallback.security}
           sessions={fallback.sessions}
-          onChangePassword={email ? () => void handleChangePassword() : undefined}
+          onChangePassword={() => {
+            // Sem email não há para onde enviar o link: o botão explica em vez de não fazer nada.
+            if (email) void handleChangePassword();
+            else
+              notify.info(
+                "A sua conta não tem email. Adicione um email em Editar perfil ou peça à direcção para redefinir a palavra-passe.",
+              );
+          }}
           passwordPending={passwordPending}
         />
       </div>

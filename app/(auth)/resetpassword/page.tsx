@@ -19,7 +19,7 @@ export default function ResetPasswordPage({ searchParams }: ResetPasswordPagePro
         }}
       />
 
-      <header className="relative z-10 px-25 pt-3">
+      <header className="relative z-10 px-6 pt-3 lg:px-[100px]">
         <BrandLogo />
       </header>
 
