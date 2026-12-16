@@ -35,6 +35,12 @@ export type PasswordResetPayload = {
   email: string;
 };
 
+export type ChangePasswordPayload = {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+};
+
 export type ConfirmPasswordPayload = {
   token: string;
   newPassword: string;

@@ -27,6 +27,8 @@ import { matchesSearch } from "@/lib/utils/matches-search";
 import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 import { getPauta, type Pauta, type PautaResult, type PautaStudent } from "@/services/pautas";
 
+import { PautaPrintSheet } from "./pauta-print-sheet";
+
 type View = "all" | PautaResult;
 type Selection = Partial<Record<"school_year" | "school_class" | "course" | "turma" | "trimestre", string>>;
 type RowFilters = Partial<Record<"genero" | "negativa", string>>;
@@ -36,6 +38,7 @@ const RESULTS: Record<PautaResult, { label: string; tone: Tone }> = {
   RECURSO: { label: "Recurso", tone: "pending" },
   REPROVADO: { label: "Reprovado", tone: "negative" },
   PENDENTE: { label: "Pendente", tone: "neutral" },
+  DESISTENTE: { label: "Desistente", tone: "info" },
 };
 
 const num = (value: string | null | undefined) => (value === null || value === undefined ? null : Number(value));
@@ -312,6 +315,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
         <Message tone="error">{error ?? "Não foi possível carregar a pauta."}</Message>
       ) : (
         <>
+          <PautaPrintSheet pauta={pauta} />
           <ReportInfo
             className={`${pauta.turma.classe}.ª ${pauta.turma.nome}`}
             course={pauta.turma.curso}
@@ -340,6 +344,9 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                 { key: "RECURSO", label: "Recurso", count: countOf("RECURSO"), tone: "pending" },
                 { key: "REPROVADO", label: "Reprovados", count: countOf("REPROVADO"), tone: "negative" },
                 { key: "PENDENTE", label: "Pendentes", count: countOf("PENDENTE"), tone: "neutral" },
+                ...(countOf("DESISTENTE") > 0
+                  ? [{ key: "DESISTENTE" as const, label: "Desistentes", count: countOf("DESISTENTE"), tone: "info" as const }]
+                  : []),
               ]}
             >
               <div className="ml-auto flex shrink-0 items-center gap-3 print:hidden">
@@ -514,7 +521,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
               MT = média trimestral de {pauta.required_components.join(", ")}, arredondada pela escala (
               {formatGrade(num(pauta.scale.min), 0)}–{formatGrade(num(pauta.scale.max), 0)}). Abaixo de{" "}
               {formatGrade(passing, 0)} a vermelho · — nota em falta. O resultado segue as regras da{" "}
-              {pauta.turma.classe}.ª classe.
+              {pauta.turma.classe}.ª classe. Desistente: sem nenhuma nota no trimestre.
             </p>
           </section>
 

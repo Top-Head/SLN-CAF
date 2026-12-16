@@ -24,6 +24,7 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       { source: "/diretor-de-turma/perfil", destination: "/teacher/perfil", permanent: true },
+      { source: "/forgot-password", destination: "/login", permanent: false },
     ];
   },
   async headers() {

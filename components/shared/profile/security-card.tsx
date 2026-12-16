@@ -71,7 +71,7 @@ export function SecurityCard({
             disabled={passwordPending}
             className="h-[34px] shrink-0 rounded-md border bg-card px-3.5 text-[13px] font-medium transition-colors hover:bg-muted disabled:opacity-60"
           >
-            {passwordPending ? "A enviar..." : "Alterar"}
+            {passwordPending ? "A guardar..." : "Alterar"}
           </button>
         </SecurityItem>
         {passwordMessage && (

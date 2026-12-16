@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, Eye, Pencil, Trash } from "lucide-react";
+import { Ellipsis, Eye, Pencil, Trash, type LucideIcon } from "lucide-react";
 
 import {
   DropdownMenu,
@@ -15,6 +15,7 @@ type RowActionsMenuProps = {
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  extraActions?: { label: string; icon: LucideIcon; onSelect: () => void }[];
   triggerClassName?: string;
 };
 
@@ -26,6 +27,7 @@ export function RowActionsMenu({
   onView,
   onEdit,
   onDelete,
+  extraActions = [],
   triggerClassName,
 }: RowActionsMenuProps) {
   const placeholder = !onView && !onEdit && !onDelete;
@@ -58,6 +60,12 @@ export function RowActionsMenu({
             Editar
           </DropdownMenuItem>
         )}
+        {extraActions.map(({ label: actionLabel, icon: Icon, onSelect }) => (
+          <DropdownMenuItem key={actionLabel} className={itemClass} onSelect={onSelect}>
+            <Icon className="text-muted-foreground" />
+            {actionLabel}
+          </DropdownMenuItem>
+        ))}
         {show(onDelete) && (
           <DropdownMenuItem
             className={cn(itemClass, "text-primary focus:text-primary")}
