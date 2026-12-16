@@ -8,7 +8,7 @@ type ClassHighlightProps = {
   students: number;
   subjects: number;
   doneSubjects: number;
-  average: number;
+  average: number | null;
 };
 
 export function ClassHighlight({

@@ -12,6 +12,7 @@ import {
   isActiveRoute,
   type Role,
 } from "@/constants/navigation";
+import { useClassDirection } from "@/hooks/auth/use-directed-class";
 import { cn } from "@/lib/utils";
 
 import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "./mobile-nav";
@@ -90,18 +91,17 @@ function SidebarContent({
   footer?: React.ReactNode;
   compact?: boolean;
 }) {
-  const navigation = getNavigation(role);
+  const { isDirector } = useClassDirection();
+  const navigation = getNavigation(role, { classDirector: role === "teacher" && isDirector });
   const saved = useNavGroups(role);
   const activeGroup = navigation.find((g) =>
     g.items.some((item) => isActiveRoute(pathname, item.href)),
   )?.label;
 
-  // Ao chegar a uma página de um grupo fechado, abre esse grupo.
   useEffect(() => {
     if (activeGroup) navGroups.set(role, activeGroup, true);
   }, [role, activeGroup]);
 
-  // Padrão (antes de o utilizador mexer): só o grupo da página atual e o "Geral" abertos.
   const isOpen = (label: string) =>
     saved[label] ?? (label === activeGroup || label === "Geral");
 

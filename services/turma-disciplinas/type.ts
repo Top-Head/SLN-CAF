@@ -1,6 +1,5 @@
 import type { Paginated } from "../data";
 
-/** Disciplina leccionada numa turma por um professor. */
 export type TurmaDisciplina = {
   id: string;
   turma: string;
@@ -23,7 +22,6 @@ export type TurmaDisciplinaListParams = {
   teacher?: string;
 };
 
-/** `course`, `school_class` e `school_year` têm de ser os da turma. */
 export type TurmaDisciplinaPayload = {
   turma: string;
   course: string;

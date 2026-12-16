@@ -1,4 +1,3 @@
-/** Prazo individual de lançamento: substitui o período geral do trimestre no seu âmbito. */
 export type LaunchPeriod = {
   id: string;
   trimester: string;
@@ -11,11 +10,8 @@ export type LaunchPeriod = {
   teacher_nome: string | null;
   turma_disciplina: string | null;
   turma_disciplina_label: string | null;
-  /** "AAAA-MM-DD" */
   data_inicio: string;
-  /** Último dia do prazo, inclusive. */
   data_fim: string;
-  /** Encerrado à mão antes do fim. */
   encerrado: boolean;
   notes: string;
   updated_at: string;
@@ -48,7 +44,6 @@ export type LaunchOverviewRow = {
   data_inicio: string | null;
   data_fim: string | null;
   encerrado: boolean;
-  /** De onde vem o prazo em vigor. */
   fonte: "INDIVIDUAL" | "GERAL" | "NENHUM";
   period_id: string | null;
   estado: LaunchState;
@@ -67,7 +62,6 @@ export type LaunchOverview = {
     lancamento_bloqueado: boolean;
     estado: LaunchState;
   };
-  /** Data de hoje no servidor ("AAAA-MM-DD"). */
   hoje: string;
   resumo: {
     turma_disciplinas: number;

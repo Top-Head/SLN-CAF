@@ -120,7 +120,6 @@ export function TeacherDialog({
       return;
     }
 
-    // Email e BI são opcionais: vazio vai para a API como null.
     const payload: TeacherUpdatePayload = {
       email: form.email.trim().toLowerCase() || null,
       nome: form.nome.trim().replace(/\s+/g, " "),
@@ -164,8 +163,6 @@ export function TeacherDialog({
           { ...payload, password: form.password },
           accessToken,
         );
-        // A conta é criada direto na API: força a atualização da cópia local
-        // para o novo professor aparecer já na lista.
         void teacherOptionsStore.fetchAll(true);
         notify.success(`Professor ${payload.nome} cadastrado com sucesso.`);
       } else {

@@ -11,7 +11,6 @@ export type UseTeachersOptions = TeacherListParams & {
   enabled?: boolean;
 };
 
-/** Lista paginada de professores; `page` e os filtros vão para a API (ou para o IndexedDB, offline). */
 export function useTeachers({ enabled = true, ...params }: UseTeachersOptions = {}) {
   const state = useTeachersState();
   const query = { ...params, page: params.page ?? 1 };
@@ -21,7 +20,6 @@ export function useTeachers({ enabled = true, ...params }: UseTeachersOptions = 
   useEffect(() => {
     if (!enabled || loadedKey === key) return;
     void teachersStore.fetchTeachers(query);
-    // `key` resume `query`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, key, loadedKey]);
 

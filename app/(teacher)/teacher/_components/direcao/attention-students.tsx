@@ -4,7 +4,6 @@ import { getInitials } from "@/lib/utils/get-initials";
 
 export type AttentionStudent = { name: string; subjects: string[] };
 
-/** Estudantes com mais negativas do que a regra de transição permite. */
 export function AttentionStudents({ rule, students }: { rule: string; students: AttentionStudent[] }) {
   return (
     <section className="flex flex-col rounded-lg border bg-card px-5 pt-[18px] pb-2.5">

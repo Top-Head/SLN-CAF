@@ -11,7 +11,6 @@ export type UseStudentsOptions = StudentListParams & {
   enabled?: boolean;
 };
 
-/** Lista paginada de estudantes; `page`, `search` e os filtros vão para a API (ou para o IndexedDB, offline). */
 export function useStudents({ enabled = true, ...params }: UseStudentsOptions = {}) {
   const state = useStudentsState();
   const query: StudentListParams = {
@@ -25,7 +24,6 @@ export function useStudents({ enabled = true, ...params }: UseStudentsOptions = 
   useEffect(() => {
     if (!enabled || loadedKey === key) return;
     void studentsStore.fetchStudents(query);
-    // `key` resume `query`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [enabled, key, loadedKey]);
 

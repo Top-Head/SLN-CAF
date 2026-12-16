@@ -13,12 +13,10 @@ import { SettingsNav } from "./settings-nav";
 import { outlineButton } from "./settings-ui";
 import { AuditSection, DangerZone, DataSection } from "./system-sections";
 
-// TODO: substituir pelo utilizador da sessão e pelos dados guardados quando houver API.
 const CURRENT_USER = "Edilson Capa";
 
 const sectionLabel = (key: SettingsKey) => SECTIONS.find((s) => s.key === key)?.label ?? key;
 
-/** Campos alterados em relação ao que está guardado, agrupados por secção. */
 function diff(current: Settings, saved: Settings) {
   const changes: { key: SettingsKey; count: number }[] = [];
   for (const key of Object.keys(current) as SettingsKey[]) {

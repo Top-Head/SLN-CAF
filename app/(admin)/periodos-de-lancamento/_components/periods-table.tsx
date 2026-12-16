@@ -61,7 +61,6 @@ type PeriodsTableProps = {
   onAction: (period: LaunchPeriod, action: PeriodAction) => void;
 };
 
-/** Prazos individuais do trimestre, com as ações rápidas de prolongar, encerrar e reabrir. */
 export function PeriodsTable({ periods, rows, blocked, today, busy, extensionDays, onAction }: PeriodsTableProps) {
   const [query, setQuery] = useState("");
   const [view, setView] = useState<View>("all");

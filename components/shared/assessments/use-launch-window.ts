@@ -13,10 +13,6 @@ const parse = (iso: string) => {
   return day(y, m, d);
 };
 
-/**
- * Prazo de lançamento em vigor para uma turma-disciplina (período geral ou
- * prazo individual), da API. Sem ligação usa a última resposta guardada.
- */
 export function useLaunchWindow(trimesterId: string | undefined, turmaDisciplinaId: string) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
 
@@ -25,7 +21,6 @@ export function useLaunchWindow(trimesterId: string | undefined, turmaDisciplina
     let active = true;
     getLaunchOverview(trimesterId, currentAccessToken()).then(
       (overview) => active && setLoaded({ trimester: trimesterId, overview }),
-      // Sem dados do prazo não bloqueamos: a API recusa na mesma se estiver fora do prazo.
       () => active && setLoaded({ trimester: trimesterId, overview: null }),
     );
     return () => {

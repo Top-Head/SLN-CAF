@@ -2,10 +2,6 @@
 
 import { useSyncExternalStore } from "react";
 
-/**
- * Grupos do menu lateral abertos/fechados, por perfil, guardados no
- * dispositivo. `undefined` = o utilizador ainda não mexeu (vale o padrão).
- */
 type GroupState = Record<string, boolean>;
 
 const listeners = new Set<() => void>();
@@ -21,7 +17,6 @@ function read(role: string): GroupState {
     const raw = window.localStorage.getItem(storageKey(role));
     if (raw) state = JSON.parse(raw) as GroupState;
   } catch {
-    // Armazenamento indisponível (modo privado): fica só em memória.
   }
   cache.set(role, state);
   return state;
@@ -32,7 +27,6 @@ function write(role: string, state: GroupState) {
   try {
     window.localStorage.setItem(storageKey(role), JSON.stringify(state));
   } catch {
-    // Sem armazenamento: o estado dura até recarregar.
   }
   listeners.forEach((listener) => listener());
 }

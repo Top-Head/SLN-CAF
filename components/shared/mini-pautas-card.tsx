@@ -34,7 +34,6 @@ export function MiniPautasCard({
 
   return (
     <div className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-800 shadow-sm">
-      {/* Cabeçalho */}
       <div className="flex items-center justify-between gap-4 px-6 pt-6">
         <div>
           <h3 className="text-base font-bold text-gray-900">As minhas mini-pautas</h3>
@@ -51,7 +50,6 @@ export function MiniPautasCard({
         </Link>
       </div>
 
-      {/* Tabela / Lista */}
       <div className="mt-4 overflow-x-auto">
         <table className="w-full border-collapse text-left">
           <thead>
@@ -86,7 +84,6 @@ export function MiniPautasCard({
                   key={item.id}
                   className="group align-middle transition-colors hover:bg-gray-50/50"
                 >
-                  {/* Turma */}
                   <td className="py-3 px-3 first:pl-6">
                     <p className="font-bold leading-tight text-gray-900">
                       {item.turma.name}
@@ -96,15 +93,12 @@ export function MiniPautasCard({
                     </p>
                   </td>
 
-                  {/* Disciplina */}
                   <td className="py-3 px-3 font-semibold text-gray-800">
                     {item.disciplina}
                   </td>
 
-                  {/* Alunos */}
                   <td className="py-3 px-3 font-medium text-gray-600">{item.alunos}</td>
 
-                  {/* Progresso */}
                   <td className="py-3 px-3">
                     <div className="flex items-center gap-2">
                       <div className="h-1.5 w-16 overflow-hidden rounded-full bg-gray-100">
@@ -119,7 +113,6 @@ export function MiniPautasCard({
                     </div>
                   </td>
 
-                  {/* Prazo */}
                   {showPrazo && (
                     <td className="py-3 px-3">
                       <p className="whitespace-nowrap font-semibold leading-tight text-gray-800">
@@ -133,12 +126,10 @@ export function MiniPautasCard({
                     </td>
                   )}
 
-                  {/* Estado */}
                   <td className="py-3 px-3">
                     <StatusBadge estado={item.estado} />
                   </td>
 
-                  {/* Seta de ação */}
                   <td className="py-3 px-3 text-right last:pr-6">
                     <Link
                       href={item.href}
@@ -165,7 +156,6 @@ export function MiniPautasCard({
         </table>
       </div>
 
-      {/* Rodapé do card */}
       <div className="mt-4 flex items-center justify-between border-t border-gray-100 px-6 py-3.5 text-[11px] text-gray-400">
         <span>{footerInfo}</span>
         <span className="font-semibold text-gray-600">

@@ -43,7 +43,6 @@ export type FieldDef = {
   name: string;
   label: string;
   modes?: DialogMode[];
-  /** "multiselect": vários valores, guardados como ids separados por vírgulas. */
   type?: "text" | "number" | "select" | "date" | "multiselect";
   icon?: LucideIcon;
   placeholder?: string;
@@ -55,7 +54,6 @@ export type FieldDef = {
   options?: SelectOption[];
   optionsLoading?: boolean;
   noneLabel?: string;
-  /** Escolha múltipla: opções indisponíveis (valor → motivo), conforme o resto do formulário. */
   disabledOptions?: (values: FormValues) => Record<string, string>;
 };
 

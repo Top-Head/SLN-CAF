@@ -1,7 +1,6 @@
 import type { GradeComponent } from "../grades/type";
 import type { PromotionStatus } from "../promotion-decisions/type";
 
-/** Decimal serializado como string (ex.: "12.50"), ou `null` sem dados. */
 export type Decimal = string | null;
 
 export type ComponentValues = Record<GradeComponent, Decimal>;
@@ -21,7 +20,6 @@ export type TrimesterResult = {
   student: string;
   turma: string;
   school_class: number;
-  /** Número do trimestre (1–3). */
   trimester: number;
   scale_min: string;
   scale_max: string;
@@ -43,11 +41,9 @@ export type AnnualResultSubject = {
   mt1: Decimal;
   mt2: Decimal;
   mt3: Decimal;
-  /** Média final da disciplina (antes do exame). */
   mfd: Decimal;
   exam_type: string;
   exam: ExamDetail | null;
-  /** Média final. */
   mf: Decimal;
   negative: boolean;
   is_complete: boolean;

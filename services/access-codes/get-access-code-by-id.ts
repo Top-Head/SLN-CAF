@@ -1,7 +1,6 @@
 import { API } from "../data";
 import type { ManagedAccessCode } from "./type";
 
-/** `GET /api/acess-code/codes/{id}/`. */
 export async function getAccessCodeById(
   id: string,
   accessToken?: string,

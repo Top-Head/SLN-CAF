@@ -50,7 +50,6 @@ const AUTO = "auto";
 type StudentImportDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** Chamado depois de uma importação real (não na pré-visualização). */
   onImported: (result: StudentImportResult) => void;
 };
 
@@ -131,7 +130,6 @@ export function StudentImportDialog({ open, onOpenChange, onImported }: StudentI
 
   function updateOption<K extends keyof Options>(key: K, value: Options[K]) {
     setOptions((current) => ({ ...current, [key]: value }));
-    // As opções mudam o resultado: a pré-visualização deixa de valer.
     setPreview(null);
   }
 
@@ -440,7 +438,6 @@ export function StudentImportDialog({ open, onOpenChange, onImported }: StudentI
   );
 }
 
-/** Linhas válidas que a importação vai mesmo gravar (descontando, p. ex., matrícula noutra turma). */
 function importableCount(result: StudentImportResult) {
   const s = result.summary;
   return s.students_created + s.students_updated + s.students_unchanged;

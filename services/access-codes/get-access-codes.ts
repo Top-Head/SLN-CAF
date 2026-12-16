@@ -1,7 +1,6 @@
 import { API, withQuery } from "../data";
 import type { ManagedAccessCodeListParams, PaginatedManagedAccessCodes } from "./type";
 
-/** `GET /api/acess-code/codes/` — códigos emitidos (sem o código em claro). */
 export async function getAccessCodes(
   params: ManagedAccessCodeListParams = {},
   accessToken?: string,

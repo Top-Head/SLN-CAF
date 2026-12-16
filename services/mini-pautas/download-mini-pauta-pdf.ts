@@ -1,7 +1,6 @@
 import { API, withQuery } from "../data";
 import type { MiniPautaParams } from "./type";
 
-/** `GET /api/teacher/mini-pautas/pdf/` — a mesma mini-pauta em PDF. */
 export async function downloadMiniPautaPdf(
   params: Omit<MiniPautaParams, "page">,
   accessToken?: string,

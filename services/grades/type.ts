@@ -1,9 +1,7 @@
 import type { Paginated } from "../data";
 
-/** MAC – avaliação contínua, PP – prova do professor, PT – prova trimestral. */
 export type GradeComponent = "MAC" | "PP" | "PT";
 
-/** Escala de avaliação vigente para a classe da nota. */
 export type GradeScale = {
   min: number;
   max: number;
@@ -23,12 +21,10 @@ export type Grade = {
   trimester: string;
   trimester_numero: number;
   component?: GradeComponent;
-  /** Decimal serializado como string, ex.: "14.50". */
   value: string;
   school_class_numero: number;
   scale: GradeScale;
   created_by_teacher: string;
-  /** Conta do professor da disciplina; só ele (ou a direcção) altera a nota. */
   teacher_user_id?: string | null;
   created_at: string;
   updated_at: string;

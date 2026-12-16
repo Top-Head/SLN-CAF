@@ -75,7 +75,6 @@ export function StudentsList() {
     const classOptions = [...classes.items]
       .sort((a, b) => a.numero - b.numero)
       .map((c) => ({ value: c.id, label: schoolClassLabel(c) }));
-    // A lista de turmas segue o ano letivo e a classe escolhidos.
     const turmaOptions = turmas.items
       .filter(
         (t) =>
@@ -130,7 +129,6 @@ export function StudentsList() {
       const next: Record<string, string> = { ...current };
       if (value === ALL) delete next[key];
       else next[key] = value;
-      // Mudar o ano ou a classe pode deixar a turma escolhida fora da lista.
       if ((key === "school_year" || key === "school_class") && next.turma) {
         const turma = turmas.items.find((t) => t.id === next.turma);
         if (turma && next[key] && turma[key] !== next[key]) delete next.turma;
@@ -146,8 +144,6 @@ export function StudentsList() {
   }
 
   function handleImported() {
-    // A importação corre na API: atualiza as cópias locais de estudantes,
-    // matrículas e turmas (podem ter sido criadas turmas novas).
     void studentOptionsStore.fetchAll(true);
     void enrollmentsStore.fetchAll(true);
     void turmasStore.fetchAll(true);

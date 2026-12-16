@@ -1,7 +1,6 @@
 import { API, withQuery } from "../data";
 import type { TrimesterResult, TrimesterResultParams } from "./type";
 
-/** `GET /api/avaliacoes/results/trimester/` — resultado de um trimestre. */
 export async function getTrimesterResult(
   params: TrimesterResultParams,
   accessToken?: string,

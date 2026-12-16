@@ -6,7 +6,6 @@ import { PageTabs } from "@/components/shared/page-tabs";
 
 import { ClassReport } from "./class-report";
 
-/** Pauta da turma, resultados por aluno e decisões de promoção, tudo da API. */
 export function ReportsTabs() {
   return (
     <PageTabs

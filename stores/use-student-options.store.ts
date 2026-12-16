@@ -9,7 +9,6 @@ import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { turmasStore } from "@/stores/use-turmas.store";
 import { compareText } from "@/lib/utils/compare-text";
 
-/** Matrícula reduzida ao que os filtros offline precisam. */
 type EnrollmentFacts = {
   turma: string;
   school_year: string;
@@ -42,10 +41,6 @@ function rebuildIndex() {
   studentOptionsStore.refresh();
 }
 
-/**
- * Offline, os filtros por turma/ano/classe precisam das matrículas e turmas
- * locais. Carrega-as (uma vez) e recalcula a lista sempre que mudarem.
- */
 export function ensureEnrollmentIndex() {
   if (indexStarted) return;
   indexStarted = true;
@@ -66,7 +61,6 @@ export function ensureEnrollmentIndex() {
   onChange();
 }
 
-/** Mesmas regras do `StudentFilterBackend`, para a lista funcionar offline. */
 function matchesFilters(student: Student, params: StudentListParams) {
   if (params.genero && student.genero !== params.genero) return false;
   if (!needsEnrollmentIndex(params)) return true;

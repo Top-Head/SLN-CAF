@@ -14,14 +14,6 @@ import { compareText } from "@/lib/utils/compare-text";
 const valueOf = (grades: Grade[], component: GradeComponent) =>
   grades.find((g) => (g.component ?? "MAC") === component)?.value ?? null;
 
-/**
- * Mini-pauta de uma turma-disciplina; não pede nada sem `turma_disciplina_id`.
- *
- * Se `/api/teacher/mini-pautas/` falhar (ex.: erro 500 no servidor), monta a
- * mesma lista a partir das matrículas ativas da turma, da turma-disciplina e
- * das notas lançadas. Nesse modo `fallback` é `true` e a MT fica em branco,
- * porque é calculada pela API.
- */
 export function useMiniPauta(params: MiniPautaParams | null) {
   const enabled = Boolean(params?.turma_disciplina_id);
   const list = useResourceList(miniPautasStore, params ?? { turma_disciplina_id: "" }, {
@@ -43,7 +35,6 @@ export function useMiniPauta(params: MiniPautaParams | null) {
   }
   const td = turmaDisciplinas.items.find((t) => t.id === params.turma_disciplina_id);
   if (!td) {
-    // Sem a turma-disciplina não há alternativa: mostra o erro original.
     return { ...list, miniPauta: null, fallback: false };
   }
 
@@ -99,7 +90,6 @@ export function useMiniPauta(params: MiniPautaParams | null) {
     positivas: 0,
     negativas: 0,
     pendentes: allStudents.length,
-    // Sem a API não há resultado calculado: os filtros só mostram "todos" e "pendentes".
     alunos:
       params.resultado === "positivas" || params.resultado === "negativas" ? [] : students,
   };

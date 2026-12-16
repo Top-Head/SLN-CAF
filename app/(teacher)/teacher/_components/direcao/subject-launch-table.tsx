@@ -3,14 +3,9 @@ import Link from "next/link";
 
 import { StatusBadge } from "@/components/shared/status-badge";
 import { cn } from "@/lib/utils";
-import { formatGrade, PASS_GRADE } from "@/lib/utils/format-grade";
+import { formatGrade } from "@/lib/utils/format-grade";
 
-import {
-  CLASS_SIZE,
-  subjectStatus,
-  type ClassSubject,
-  type SubjectStatus,
-} from "../../_lib/class-data";
+import { subjectStatus, type ClassSubject, type SubjectStatus } from "./class-data";
 
 const STATUS: Record<
   SubjectStatus,
@@ -21,8 +16,15 @@ const STATUS: Record<
   "not-started": { label: "Por iniciar", tone: "neutral", bar: "bg-transparent" },
 };
 
-/** Progresso do lançamento de cada disciplina da turma. */
-export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
+export function SubjectLaunchTable({
+  subjects,
+  size,
+  passing,
+}: {
+  subjects: ClassSubject[];
+  size: number;
+  passing: number;
+}) {
   return (
     <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
       <div className="flex items-center justify-between gap-4 px-5 pt-[18px] pb-3.5">
@@ -35,7 +37,7 @@ export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
           </p>
         </div>
         <Link
-          href="/diretor-de-turma/pauta-trimestral"
+          href="/teacher/pauta-da-turma"
           className="flex items-center gap-1 text-xs font-medium text-primary hover:underline"
         >
           Ver pauta
@@ -54,15 +56,24 @@ export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
             </tr>
           </thead>
           <tbody>
+            {subjects.length === 0 && (
+              <tr>
+                <td colSpan={4} className="px-5 py-6 text-center text-xs text-catalog-muted">
+                  A turma ainda não tem disciplinas atribuídas.
+                </td>
+              </tr>
+            )}
             {subjects.map((subject) => {
-              const status = STATUS[subjectStatus(subject)];
-              const percent = (subject.launched / CLASS_SIZE) * 100;
+              const status = STATUS[subjectStatus(subject, size)];
+              const percent = size ? (subject.launched / size) * 100 : 0;
               return (
-                <tr key={subject.name} className="h-[50px] border-b border-catalog-border last:border-0">
+                <tr key={subject.id} className="h-[50px] border-b border-catalog-border last:border-0">
                   <td className="pl-5">
                     <span className="flex flex-col gap-0.5">
                       <span className="text-[13px] font-semibold text-catalog-text">{subject.name}</span>
-                      <span className="text-[10px] text-catalog-faint">Prof. {subject.teacher}</span>
+                      <span className="text-[10px] text-catalog-faint">
+                        {subject.teacher ? `Prof. ${subject.teacher}` : "Sem professor atribuído"}
+                      </span>
                     </span>
                   </td>
                   <td>
@@ -72,7 +83,7 @@ export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
                         aria-label={`Notas lançadas em ${subject.name}`}
                         aria-valuenow={subject.launched}
                         aria-valuemin={0}
-                        aria-valuemax={CLASS_SIZE}
+                        aria-valuemax={size}
                         className="h-1.5 w-[140px] overflow-hidden rounded-[3px] bg-catalog-track"
                       >
                         <span
@@ -81,7 +92,7 @@ export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
                         />
                       </span>
                       <span className="font-mono text-[11px] text-grade-locked-text">
-                        {subject.launched}/{CLASS_SIZE}
+                        {subject.launched}/{size}
                       </span>
                     </span>
                   </td>
@@ -90,7 +101,7 @@ export function SubjectLaunchTable({ subjects }: { subjects: ClassSubject[] }) {
                       "font-mono text-[13px] font-semibold",
                       subject.average === null
                         ? "text-catalog-faint"
-                        : subject.average < PASS_GRADE
+                        : subject.average < passing
                           ? "text-primary"
                           : "text-catalog-text",
                     )}

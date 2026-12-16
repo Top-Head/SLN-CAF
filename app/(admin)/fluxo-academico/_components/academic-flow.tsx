@@ -41,7 +41,6 @@ import { useStudents } from "@/hooks/students/use-students";
 import { useTeacherOptions } from "@/hooks/teachers/use-teacher-options";
 import { cn } from "@/lib/utils";
 
-/** Django admin do backend: onde vivem as etapas sem endpoint público. */
 const DJANGO_ADMIN_URL = `${(process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "")}/admin/`;
 
 type StepState = "done" | "pending" | "external" | "loading" | "error";
@@ -51,12 +50,9 @@ type Step = {
   description: string;
   icon: LucideIcon;
   state: StepState;
-  /** Resumo do que já existe (ex.: "3 cursos"). */
   summary?: string;
-  /** Ecrã da plataforma onde se faz a etapa. */
   href?: string;
   hrefLabel?: string;
-  /** Modelo a abrir no Django admin, para etapas sem API. */
   djangoModel?: string;
 };
 
@@ -66,17 +62,10 @@ const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one :
 
 function countState(status: string, count: number): StepState {
   if (status === "loading" || status === "idle") return "loading";
-  // Pedido falhado (sem sessão, sem permissão, rede): não afirmar que está por fazer.
   if (status === "error") return "error";
   return count > 0 ? "done" : "pending";
 }
 
-/**
- * Fluxo académico (docs: `fluxo-academico.md`): as etapas por ordem, desde a
- * estrutura até ao lançamento de notas, com o estado real de cada uma.
- * Todas as etapas têm API e ecrã no painel. O estado "external" (Django
- * admin) fica disponível para etapas que voltem a não ter API.
- */
 export function AcademicFlow() {
   const years = useAllSchoolYears();
   const classes = useAllSchoolClasses();

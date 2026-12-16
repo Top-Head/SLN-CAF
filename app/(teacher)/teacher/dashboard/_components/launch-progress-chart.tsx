@@ -25,17 +25,13 @@ const chartConfig = {
 } satisfies ChartConfig;
 
 type LaunchProgressChartProps = {
-  /** Notas lançadas (MAC, PP e PT) em todas as mini-pautas do professor. */
   launched: number;
-  /** Notas esperadas no trimestre. */
   expected: number;
-  /** Ex.: "1.º trimestre". */
   trimester: string;
   reports: number;
   loading?: boolean;
 };
 
-/** Meio círculo empilhado: notas lançadas e em falta no trimestre aberto. */
 export function LaunchProgressChart({
   launched,
   expected,
@@ -45,7 +41,6 @@ export function LaunchProgressChart({
 }: LaunchProgressChartProps) {
   const missing = Math.max(0, expected - launched);
   const percent = expected > 0 ? Math.round((launched / expected) * 100) : 0;
-  // Sem notas esperadas, mostra o arco vazio (sem tooltip) em vez de nada.
   const empty = expected === 0;
   const data = [{ lancadas: launched, emFalta: empty ? 1 : missing }];
 
@@ -60,7 +55,6 @@ export function LaunchProgressChart({
         </p>
       </div>
 
-      {/* Só a metade de cima do quadrado: a caixa tem metade da altura e corta o resto. */}
       <div className="mx-auto mt-4 aspect-[2/1] w-full max-w-[250px] overflow-hidden">
         <ChartContainer config={chartConfig} className="aspect-square w-full">
           <RadialBarChart
@@ -76,7 +70,6 @@ export function LaunchProgressChart({
                 content={<ChartTooltipContent hideLabel />}
               />
             )}
-            {/* Escala = total empilhado (o recharts 3 não a calcula sozinho). */}
             <PolarAngleAxis
               type="number"
               domain={[0, launched + data[0].emFalta]}

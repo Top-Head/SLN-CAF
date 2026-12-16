@@ -1,7 +1,6 @@
 import { API, withQuery } from "../data";
 import type { PromotionResult, YearResultParams } from "./type";
 
-/** `GET /api/avaliacoes/results/promotion/` — situação de transição/reprovação. */
 export async function getPromotionResult(
   params: YearResultParams,
   accessToken?: string,

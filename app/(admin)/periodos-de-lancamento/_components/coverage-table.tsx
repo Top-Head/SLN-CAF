@@ -34,7 +34,6 @@ const FONTE_LABEL = { INDIVIDUAL: "Prazo individual", GERAL: "Período geral", N
 
 type Filters = Partial<Record<"classe" | "turma" | "disciplina" | "professor" | "estado" | "fonte" | "progresso", string>>;
 
-/** Prazo que cada professor vê em cada turma-disciplina, com filtros. */
 export function CoverageTable({
   rows,
   today,

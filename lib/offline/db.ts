@@ -39,10 +39,6 @@ export type SyncMeta = {
   last_sync_at: string | null;
   lastPullAt?: string;
   lastError?: string | null;
-  /**
-   * Âmbito de visibilidade devolvido pelo pull (ex.: notas que o professor
-   * pode ver). Quando muda, a entidade é descarregada de novo por inteiro.
-   */
   scope?: string;
 };
 

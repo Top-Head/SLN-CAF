@@ -32,7 +32,6 @@ const chartConfig = {
   approvalRate: { label: "Aprovação (%)", color: "var(--primary)" },
 } satisfies ChartConfig;
 
-/** Rótulo em duas linhas ("10.ª" / "IA") para caber em ecrãs estreitos. */
 function TurmaTick({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value?: string } }) {
   const [classe, ...rest] = String(payload?.value ?? "").split(" ");
   return (

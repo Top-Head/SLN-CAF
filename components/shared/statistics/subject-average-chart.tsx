@@ -23,7 +23,6 @@ const chartConfig = {
 
 const tick = { fill: "var(--muted-foreground)", fontSize: 11 };
 
-/** "Educação Física" → "Educação F…" quando não há espaço para o nome inteiro. */
 const shorten = (name: string, max: number) =>
   name.length > max ? `${name.slice(0, max - 1).trimEnd()}…` : name;
 
@@ -34,7 +33,6 @@ export function SubjectAverageChart({
   data: SubjectAverage[];
   passValue?: number;
 }) {
-  // Ecrã estreito (ou muitas disciplinas): nomes inclinados e encurtados, barras mais finas.
   const narrow = useMediaQuery("(max-width: 639px)") || data.length > 8;
 
   return (

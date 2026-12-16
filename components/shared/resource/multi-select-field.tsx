@@ -8,13 +8,8 @@ import { cn } from "@/lib/utils";
 
 import type { SelectOption } from "./resource-form-dialog";
 
-/** Os valores escolhidos guardam-se como texto separado por vírgulas (ids). */
 export const splitValues = (value: string) => value.split(",").filter(Boolean);
 
-/**
- * Lista de escolha múltipla com pesquisa e "Selecionar todas". Opções em
- * `disabled` aparecem indisponíveis com o motivo (ex.: "já no plano").
- */
 export function MultiSelectField({
   id,
   options,
@@ -29,12 +24,10 @@ export function MultiSelectField({
   value: string;
   disabled: boolean;
   loading?: boolean;
-  /** valor → motivo por que não se pode escolher. */
   disabledReasons?: Record<string, string>;
   onChange: (value: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  // Uma opção que ficou indisponível (ex.: mudou a classe) deixa de contar.
   const selected = new Set(splitValues(value).filter((v) => !disabledReasons[v]));
   const term = query.trim().toLocaleLowerCase("pt");
   const visible = options.filter((o) => !term || o.label.toLocaleLowerCase("pt").includes(term));

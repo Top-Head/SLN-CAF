@@ -14,7 +14,6 @@ type WelcomeBannerProps = {
   classesHref?: string;
 };
 
-/** Banner de boas-vindas do professor. */
 export function WelcomeBanner({
   name,
   pendingStudents,

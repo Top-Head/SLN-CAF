@@ -2,7 +2,6 @@ import type { Paginated } from "../data";
 
 export type EnrollmentStatus = "ATIVA" | "TRANSFERIDA" | "CONCLUIDA" | "ANULADA";
 
-/** Matrícula de um aluno numa turma e ano letivo. Só ATIVA entra nos cálculos. */
 export type Enrollment = {
   id: string;
   student: string;
@@ -13,16 +12,11 @@ export type Enrollment = {
   school_class_numero: number;
   school_year: string;
   school_year_label: string;
-  /** Número de ordem na pauta (manual). */
   numero_ordem: number | null;
   data_matricula: string;
   status?: EnrollmentStatus;
 };
 
-/**
- * O schema só documenta `page`; os filtros seguem o fluxo académico e são
- * ignorados pela API se não forem suportados.
- */
 export type EnrollmentListParams = {
   page?: number;
   turma?: string;
@@ -33,7 +27,6 @@ export type EnrollmentListParams = {
 export type EnrollmentPayload = {
   student: string;
   turma: string;
-  /** Deve ser o ano letivo da turma. */
   school_year: string;
   numero_ordem?: number | null;
   status?: EnrollmentStatus;

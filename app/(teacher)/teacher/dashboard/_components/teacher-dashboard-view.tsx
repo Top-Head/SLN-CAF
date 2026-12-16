@@ -27,14 +27,12 @@ const ESTADO: Record<ReturnType<typeof launchStatusOf>, MiniPautaItem["estado"]>
   not_started: "por_iniciar",
 };
 
-/** "2/5" → 40 (%); texto inválido → null. */
 function ratioPercent(text?: string | null) {
   if (typeof text !== "string") return null;
   const [done, total] = text.split("/").map(Number);
   return total > 0 && Number.isFinite(done) ? Math.round((done / total) * 100) : null;
 }
 
-/** Dashboard do professor com os dados de `/api/teacher/dashboard/*`. */
 export function TeacherDashboardView() {
   const { user } = useAuth();
   const { summary, status: summaryStatus, error: summaryError } = useTeacherDashboardSummary();
@@ -82,10 +80,8 @@ export function TeacherDashboardView() {
     turma: { name: item.turma, description: item.curso },
     disciplina: item.disciplina,
     alunos: item.total_alunos,
-    // Notas lançadas / esperadas (MAC, PP e PT de cada aluno).
     completedStudents: item.lancadas,
     totalStudents: item.esperado,
-    // A API ainda não devolve prazos por disciplina.
     prazo: { date: item.ano_letivo || "—", subLabel: `${item.progresso}% lançado` },
     estado: ESTADO[launchStatusOf(item.estado, item.progresso)],
     href: miniPautaHref(item.id),
@@ -110,7 +106,6 @@ export function TeacherDashboardView() {
       )}
 
       {summaryError && (
-        // Ex.: "Nenhum trimestre aberto" — informação, não falha do pedido.
         <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
           {summaryError}. Os resumos do trimestre aparecem quando a direcção abrir um trimestre.
         </p>

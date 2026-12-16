@@ -25,7 +25,6 @@ const BASE: Omit<Teacher, "id">[] = [
   { name: "Manuel Kassoma Tavares", course: "Electrónica", subject: "Electrotecnia", classes: "11.ª B, 12.ª B", status: "active", registeredAt: "09/09/2025" },
 ];
 
-// Repete a base até 23 registos para exercitar a paginação.
 export const TEACHERS: Teacher[] = Array.from({ length: 23 }, (_, i) => ({
   ...BASE[i % BASE.length],
   id: i + 1,

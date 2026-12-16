@@ -4,7 +4,6 @@ import type { LaunchOverview, LaunchPeriod, LaunchPeriodPayload } from "./type";
 const BASE = "/api/avaliacoes/launch-periods/";
 const detail = (id: string) => `${BASE}${encodeURIComponent(id)}/`;
 
-/** `GET /launch-periods/?trimester=` — todos os prazos individuais do trimestre. */
 export async function getLaunchPeriods(trimester: string, accessToken?: string) {
   const items: LaunchPeriod[] = [];
   for (let page = 1; ; page++) {
@@ -19,7 +18,6 @@ export async function getLaunchPeriods(trimester: string, accessToken?: string) 
   }
 }
 
-/** `GET /launch-periods/overview/?trimester=` — prazo em vigor e progresso por turma-disciplina. */
 export async function getLaunchOverview(trimester: string, accessToken?: string) {
   const response = await API.get<LaunchOverview>(withQuery(`${BASE}overview/`, { trimester }), {
     accessToken,

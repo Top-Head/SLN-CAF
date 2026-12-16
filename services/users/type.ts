@@ -2,7 +2,6 @@ import type { Paginated } from "../data";
 
 export type UserRole = "ADMIN" | "TEACHER";
 
-/** Conta de utilizador (gestão: papel e estado). */
 export type AppUser = {
   id: string;
   username: string;

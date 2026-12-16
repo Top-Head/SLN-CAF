@@ -27,7 +27,6 @@ const COURSES = ["Informática", "Electrónica"];
 const TOTAL = 1235;
 const WITHOUT_CODE = 55;
 
-// Gera a lista completa a partir de poucos nomes para exercitar a paginação.
 export const STUDENTS: Student[] = Array.from({ length: TOTAL }, (_, i) => ({
   id: i + 1,
   name: NAMES[i % NAMES.length],

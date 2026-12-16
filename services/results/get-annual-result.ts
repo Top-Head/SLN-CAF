@@ -1,7 +1,6 @@
 import { API, withQuery } from "../data";
 import type { AnnualResult, YearResultParams } from "./type";
 
-/** `GET /api/avaliacoes/results/annual/` — resultado anual por disciplina. */
 export async function getAnnualResult(
   params: YearResultParams,
   accessToken?: string,

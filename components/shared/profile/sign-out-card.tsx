@@ -16,12 +16,9 @@ export function SignOutCard() {
   async function handleSignOut() {
     setPending(true);
     try {
-      // POST /api/auth/logout/ (revoga o refresh token) e limpa a sessão local,
-      // mesmo que o pedido à API falhe.
       await authStore.logout();
       notify.success("Sessão terminada.");
     } catch {
-      // A sessão local já foi limpa pelo `finally` de authStore.logout.
       notify.warning(
         "Sessão terminada neste dispositivo, mas o servidor não confirmou o pedido.",
       );
@@ -41,7 +38,6 @@ export function SignOutCard() {
           Sai da sua conta neste dispositivo. Vai precisar de iniciar sessão novamente.
         </p>
       </div>
-      {/* Sem endpoint na API para terminar todas as sessões: mantém-se como estava. */}
       <Link
         href="/login"
         className="flex h-[34px] items-center rounded-md border bg-card px-3.5 text-[13px] font-medium transition-colors hover:bg-muted"

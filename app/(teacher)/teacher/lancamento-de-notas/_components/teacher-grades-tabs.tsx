@@ -8,7 +8,6 @@ import { PageTabs } from "@/components/shared/page-tabs";
 
 import { TeacherGradeSheet } from "./teacher-grade-sheet";
 
-/** Folha por turma, notas e exames lançados. A mini-pauta tem página própria (menu Mini-pautas). */
 export function TeacherGradesTabs() {
   const turmaDisciplina = useSearchParams().get("turmaDisciplina") ?? undefined;
 

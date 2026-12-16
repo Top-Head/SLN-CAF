@@ -31,11 +31,9 @@ const APP_ROUTES = [
   "/teacher/mini-pautas",
   "/teacher/turmas",
   "/teacher/perfil",
-  "/diretor-de-turma",
-  "/diretor-de-turma/dashboard",
-  "/diretor-de-turma/estatistica-da-turma",
-  "/diretor-de-turma/pauta-trimestral",
-  "/diretor-de-turma/perfil",
+  "/teacher/minha-turma",
+  "/teacher/estatistica-da-turma",
+  "/teacher/pauta-da-turma",
 ];
 
 const STATIC_FILES = [

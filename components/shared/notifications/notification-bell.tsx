@@ -30,7 +30,6 @@ const LEVELS: Record<NotificationLevel, { icon: LucideIcon; className: string }>
   danger: { icon: OctagonAlert, className: "bg-negative-soft text-negative" },
 };
 
-/** "há 5 min", "ontem", "12/12" — relativo ao momento da última atualização. */
 function timeAgo(iso: string, now: number) {
   const minutes = Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000));
   if (minutes < 1) return "agora";
@@ -45,7 +44,6 @@ function timeAgo(iso: string, now: number) {
 
 type State = { items: AppNotification[]; unread: number; now: number; loaded: boolean };
 
-/** Sino do cabeçalho: notificações do utilizador (prazos, atribuições, alertas). */
 export function NotificationBell() {
   const router = useRouter();
   const [state, setState] = useState<State>({ items: [], unread: 0, now: 0, loaded: false });
@@ -56,7 +54,6 @@ export function NotificationBell() {
     if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
     try {
       const data = await getNotifications(currentAccessToken());
-      // Avisa das urgentes que chegaram desde a última vez (não na primeira carga).
       if (seen.current) {
         const fresh = data.results.find(
           (n) => !n.read && !seen.current!.has(n.id) && (n.level === "danger" || n.level === "warning"),
@@ -66,7 +63,6 @@ export function NotificationBell() {
       seen.current = new Set(data.results.map((n) => n.id));
       setState({ items: data.results, unread: data.unread_count, now: Date.now(), loaded: true });
     } catch {
-      // Sem ligação ou sem sessão: mantém o que já havia.
       setState((current) => ({ ...current, loaded: true }));
     }
   }, []);

@@ -6,7 +6,6 @@ import { cn } from "@/lib/utils";
 
 import { SECTIONS } from "../_lib/settings";
 
-/** Menu das secções, fixo ao fazer scroll, com a secção visível realçada. */
 export function SettingsNav() {
   const [active, setActive] = useState(SECTIONS[0].id);
 
@@ -21,7 +20,6 @@ export function SettingsNav() {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
         if (visible[0]) setActive(visible[0].target.id);
       },
-      // Conta como activa a secção que ocupa a parte de cima do ecrã, abaixo do header.
       { rootMargin: "-96px 0px -60% 0px" },
     );
     elements.forEach((el) => observer.observe(el));

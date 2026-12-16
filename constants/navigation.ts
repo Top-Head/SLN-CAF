@@ -19,13 +19,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type Role = "admin" | "teacher" | "director";
+export type Role = "admin" | "teacher";
 
 export type NavItem = {
   title: string;
   href: string;
   icon: LucideIcon;
-  /** Título no cabeçalho quando difere do nome no menu. */
   pageTitle?: string;
 };
 
@@ -34,7 +33,6 @@ export type NavGroup = {
   items: NavItem[];
 };
 
-// Menu completo (admin) — mantido exactamente como estava
 export const NAVIGATION: NavGroup[] = [
   {
     label: "Geral",
@@ -92,7 +90,6 @@ export const NAVIGATION: NavGroup[] = [
   },
 ];
 
-// Menu simplificado do professor
 export const TEACHER_NAVIGATION: NavGroup[] = [
   {
     label: "Geral",
@@ -121,53 +118,36 @@ export const TEACHER_NAVIGATION: NavGroup[] = [
 
 ];
 
-// Menu do director de turma: só consulta a sua turma
-export const DIRECTOR_NAVIGATION: NavGroup[] = [
-  {
-    label: "Geral",
-    items: [
-      { title: "Dashboard", href: "/diretor-de-turma/dashboard", icon: LayoutDashboard },
-    ],
-  },
-  {
-    label: "Minha turma",
-    items: [
-      {
-        title: "Estatística da turma",
-        href: "/diretor-de-turma/estatistica-da-turma",
-        icon: ChartNoAxesColumn,
-      },
-      { title: "Pauta trimestral", href: "/diretor-de-turma/pauta-trimestral", icon: FileText },
-    ],
-  },
-  {
-    label: "Conta",
-    items: [
-      {
-        title: "Perfil",
-        href: "/diretor-de-turma/perfil",
-        icon: CircleUserRound,
-        pageTitle: "Meu perfil",
-      },
-    ],
-  },
-];
-
-const NAVIGATION_BY_ROLE: Record<Role, NavGroup[]> = {
-  admin: NAVIGATION,
-  teacher: TEACHER_NAVIGATION,
-  director: DIRECTOR_NAVIGATION,
+export const CLASS_DIRECTION_GROUP: NavGroup = {
+  label: "Direcção de turma",
+  items: [
+    { title: "Minha turma", href: "/teacher/minha-turma", icon: UsersRound },
+    {
+      title: "Estatística da turma",
+      href: "/teacher/estatistica-da-turma",
+      icon: ChartNoAxesColumn,
+    },
+    { title: "Pauta da turma", href: "/teacher/pauta-da-turma", icon: ClipboardList },
+  ],
 };
 
-export function getNavigation(role: Role = "admin"): NavGroup[] {
-  return NAVIGATION_BY_ROLE[role];
+type NavigationOptions = {
+  classDirector?: boolean;
+};
+
+export function getNavigation(role: Role = "admin", options: NavigationOptions = {}): NavGroup[] {
+  if (role === "admin") return NAVIGATION;
+  if (!options.classDirector) return TEACHER_NAVIGATION;
+  const account = TEACHER_NAVIGATION.length - 1;
+  return [
+    ...TEACHER_NAVIGATION.slice(0, account),
+    CLASS_DIRECTION_GROUP,
+    ...TEACHER_NAVIGATION.slice(account),
+  ];
 }
 
-/** Perfil pela área da aplicação, para o cabeçalho e a navegação. */
 export function roleFromPath(pathname: string): Role {
-  if (pathname.startsWith("/teacher")) return "teacher";
-  if (pathname.startsWith("/diretor-de-turma")) return "director";
-  return "admin";
+  return pathname.startsWith("/teacher") ? "teacher" : "admin";
 }
 
 export function isActiveRoute(pathname: string, href: string) {
@@ -175,7 +155,7 @@ export function isActiveRoute(pathname: string, href: string) {
 }
 
 export function getPageTitle(pathname: string, role: Role = "admin") {
-  for (const group of getNavigation(role)) {
+  for (const group of getNavigation(role, { classDirector: true })) {
     const item = group.items.find(({ href }) => isActiveRoute(pathname, href));
     if (item) return item.pageTitle ?? item.title;
   }

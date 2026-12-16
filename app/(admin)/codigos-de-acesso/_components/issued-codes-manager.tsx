@@ -28,11 +28,6 @@ const STATE = {
   revoked: { label: "Revogado", tone: "negative" },
 } as const;
 
-/**
- * Códigos emitidos (`GET /api/acess-code/codes/`) e revogação
- * (`POST /codes/{id}/revoke/`). A API nunca devolve o código em claro aqui:
- * só no momento em que é gerado.
- */
 export function IssuedCodesManager() {
   const [revoking, setRevoking] = useState<string | null>(null);
 

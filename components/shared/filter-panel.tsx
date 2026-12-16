@@ -5,13 +5,11 @@ import { X } from "lucide-react";
 import { FilterSelect } from "@/components/shared/filter-select";
 import { cn } from "@/lib/utils";
 
-/** Valor da opção "todos" de cada filtro. */
 export const FILTER_ALL = "all";
 
 export type FilterField = {
   key: string;
   label: string;
-  /** Inclua a opção "todos" com `value: FILTER_ALL`. */
   options: { label: string; value: string }[];
 };
 
@@ -23,7 +21,6 @@ type FilterPanelProps = {
   className?: string;
 };
 
-/** Painel de filtros que o botão "Filtrar" do `ListHeader` mostra/esconde. */
 export function FilterPanel({ fields, values, onChange, onClear, className }: FilterPanelProps) {
   const active = fields.filter((f) => values[f.key]).length;
   return (
@@ -57,7 +54,6 @@ export function FilterPanel({ fields, values, onChange, onClear, className }: Fi
   );
 }
 
-/** Atualiza um objeto de filtros: `FILTER_ALL` remove a chave. */
 export function nextFilters<F extends Record<string, string | undefined>>(
   current: F,
   key: string,

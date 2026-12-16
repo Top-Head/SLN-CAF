@@ -5,7 +5,6 @@ import { useTeacherClasses } from "@/hooks/teacher-dashboard/use-teacher-dashboa
 
 import { miniPautaHref } from "../../_lib/teacher-api";
 
-/** Folha de lançamento do professor: só as turmas-disciplinas que lhe foram atribuídas. */
 export function TeacherGradeSheet({ initialTurmaDisciplina }: { initialTurmaDisciplina?: string }) {
   const classes = useTeacherClasses();
   return (

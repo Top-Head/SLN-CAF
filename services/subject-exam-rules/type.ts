@@ -2,7 +2,6 @@ import type { Paginated } from "../data";
 
 export type SubjectExamType = "SIMPLE" | "MEC" | "EXEMPT";
 
-/** Tipo de exame de uma disciplina numa classe. */
 export type SubjectExamRule = {
   id: string;
   school_class_numero: number;

@@ -5,7 +5,6 @@ import Link from "next/link";
 
 import { ValidateCodeForm } from "@/components/shared/report-card/validate-code-form";
 
-/** Permite à secretaria confirmar um código tal como o encarregado o vê. */
 export function ValidateCodeCard() {
   return (
     <section className="flex flex-col gap-4 rounded-lg border bg-card px-6 py-5">

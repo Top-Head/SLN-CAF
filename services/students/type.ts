@@ -12,11 +12,9 @@ export type StudentListParams = {
   page?: number;
   search?: string;
   genero?: StudentGender;
-  /** Ids: aluno com uma matrícula (não anulada) que cumpre todos os indicados. */
   school_year?: string;
   school_class?: string;
   turma?: string;
-  /** Com (`with`) ou sem (`without`) matrícula ativa. */
   enrollment?: "with" | "without";
 };
 

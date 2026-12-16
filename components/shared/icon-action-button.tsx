@@ -7,7 +7,6 @@ type IconActionButtonProps = {
   label: string;
   onClick?: () => void;
   disabled?: boolean;
-  /** Destaque da acção recomendada para a linha. */
   variant?: "default" | "primary" | "warning" | "danger" | "active";
 };
 
@@ -19,7 +18,6 @@ const VARIANTS = {
   primary: "bg-primary text-primary-foreground hover:bg-primary/90",
 };
 
-/** Botão quadrado de 32px só com ícone, usado nas colunas de acções. */
 export function IconActionButton({
   icon: Icon,
   label,

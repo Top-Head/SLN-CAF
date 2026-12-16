@@ -2,7 +2,6 @@
 
 import { Toaster as HotToaster } from "react-hot-toast";
 
-/** Contentor global dos toasts (react-hot-toast), montado no layout raiz. */
 export function Toaster() {
   return (
     <HotToaster

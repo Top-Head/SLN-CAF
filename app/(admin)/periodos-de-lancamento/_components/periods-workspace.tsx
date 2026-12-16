@@ -60,7 +60,6 @@ async function loadData(trimester: string): Promise<Data> {
   const [overview, periods, history] = await Promise.all([
     getLaunchOverview(trimester, token),
     getLaunchPeriods(trimester, token),
-    // O histórico é um extra: sem ele a página continua a funcionar.
     Promise.all([
       getAllAuditLogs({ entity: "launch-period" }, token),
       getAllAuditLogs({ entity: "trimester" }, token),
@@ -73,7 +72,6 @@ async function loadData(trimester: string): Promise<Data> {
   return { overview, periods, history };
 }
 
-/** Prazos de lançamento: período geral do trimestre e prazos individuais. */
 export function PeriodsWorkspace() {
   const trimesters = useAllTrimesters();
   const [chosen, setChosen] = useState<string>();
@@ -108,7 +106,6 @@ export function PeriodsWorkspace() {
     };
   }, [trimesterId, requestKey]);
 
-  // Mantém os dados anteriores visíveis enquanto recarrega (sem piscar).
   const data = loaded?.data ?? null;
   const fresh = loaded?.key === requestKey;
   const loading = requestKey !== null && !fresh;
@@ -188,7 +185,6 @@ export function PeriodsWorkspace() {
     let patch: Partial<LaunchPeriodPayload> = {};
     let message = "";
     if (action === "extend") {
-      // Prolonga a partir do fim (ou de hoje, se o prazo já terminou).
       const base = daysBetween(today, end) < 0 ? today : end;
       patch = { data_fim: toIsoDay(addDays(base, EXTENSION_DAYS)), encerrado: false };
       message = `Prazo de ${label} prolongado até ${shortDate(patch.data_fim)}.`;
@@ -222,7 +218,6 @@ export function PeriodsWorkspace() {
         ...EMPTY_PERIOD,
         turma_disciplina: row?.turma_disciplina_id ?? "",
         data_inicio: row?.data_inicio ?? start,
-        // Por omissão, mais uns dias do que o prazo atual (o caso típico é prolongar).
         data_fim: row?.data_fim ? toIsoDay(addDays(parseDay(row.data_fim), EXTENSION_DAYS)) : end,
       },
     });

@@ -29,8 +29,6 @@ import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 
 const NO_TURMA = "Selecione a turma";
 
-
-/** Descarrega a lista em CSV, sem os códigos (só o estado de cada aluno). */
 function exportCsv(rows: StudentAccessCode[], turmaName: string) {
   const header = ["Processo", "Estudante", "Estado", "Validade"];
   const lines = rows.map((r) =>

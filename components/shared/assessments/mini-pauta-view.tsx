@@ -38,7 +38,6 @@ type ResultTone = "positive" | "negative" | "pending";
 const selectClass =
   "h-9 appearance-none rounded-xl border border-gray-200 bg-white pl-3 pr-8 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-primary";
 
-/** "Positivo", "NEGATIVA", "pendente"… → tom do resultado devolvido pela API. */
 function toneOf(resultado: string): ResultTone | null {
   const value = resultado.trim().toLowerCase();
   if (value.startsWith("posit") || value.startsWith("aprov")) return "positive";
@@ -47,7 +46,6 @@ function toneOf(resultado: string): ResultTone | null {
   return null;
 }
 
-/** Estado da mini-pauta → estilo do selo. */
 function estadoStyle(estado: string) {
   const value = estado.toLowerCase();
   if (value.includes("conclu") || value.includes("fechad")) {
@@ -77,11 +75,6 @@ function saveFile(blob: Blob, filename: string) {
   URL.revokeObjectURL(url);
 }
 
-/**
- * Mini-pauta (só leitura) de uma turma-disciplina do professor:
- * `GET /api/teacher/mini-pautas/` e `GET /api/teacher/mini-pautas/pdf/`.
- */
-/** Turma-disciplina que se pode abrir na mini-pauta. */
 export type MiniPautaOption = {
   id: string;
   turma: string;
@@ -95,11 +88,8 @@ type MiniPautaViewProps = {
   options: MiniPautaOption[];
   optionsStatus: "idle" | "loading" | "success" | "error";
   optionsError?: string | null;
-  /** Página de lançamento desta turma-disciplina. */
   launchHref: (turmaDisciplinaId?: string) => string;
-  /** Mostrado quando não há nenhuma turma-disciplina para escolher. */
   noOptionsMessage: string;
-  /** Filtros que estreitam `options` (ex.: na direcção). */
   toolbar?: ReactNode;
 };
 
@@ -123,7 +113,6 @@ export function MiniPautaView({
   const [page, setPage] = useState(1);
   const [downloading, setDownloading] = useState(false);
 
-  // Pesquisa no servidor depois de o professor parar de escrever.
   useEffect(() => {
     const timer = setTimeout(() => setSearch(query.trim()), SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
@@ -135,11 +124,8 @@ export function MiniPautaView({
       compareText(a.turma, b.turma, "pt", { numeric: true }) ||
       compareText(a.disciplina, b.disciplina, "pt"),
   );
-  // A escolhida, se ainda estiver nas opções (os filtros podem tê-la escondido).
   const turmaDisciplinaId =
     (options.some((o) => o.id === selectedId) ? selectedId : options[0]?.id) || "";
-  // "Trimestre aberto": a API devolve 500 sem `trimestre`, por isso o número
-  // do trimestre aberto do ano letivo da turma é calculado aqui.
   const trimesters = useAllTrimesters();
   const anoLetivo = options.find((o) => o.id === turmaDisciplinaId)?.ano_letivo;
   const openTrimester = trimesters.items.find(
@@ -148,7 +134,6 @@ export function MiniPautaView({
       (!anoLetivo ||
         `${t.school_year_detail?.ano_inicio}/${t.school_year_detail?.ano_fim}` === anoLetivo),
   )?.numero;
-  // Sem trimestre escolhido, espera pelos trimestres para não pedir sem `trimestre`.
   const waitingTrimester =
     !trimestre && (trimesters.status === "idle" || trimesters.status === "loading");
   const params = turmaDisciplinaId && !waitingTrimester
@@ -211,7 +196,6 @@ export function MiniPautaView({
     <div className="flex flex-col gap-6">
       {toolbar && <div className="print:hidden">{toolbar}</div>}
 
-      {/* Título e barra de ações */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <h2 className="text-xl font-bold text-gray-900">
@@ -310,7 +294,6 @@ export function MiniPautaView({
         </p>
       )}
 
-      {/* Banner com metadados */}
       <div className="grid grid-cols-2 gap-4 rounded-2xl border border-gray-100 bg-white p-4 text-xs shadow-sm md:grid-cols-6">
         {miniPauta && estado ? (
           <>
@@ -344,7 +327,6 @@ export function MiniPautaView({
         )}
       </div>
 
-      {/* Tabela */}
       <div className="space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-4 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium">
@@ -506,7 +488,6 @@ export function MiniPautaView({
         </div>
       </div>
 
-      {/* Alerta inferior */}
       <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row print:hidden">
         <div className="flex items-center gap-3">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 text-gray-400">

@@ -1,7 +1,6 @@
 import { API } from "../data";
 import type { TurmaAccessCodes } from "./type";
 
-/** Gera códigos para todos os alunos com matrícula ativa na turma. */
 export async function generateTurmaAccessCodes(
   turmaId: string,
   accessToken?: string,

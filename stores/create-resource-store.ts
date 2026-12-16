@@ -396,7 +396,6 @@ export function createResourceStore<T, P extends ResourceListParams>({
     }
   }
 
-  /** Recalcula a página local (ex.: quando o filtro offline depende de outros recursos). */
   function refresh() {
     render();
   }
