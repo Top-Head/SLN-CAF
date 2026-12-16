@@ -9,6 +9,23 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_BUILD_VERSION: buildVersion,
   },
+  async redirects() {
+    return [
+      { source: "/diretor-de-turma", destination: "/teacher/minha-turma", permanent: true },
+      { source: "/diretor-de-turma/dashboard", destination: "/teacher/minha-turma", permanent: true },
+      {
+        source: "/diretor-de-turma/estatistica-da-turma",
+        destination: "/teacher/estatistica-da-turma",
+        permanent: true,
+      },
+      {
+        source: "/diretor-de-turma/pauta-trimestral",
+        destination: "/teacher/pauta-da-turma",
+        permanent: true,
+      },
+      { source: "/diretor-de-turma/perfil", destination: "/teacher/perfil", permanent: true },
+    ];
+  },
   async headers() {
     return [
       {

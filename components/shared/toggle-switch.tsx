@@ -3,7 +3,6 @@
 import { Switch } from "@/components/ui/switch";
 import { cn } from "@/lib/utils";
 
-/** Interruptor de 40×24 do Figma (o do shadcn por omissão é mais pequeno). */
 export function ToggleSwitch({
   className,
   ...props

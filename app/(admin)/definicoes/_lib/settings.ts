@@ -104,7 +104,6 @@ export const DEFAULT_SETTINGS: Settings = {
 
 export type SettingsSectionMeta = { id: string; label: string; icon: LucideIcon; key?: SettingsKey };
 
-/** Menu lateral: a ordem e os ids das secções da página. */
 export const SECTIONS: SettingsSectionMeta[] = [
   { id: "identidade", label: "Identidade da instituição", icon: Building2, key: "identity" },
   { id: "ano-lectivo", label: "Ano lectivo", icon: Calendar, key: "year" },
@@ -202,7 +201,6 @@ export const ADMINS = [
   { name: "Paulo", email: "paulo@arvoredafelicidade.ao", initials: "PA" },
 ];
 
-/** true = permitido, false = sem acesso, texto = acesso parcial. */
 export type Permission = boolean | string;
 
 export const PERMISSION_ROLES = ["Administrador", "Professor", "Director de turma", "Estudante"];
@@ -218,7 +216,6 @@ export const PERMISSIONS: { name: string; access: Permission[] }[] = [
   { name: "Consultar boletim", access: [true, false, false, "Código próprio"] },
 ];
 
-/** Arredonda uma nota segundo a regra escolhida (sem casas decimais). */
 export function roundGrade(value: number, rule: RoundingRule) {
   if (rule === "down") return Math.floor(value);
   if (rule === "up") return Math.ceil(value);
@@ -227,7 +224,6 @@ export function roundGrade(value: number, rule: RoundingRule) {
 
 export const ROUNDING_EXAMPLES = [9.5, 9.4, 14.7, 12.2];
 
-/** Props comuns das secções editáveis: o valor da secção e uma actualização parcial. */
 export type SectionProps<K extends SettingsKey> = {
   value: Settings[K];
   onChange: (patch: Partial<Settings[K]>) => void;

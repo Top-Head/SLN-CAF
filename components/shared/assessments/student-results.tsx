@@ -60,7 +60,6 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
   const [decisionOpen, setDecisionOpen] = useState(false);
 
   const year = schoolYear || enrollmentYear.get(enrollment) || "";
-  // Filtro por turma: com centenas de alunos, escolher primeiro a turma.
   const turmaOf = new Map(enrollmentList.items.map((e) => [e.id, e.turma]));
   const turmaOptions = [
     { value: ALL_TURMAS, label: "Todas as turmas" },

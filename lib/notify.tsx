@@ -1,17 +1,10 @@
 import { Info, TriangleAlert } from "lucide-react";
 import toast from "react-hot-toast";
 
-/** Mensagem legível de um erro desconhecido (ApiError, Error ou outro). */
 export function errorMessage(cause: unknown, fallback: string) {
   return cause instanceof Error && cause.message ? cause.message : fallback;
 }
 
-/**
- * Toasts da aplicação (react-hot-toast) com o mesmo estilo em todo o lado.
- * - `success`: ação concluída.
- * - `error`: ação falhou; aceita o erro apanhado e uma mensagem de recurso.
- * - `info` / `warning`: informação sobre uma ação (sem sucesso nem erro).
- */
 export const notify = {
   success(message: string) {
     return toast.success(message);

@@ -5,7 +5,6 @@ function normalize(value: string | null | undefined) {
     .toLowerCase();
 }
 
-/** Pesquisa sem distinguir maiúsculas nem acentos. */
 export function matchesSearch(query: string, ...fields: (string | null | undefined)[]) {
   if (!query) return true;
   const q = normalize(query);

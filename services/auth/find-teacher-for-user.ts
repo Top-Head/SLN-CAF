@@ -4,11 +4,6 @@ import { getTeacherById } from "../teachers/get-teacher-by-id";
 import type { Teacher } from "../teachers/type";
 import type { AuthUser } from "./type";
 
-/**
- * Encontra o registo de professor do utilizador autenticado.
- * O `user_id` do JWT nem sempre coincide com o id do professor em
- * `/api/auth/teachers/{id}/`; nesse caso (404) procura pelo email/username.
- */
 export async function findTeacherForUser(
   user: AuthUser,
   accessToken?: string,
@@ -30,7 +25,6 @@ export async function findTeacherForUser(
     getAllTeachers({ page }, accessToken),
   );
 
-  // O id da conta é o mais fiável: o email é opcional e o nome pode mudar.
   return (
     teachers.find(
       (t) =>

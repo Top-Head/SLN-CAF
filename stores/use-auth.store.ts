@@ -239,7 +239,6 @@ async function refresh(): Promise<RefreshResult> {
   return refreshPromise;
 }
 
-/** Atualiza os dados do utilizador da sessão (ex.: depois de editar o perfil). */
 function updateUser(patch: Partial<AuthUser>) {
   if (!state.user) return;
   setState({ user: { ...state.user, ...patch } });

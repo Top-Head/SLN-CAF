@@ -8,7 +8,6 @@ const launchHref = (turmaDisciplinaId?: string) =>
     ? `/teacher/lancamento-de-notas?turmaDisciplina=${encodeURIComponent(turmaDisciplinaId)}`
     : "/teacher/lancamento-de-notas";
 
-/** Mini-pautas das turmas-disciplinas atribuídas ao professor. */
 export function TeacherMiniPautas() {
   const classes = useTeacherClasses();
   return (

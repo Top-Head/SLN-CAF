@@ -6,14 +6,12 @@ export type Turma = {
   course: string;
   school_class: string;
   school_year: string;
-  /** Nome do diretor de turma (só leitura). */
   director_teacher: string | null;
   course_nome: string;
   school_class_nome: string;
   school_year_label: string;
 };
 
-/** Filtros suportados pela listagem: `?course=&school_class=&school_year=`. */
 export type TurmaListParams = {
   page?: number;
   course?: string;

@@ -16,7 +16,6 @@ export const RULES = [
   "A direcção pode corrigir notas fora do prazo, na folha de lançamento.",
 ];
 
-/** Frase legível de uma entrada da auditoria sobre trimestres ou prazos. */
 export function describeLog(log: AuditLog): string | null {
   if (log.status_code !== null && log.status_code >= 300) return null;
   const c = (log.changes && typeof log.changes === "object" ? log.changes : {}) as Record<string, unknown>;

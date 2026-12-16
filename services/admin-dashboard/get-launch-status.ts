@@ -1,12 +1,6 @@
 import { API, withQuery, type Paginated } from "../data";
 import type { LaunchStatusPage, LaunchStatusQuery } from "./type";
 
-/**
- * Estado do lançamento de notas por professor e turma.
- *
- * A resposta paginada traz também `filters` e `status_counts`, por isso é
- * devolvida inteira como um único item (a store guarda a página toda).
- */
 export async function getLaunchStatus(
   params: LaunchStatusQuery = {},
   accessToken?: string,

@@ -10,11 +10,6 @@ import {
 import { authStore } from "@/stores/use-auth.store";
 import { managedAccessCodesStore } from "@/stores/use-managed-access-codes.store";
 
-/**
- * A API não tem endpoint para listar códigos já gerados: cada código só é
- * devolvido no momento em que é gerado. Guardamos os códigos desta sessão
- * apenas em memória (nunca em localStorage), agrupados por turma.
- */
 type AccessCodesState = {
   byTurma: Record<string, StudentAccessCode[]>;
 };
@@ -44,7 +39,6 @@ function accessToken() {
 async function generateForTurma(turmaId: string) {
   const result = await generateTurmaAccessCodes(turmaId, accessToken());
   setState({ byTurma: { ...state.byTurma, [turmaId]: result.codes } });
-  // Os códigos anteriores ficam revogados: atualiza a lista de emitidos.
   void managedAccessCodesStore.invalidate();
   return result;
 }
@@ -66,7 +60,6 @@ function reset() {
   setState(INITIAL_STATE);
 }
 
-// Códigos são dados sensíveis: descarta-os quando a sessão termina.
 if (typeof window !== "undefined") {
   authStore.subscribe(() => {
     const auth = authStore.getState();

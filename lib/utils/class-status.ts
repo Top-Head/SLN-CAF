@@ -1,10 +1,5 @@
 export type ClassStatus = "completed" | "in_progress" | "not_started";
 
-/**
- * Normaliza o estado devolvido pela API (rótulo PT ou chave em inglês) para os
- * três estados usados na UI. Quando o texto não é reconhecido, recorre ao
- * progresso lançado para inferir o estado.
- */
 export function normalizeClassStatus(
   estado: string,
   progresso?: number,

@@ -14,10 +14,8 @@ export type Trimester = {
   school_year_detail: SchoolYearDetail;
   numero: number;
   status?: TrimesterStatus;
-  /** Período geral de lançamento ("AAAA-MM-DD"); vazio = sem prazo. */
   data_inicio?: string | null;
   data_fim?: string | null;
-  /** Bloqueia os lançamentos de todos os professores. */
   lancamento_bloqueado?: boolean;
 };
 

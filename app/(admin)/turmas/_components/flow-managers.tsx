@@ -83,14 +83,12 @@ function useTurmaOptions() {
   return {
     turmas: turmas.items,
     loading: turmas.status === "loading",
-    // Classe e ano letivo no nome: só "A" não distingue a 10.ª A da 12.ª A.
     options: [...turmas.items]
       .sort(compareTurmas)
       .map((t) => ({ value: t.id, label: turmaLabel(t, { classNumber: classNumber(t) }) })),
   };
 }
 
-/** Opções partilhadas pelos filtros das abas (ano letivo, classe, turma, curso, disciplina). */
 function useFilterOptions() {
   const years = useAllSchoolYears();
   const classes = useAllSchoolClasses();
@@ -495,16 +493,13 @@ export function CurriculumManager() {
   const classes = useAllSchoolClasses();
   const subjects = useAllSubjects();
   const plan = useAllCurriculumSubjects();
-  /** Disciplinas já no plano de um curso e classe (não se podem repetir). */
   const inPlan = (course: string, schoolClass: string) =>
     new Set(
       plan.items
         .filter((c) => c.course === course && c.school_class === schoolClass)
         .map((c) => c.subject),
     );
-  /** Quantas foram adicionadas no último envio (para a mensagem de sucesso). */
   const addedCount = useRef(0);
-  /** Disciplinas marcadas que ainda não estão no plano do curso e classe escolhidos. */
   const newSubjects = (values: FormValues) => {
     const existing = inPlan(values.course, values.school_class);
     return splitValues(values.subjects ?? "").filter((id) => !existing.has(id));
@@ -621,7 +616,6 @@ export function CurriculumManager() {
         toValues: (c) => ({ course: c.course, school_class: c.school_class, subject: c.subject, subjects: "" }),
         validate: (values) => {
           if (!values.course || !values.school_class) return "Selecione o curso e a classe.";
-          // Criar: pelo menos uma disciplina marcada; editar: a disciplina.
           if (!values.subjects && !values.subject) return "Selecione pelo menos uma disciplina.";
           return null;
         },
@@ -641,7 +635,6 @@ export function CurriculumManager() {
         const ids = newSubjects(values);
         addedCount.current = ids.length;
         if (ids.length === 0) throw new Error("As disciplinas escolhidas já estão no plano desta classe.");
-        // Uma a uma (funciona offline); se alguma falhar, diz quais ficaram por adicionar.
         const failed: string[] = [];
         for (const subject of ids) {
           try {

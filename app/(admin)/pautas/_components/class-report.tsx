@@ -40,14 +40,12 @@ const RESULTS: Record<PautaResult, { label: string; tone: Tone }> = {
 
 const num = (value: string | null | undefined) => (value === null || value === undefined ? null : Number(value));
 
-/** "Matemática" → "MAT"; "Língua Portuguesa" → "LP"; "Física e Química" → "FQ". */
 function abbreviation(name: string) {
   const words = name.split(/\s+/).filter((w) => w.length > 2);
   const text = words.length > 1 ? words.map((w) => w[0]).join("") : name.slice(0, 3);
   return text.toLocaleUpperCase("pt");
 }
 
-/** CSV com `;` e BOM, que o Excel abre em português sem trocar acentos nem decimais. */
 function downloadCsv(pauta: Pauta, students: PautaStudent[]) {
   const cell = (value: string | number | null | undefined) => {
     const text = value === null || value === undefined ? "" : String(value).replace(".", ",");
@@ -74,12 +72,16 @@ function downloadCsv(pauta: Pauta, students: PautaStudent[]) {
 
 type Loaded = { key: string; pauta: Pauta | null; error: string | null };
 
-/** Pauta trimestral de uma turma, calculada pela API com as regras da classe. */
-export function ClassReport() {
-  const turmas = useAllTurmas();
-  const classes = useAllSchoolClasses();
-  const years = useAllSchoolYears();
-  const courses = useAllCourses();
+type ClassReportProps = {
+  turmas?: { id: string; label: string }[];
+};
+
+export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
+  const scoped = allowed !== undefined;
+  const turmas = useAllTurmas({ enabled: !scoped });
+  const classes = useAllSchoolClasses({ enabled: !scoped });
+  const years = useAllSchoolYears({ enabled: !scoped });
+  const courses = useAllCourses({ enabled: !scoped });
 
   const [selection, setSelection] = useState<Selection>({});
   const [rowFilters, setRowFilters] = useState<RowFilters>({});
@@ -95,8 +97,11 @@ export function ClassReport() {
   const inYear = sorted.filter((t) => !selection.school_year || t.school_year === selection.school_year);
   const inClass = inYear.filter((t) => !selection.school_class || t.school_class === selection.school_class);
   const candidates = inClass.filter((t) => !selection.course || t.course === selection.course);
-  // A pauta é sempre de uma turma: sem escolha, a primeira que os filtros deixam.
-  const turmaId = candidates.some((t) => t.id === selection.turma) ? selection.turma! : candidates[0]?.id;
+  const turmaId = scoped
+    ? (allowed.find((t) => t.id === selection.turma) ?? allowed[0])?.id
+    : candidates.some((t) => t.id === selection.turma)
+      ? selection.turma!
+      : candidates[0]?.id;
 
   const requestKey = turmaId ? `${turmaId}:${selection.trimestre ?? ""}:${reload}` : null;
   useEffect(() => {
@@ -123,7 +128,25 @@ export function ClassReport() {
   const gradeColor = (value: number | null) =>
     value === null ? "text-muted-foreground" : value < passing ? "text-negative" : "text-foreground";
 
-  const selectionFields: FilterField[] = [
+  const trimesterField: FilterField = {
+    key: "trimestre",
+    label: "Trimestre",
+    options: [
+      { label: "Trimestre em curso", value: FILTER_ALL },
+      { label: "1.º trimestre", value: "1" },
+      { label: "2.º trimestre", value: "2" },
+      { label: "3.º trimestre", value: "3" },
+    ],
+  };
+
+  const selectionFields: FilterField[] = scoped
+    ? [
+        ...(allowed.length > 1
+          ? [{ key: "turma", label: "Turma", options: allowed.map((t) => ({ value: t.id, label: t.label })) }]
+          : []),
+        trimesterField,
+      ]
+    : [
     {
       key: "school_year",
       label: "Ano letivo",
@@ -162,23 +185,13 @@ export function ClassReport() {
         ? candidates.map((t) => ({ value: t.id, label: turmaLabel(t, { classNumber: classNumber(t.school_class) }) }))
         : [{ value: FILTER_ALL, label: "Nenhuma turma" }],
     },
-    {
-      key: "trimestre",
-      label: "Trimestre",
-      options: [
-        { label: "Trimestre em curso", value: FILTER_ALL },
-        { label: "1.º trimestre", value: "1" },
-        { label: "2.º trimestre", value: "2" },
-        { label: "3.º trimestre", value: "3" },
-      ],
-    },
+    trimesterField,
   ];
 
   const order = ["school_year", "school_class", "course", "turma"] as const;
   function select(key: string, value: string) {
     setSelection((current) => {
       const next = nextFilters(current, key, value);
-      // Mudar ano, classe ou curso volta a escolher a turma.
       const index = order.indexOf(key as (typeof order)[number]);
       if (index >= 0) order.slice(index + 1).forEach((k) => delete next[k]);
       return next;
@@ -285,7 +298,9 @@ export function ClassReport() {
 
       {!turmaId ? (
         <Message>
-          {turmas.status === "loading"
+          {scoped
+            ? "Não dirige nenhuma turma neste ano letivo."
+            : turmas.status === "loading"
             ? "A carregar as turmas…"
             : turmas.items.length === 0
               ? "Ainda não há turmas. Crie-as em Gestão académica → Turmas."

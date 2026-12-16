@@ -11,16 +11,20 @@ import {
 } from "@/services/teachers";
 import { authStore } from "@/stores/use-auth.store";
 
-// Cache simples por id para não repetir o pedido ao navegar entre páginas.
 const cache = new Map<string, Teacher>();
+const inflight = new Map<string, Promise<Teacher | null>>();
 
-/**
- * Perfil do utilizador autenticado.
- * - Todos: id, nome, email e perfil (role) da sessão/JWT.
- * - Professores e diretores de turma: dados completos de
- *   `GET /api/auth/teachers/{id}/` e edição por `PATCH`.
- * A API não tem endpoint de perfil para administradores.
- */
+function loadTeacher(id: string, user: Parameters<typeof findTeacherForUser>[0]) {
+  let request = inflight.get(id);
+  if (!request) {
+    request = findTeacherForUser(user, authStore.getState().accessToken ?? undefined).finally(() =>
+      inflight.delete(id),
+    );
+    inflight.set(id, request);
+  }
+  return request;
+}
+
 export function useCurrentProfile() {
   const auth = useAuth();
   const user = auth.user;
@@ -36,7 +40,7 @@ export function useCurrentProfile() {
     if (!auth.hydrated || !canLoadTeacher || !id || !user) return;
     let active = true;
 
-    findTeacherForUser(user, authStore.getState().accessToken ?? undefined)
+    loadTeacher(id, user)
       .then((result) => {
         if (!active) return;
         if (!result) {
@@ -46,7 +50,6 @@ export function useCurrentProfile() {
         cache.set(id, result);
         setTeacher(result);
         setError(null);
-        // Mantém o cabeçalho com o nome completo do registo de professor.
         if (user.name !== result.nome) authStore.updateUser({ name: result.nome });
       })
       .catch((cause: unknown) => {
@@ -59,7 +62,6 @@ export function useCurrentProfile() {
     return () => {
       active = false;
     };
-    // `user` muda de referência ao atualizar o nome; `id` identifica-o.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [auth.hydrated, canLoadTeacher, id]);
 

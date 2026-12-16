@@ -20,7 +20,6 @@ type Filters = Partial<Record<"school_year" | "school_class" | "turma" | "subjec
 
 const ORDER = ["school_year", "school_class", "turma", "subject", "teacher"] as const;
 
-/** Opções únicas (valor → texto) de um campo das turmas-disciplinas. */
 function optionsOf(
   items: TurmaDisciplina[],
   value: (td: TurmaDisciplina) => string,
@@ -36,11 +35,6 @@ function optionsOf(
   return [...seen].map(([v, l]) => ({ value: v, label: l })).sort(compare);
 }
 
-/**
- * Turmas-disciplinas da direcção com filtros em cascata: ano letivo → classe →
- * turma → disciplina → professor. Só as que já têm notas lançadas. Usado na
- * folha de lançamento e nas mini-pautas da direcção.
- */
 export function useTurmaDisciplinaFilters() {
   const turmaDisciplinas = useAllTurmaDisciplinas();
   const grades = useResourceAll(gradesStore);
@@ -50,7 +44,6 @@ export function useTurmaDisciplinaFilters() {
   const all = turmaDisciplinas.items;
   const launchedIds = new Set(grades.items.map((grade) => grade.turma_disciplina));
   const launched = all.filter((td) => launchedIds.has(td.id));
-  // Cada filtro só oferece valores compatíveis com os anteriores.
   const inYear = launched.filter((td) => !filters.school_year || td.school_year === filters.school_year);
   const inClass = inYear.filter((td) => !filters.school_class || td.school_class === filters.school_class);
   const inTurma = inClass.filter((td) => !filters.turma || td.turma === filters.turma);
@@ -122,7 +115,6 @@ export function useTurmaDisciplinaFilters() {
   function setFilter(key: string, value: string) {
     setFilters((current) => {
       const next = nextFilters(current, key, value);
-      // Mudar um filtro limpa os que dependem dele (ex.: outra classe → outra turma).
       ORDER.slice(ORDER.indexOf(key as (typeof ORDER)[number]) + 1).forEach((k) => delete next[k]);
       return next;
     });
@@ -155,9 +147,7 @@ export function useTurmaDisciplinaFilters() {
     options,
     status,
     error: turmaDisciplinas.error ?? grades.error,
-    /** Muda com os filtros: usar como `key` para voltar à primeira opção visível. */
     filtersKey: JSON.stringify(filters),
-    /** Mensagem quando não há opções: sem disciplinas, sem notas ou filtros a mais. */
     emptyMessage:
       all.length === 0
         ? "Ainda não há disciplinas atribuídas às turmas. Atribua-as em Gestão académica → Atribuir disciplinas."

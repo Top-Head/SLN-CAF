@@ -39,11 +39,9 @@ export type ResourceColumn<T> = {
   render: (item: T) => ReactNode;
 };
 
-/** Filtro local de uma lista do `ResourceManager` (as listas vêm inteiras do IndexedDB/API). */
 export type ResourceFilter<T> = {
   key: string;
   label: string;
-  /** Texto da opção "todos" (ex.: "Todas as turmas"). */
   allLabel: string;
   options: { label: string; value: string }[];
   match: (item: T, value: string) => boolean;
@@ -103,7 +101,6 @@ type ResourceManagerProps<T extends { id: string }> = {
   ) => ReactNode;
   hideDefaultActions?: boolean;
   toolbar?: ReactNode;
-  /** Filtros do painel que o botão "Filtrar" abre. */
   filters?: ResourceFilter<T>[];
   onUpdate?: (
     item: T,
@@ -111,7 +108,6 @@ type ResourceManagerProps<T extends { id: string }> = {
     accessToken?: string,
   ) => Promise<unknown>;
   onDelete?: (item: T, accessToken?: string) => Promise<unknown>;
-  /** Linhas só de consulta (sem editar/eliminar) quando devolve false. */
   canModify?: (item: T) => boolean;
 };
 

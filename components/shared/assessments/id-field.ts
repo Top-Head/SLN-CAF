@@ -5,11 +5,6 @@ import type {
   SelectOption,
 } from "@/components/shared/resource/resource-form-dialog";
 
-/**
- * Campo para um identificador da API (matrícula, disciplina da turma).
- * Usa um select quando há opções conhecidas; senão pede o UUID à mão,
- * porque a API ainda não tem endpoint para listar estes registos.
- */
 export function idField(
   name: string,
   label: string,

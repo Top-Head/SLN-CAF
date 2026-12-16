@@ -11,7 +11,6 @@ function matchesPresence(value: string | null | undefined, filter?: TeacherPrese
   return filter === "with" ? filled : !filled;
 }
 
-/** Mesmas regras do `TeacherFilterBackend`, para a lista funcionar offline. */
 function matchesFilters(teacher: Teacher, params: TeacherListParams) {
   if (params.genero && teacher.genero !== params.genero) return false;
   if (params.active && String(teacher.active ?? true) !== params.active) return false;

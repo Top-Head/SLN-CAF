@@ -26,11 +26,6 @@ const TABS = [
   { key: "anos", label: "Anos letivos", render: () => <SchoolYearsManager /> },
 ];
 
-/**
- * Turmas e o que delas depende no fluxo académico: matrículas, disciplinas
- * por turma (professor) e plano curricular, mais a estrutura (cursos, classes,
- * anos letivos). `?tab=` abre um separador (usado pela página Fluxo académico).
- */
 export function AcademicStructure() {
   const tab = useSearchParams().get("tab") ?? undefined;
   return (

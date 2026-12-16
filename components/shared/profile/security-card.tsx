@@ -40,10 +40,8 @@ function SecurityItem({
 type SecurityCardProps = {
   security: SecuritySettings;
   sessions: ActiveSession[];
-  /** Ação do botão "Alterar" da palavra-passe. */
   onChangePassword?: () => void;
   passwordPending?: boolean;
-  /** Resultado da ação da palavra-passe. */
   passwordMessage?: { tone: "success" | "error"; text: string } | null;
 };
 

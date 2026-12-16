@@ -1,6 +1,5 @@
 import { compareText } from "@/lib/utils/compare-text";
 
-/** Opções únicas (valor → texto) tiradas dos próprios registos, para os filtros. */
 export function distinctOptions<T>(
   items: T[],
   value: (item: T) => string | number | null | undefined,

@@ -7,7 +7,6 @@ export type ClassIndicator = {
   value: string | number;
   hint: string;
   icon: LucideIcon;
-  /** Cor do ícone e do fundo. */
   tone: "primary" | "positive" | "pending" | "negative";
 };
 

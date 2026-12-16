@@ -1,4 +1,3 @@
-/** Resultado de um aluno no trimestre (regras da classe). */
 export type PautaResult = "APROVADO" | "RECURSO" | "REPROVADO" | "PENDENTE";
 
 export type PautaGrade = {
@@ -14,7 +13,6 @@ export type PautaStudent = {
   nome: string;
   numero_processo: string;
   genero: string | null;
-  /** Notas por `turma_disciplina_id`. */
   grades: Record<string, PautaGrade>;
   media: string | null;
   negativas: number;
@@ -60,6 +58,5 @@ export type Pauta = {
 
 export type PautaParams = {
   turma: string;
-  /** 1, 2 ou 3. Sem valor, a API usa o trimestre aberto. */
   trimestre?: number;
 };

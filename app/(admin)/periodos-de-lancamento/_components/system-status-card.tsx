@@ -18,7 +18,6 @@ type SystemStatusCardProps = {
   onToggleBlock: () => void;
 };
 
-/** Período geral do trimestre e bloqueio de todos os lançamentos. */
 export function SystemStatusCard({ overview, today, busy, onEditDates, onToggleBlock }: SystemStatusCardProps) {
   const { trimester, resumo } = overview;
   const blocked = trimester.lancamento_bloqueado || trimester.status === "FECHADO";

@@ -5,7 +5,6 @@ import { PageTabs } from "@/components/shared/page-tabs";
 
 import { PeriodsWorkspace } from "./periods-workspace";
 
-/** Prazos de lançamento (geral e individuais) e gestão dos trimestres, tudo da API. */
 export function PeriodsTabs() {
   return (
     <PageTabs

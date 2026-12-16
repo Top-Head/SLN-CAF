@@ -22,15 +22,6 @@ function addOption(map: Map<string, string>, value: string, label: string) {
 const toOptions = (map: Map<string, string>) =>
   [...map].map(([value, label]) => ({ value, label })).sort(byLabel);
 
-/**
- * Opções para os formulários de avaliação.
- *
- * As matrículas e as disciplinas por turma vêm de
- * `/api/academico/enrollments/` e `/api/avaliacoes/turma-disciplinas/`.
- * As notas, exames e decisões já registados completam a lista (por exemplo,
- * matrículas antigas ou sem permissão de leitura). Sem nenhuma opção, os
- * formulários pedem o identificador à mão.
- */
 export function useAssessmentOptions(options?: { decisions?: boolean }) {
   const grades = useAllGrades();
   const exams = useAllExamGrades();
@@ -44,10 +35,8 @@ export function useAssessmentOptions(options?: { decisions?: boolean }) {
 
   const enrollments = new Map<string, string>();
   const subjects = new Map<string, string>();
-  // Ano letivo de cada matrícula, para preencher as consultas anuais.
   const enrollmentYear = new Map<string, string>();
 
-  // Fontes principais: matrículas ativas primeiro e disciplinas por turma.
   for (const e of [...enrollmentList.items].sort((a, b) =>
     (a.status ?? "ATIVA") === "ATIVA" ? -1 : (b.status ?? "ATIVA") === "ATIVA" ? 1 : 0,
   )) {

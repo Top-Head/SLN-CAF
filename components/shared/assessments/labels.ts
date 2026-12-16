@@ -49,13 +49,11 @@ export const optionsOf = <K extends string>(labels: Record<K, string>) =>
     label,
   }));
 
-/** Rótulo do estado de promoção, aceitando valores fora do enum. */
 export function promotionLabel(status?: string | null) {
   if (!status) return "—";
   return PROMOTION_STATUS_LABELS[status as PromotionStatus] ?? status;
 }
 
-/** "12.50" → "12,5"; `null`/vazio → "—". */
 export function formatDecimal(value?: string | number | null) {
   if (value === null || value === undefined || value === "") return "—";
   const number = Number(value);
@@ -64,7 +62,6 @@ export function formatDecimal(value?: string | number | null) {
     : String(value);
 }
 
-/** Converte o texto do formulário ("12,5") para o decimal da API ("12.5"). */
 export function toDecimal(value: string) {
   const text = value.trim().replace(",", ".");
   return text === "" ? null : text;

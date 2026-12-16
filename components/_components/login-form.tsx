@@ -15,10 +15,10 @@ const ROLE_HOME: Record<string, string> = {
   administrador: "/dashboard",
   teacher: "/teacher/dashboard",
   professor: "/teacher/dashboard",
-  director: "/diretor-de-turma/dashboard",
-  diretor: "/diretor-de-turma/dashboard",
-  "diretor-de-turma": "/diretor-de-turma/dashboard",
-  diretor_de_turma: "/diretor-de-turma/dashboard",
+  director: "/teacher/dashboard",
+  diretor: "/teacher/dashboard",
+  "diretor-de-turma": "/teacher/dashboard",
+  diretor_de_turma: "/teacher/dashboard",
 };
 
 function getHomePath(role?: string) {
@@ -177,24 +177,6 @@ export function LoginForm() {
             Recuperar senha
           </Link>
         </p>
-        {/* <p>
-          É encarregado de educação?{" "}
-          <Link
-            href="/boletim"
-            className="font-semibold text-primary hover:underline"
-          >
-            Consultar boletim
-          </Link>
-        </p> */}
-        {/* <p>
-          Ainda não tem conta?{" "}
-          <Link
-            href="/register"
-            className="font-semibold text-primary hover:underline"
-          >
-            Criar conta
-          </Link>
-        </p> */}
       </div>
     </form>
   );

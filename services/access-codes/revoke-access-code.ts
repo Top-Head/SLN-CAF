@@ -1,7 +1,6 @@
 import { API } from "../data";
 import type { ManagedAccessCode } from "./type";
 
-/** `POST /api/acess-code/codes/{id}/revoke/` — impede o uso do código. */
 export async function revokeAccessCode(
   id: string,
   accessToken?: string,

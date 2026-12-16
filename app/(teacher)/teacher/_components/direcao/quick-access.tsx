@@ -3,13 +3,13 @@ import Link from "next/link";
 
 const LINKS: { href: string; title: string; description: string; icon: LucideIcon }[] = [
   {
-    href: "/diretor-de-turma/pauta-trimestral",
-    title: "Pauta trimestral",
+    href: "/teacher/pauta-da-turma",
+    title: "Pauta da turma",
     description: "Consultar e exportar em PDF",
     icon: FileText,
   },
   {
-    href: "/diretor-de-turma/estatistica-da-turma",
+    href: "/teacher/estatistica-da-turma",
     title: "Estatística da turma",
     description: "Positivas, negativas e médias",
     icon: ChartColumn,

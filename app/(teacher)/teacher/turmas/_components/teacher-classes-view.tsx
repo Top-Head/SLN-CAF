@@ -16,7 +16,6 @@ import {
 import { TRIMESTERS, type TeacherClass } from "../_lib/mock-data";
 import { MyClasses } from "./my-classes";
 
-/** "Minhas turmas" com os dados de `GET /api/teacher/minhas-turmas/`. */
 export function TeacherClassesView() {
   const classes = useTeacherClasses();
   const { summary } = useTeacherDashboardSummary();
@@ -36,7 +35,6 @@ export function TeacherClassesView() {
       trimester,
       completed: item.completos,
       total: item.total_alunos,
-      // A API ainda não devolve prazos por disciplina.
       deadline:
         status === "completed"
           ? `Concluído · ${item.progresso}% das notas lançadas`

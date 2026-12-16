@@ -33,7 +33,6 @@ export function ProfileOverview({
   onEdit,
 }: {
   profile: Profile;
-  /** Sem handler, o botão mantém-se apenas visual (sem endpoint na API). */
   onEdit?: () => void;
 }) {
   return (

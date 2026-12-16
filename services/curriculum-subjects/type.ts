@@ -1,6 +1,5 @@
 import type { Paginated } from "../data";
 
-/** Plano curricular: disciplina de um curso numa classe. */
 export type CurriculumSubject = {
   id: string;
   course: string;

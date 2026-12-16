@@ -6,7 +6,6 @@ import { PageTabs } from "@/components/shared/page-tabs";
 
 import { AdminGradeSheet } from "./admin-grade-sheet";
 
-/** Folha de lançamento por turma-disciplina, notas lançadas e exames, tudo da API. */
 export function GradesTabs() {
   return (
     <PageTabs

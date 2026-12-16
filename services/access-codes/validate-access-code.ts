@@ -1,7 +1,6 @@
 import { API } from "../data";
 import type { AccessCodeValidation, ValidateAccessCodePayload } from "./type";
 
-/** Endpoint público: valida o código e devolve o aluno e as notas. */
 export async function validateAccessCode(
   payload: ValidateAccessCodePayload,
 ): Promise<AccessCodeValidation> {

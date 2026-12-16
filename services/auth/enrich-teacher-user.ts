@@ -10,7 +10,6 @@ const TEACHER_ROLES = new Set([
   "diretor_de_turma",
 ]);
 
-/** Perfis que têm registo em /api/auth/teachers/{id}/. */
 export function isTeacherRole(role?: string) {
   return Boolean(role && TEACHER_ROLES.has(role.trim().toLowerCase()));
 }

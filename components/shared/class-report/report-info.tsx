@@ -7,7 +7,6 @@ type ReportInfoProps = {
   director: string;
   period: string;
   classMean: number | null;
-  /** Nota mínima de aprovação da escala da classe (0–10 ou 0–20). */
   passing?: number;
   status: React.ReactNode;
 };

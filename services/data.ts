@@ -152,8 +152,6 @@ function extractErrorMessage(data: unknown, fallback: string): string {
 
   if (typeof record.detail === "string") return record.detail;
 
-  // {message: "Dados inválidos.", errors: {campo: ["motivo"]}}: o motivo diz ao
-  // utilizador o que corrigir (ex.: "Esta palavra-passe é demasiado comum.").
   if (record.errors && typeof record.errors === "object") {
     const reason = extractErrorMessage(record.errors, "");
     if (reason) return reason;
@@ -297,8 +295,6 @@ async function send<T>(
         ? `O servidor teve um erro (${response.status}). Tente novamente mais tarde.`
         : (config.fallbackErrorMessage ?? DEFAULT_ERROR_MESSAGE);
 
-    // Num 5xx, texto solto é o traceback do Django (DEBUG): não vai para o ecrã.
-    // Um JSON com `message` (ex.: 503 do envio de email) continua a ser mostrado.
     const message =
       response.status >= 500 && typeof data === "string"
         ? fallback

@@ -36,7 +36,6 @@ export function AdminDashboardView() {
   const { dashboard, status, error, refetch } = useAdminDashboard(params);
   const loading = status === "loading" || status === "idle";
 
-  // O backend escolhe o ano mais recente e o trimestre aberto quando não há filtro.
   const filters = dashboard?.filters;
   const activeYear = schoolYear ?? filters?.school_year.id;
   const activeTrimester = trimester ?? filters?.trimester?.id;

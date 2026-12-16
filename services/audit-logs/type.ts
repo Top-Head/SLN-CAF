@@ -22,7 +22,6 @@ export type AuditLog = {
   entity: string;
   entity_id: string;
   description: string;
-  /** Diferenças registadas pela API (formato livre). */
   changes: unknown;
   method: string;
   path: string;
@@ -40,9 +39,7 @@ export type AuditLogListParams = {
   user?: string;
   status_code?: number;
   search?: string;
-  /** Data inicial (AAAA-MM-DD). */
   date_from?: string;
-  /** Data final (AAAA-MM-DD). */
   date_to?: string;
 };
 

@@ -49,7 +49,6 @@ function formatValue(value: string) {
     : value;
 }
 
-/** Dados do aluno e notas devolvidos pela validação do código de acesso. */
 export function StudentGradesReport({ result }: { result: AccessCodeValidation }) {
   const rows = groupBySubject(result.grades);
   const years = [

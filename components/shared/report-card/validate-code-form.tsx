@@ -12,7 +12,6 @@ import { notify } from "@/lib/notify";
 
 import { StudentGradesReport } from "./student-grades-report";
 
-/** Formulário que valida um código de acesso e mostra o boletim do aluno. */
 export function ValidateCodeForm({ autoFocus }: { autoFocus?: boolean }) {
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);

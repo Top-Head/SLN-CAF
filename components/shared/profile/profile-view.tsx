@@ -24,10 +24,6 @@ import { SecurityCard } from "./security-card";
 import { SignOutCard } from "./sign-out-card";
 
 type ProfileViewProps = {
-  /**
-   * Valores de demonstração para o que a API ainda não fornece
-   * (morada, data de nascimento, 2FA, sessões ativas, ...).
-   */
   fallback: {
     profile: Profile;
     personalInfo: ProfileField[];
@@ -58,7 +54,6 @@ function roleLabel(role?: string) {
   return ROLE_LABELS[role.trim().toLowerCase()] ?? role;
 }
 
-/** "923418760" → "+244 923 418 760". */
 function formatPhone(phone: string) {
   const digits = phone.replace(/\D/g, "");
   return digits.length === 9
@@ -81,17 +76,11 @@ function toValues(teacher: Teacher): FormValues {
   };
 }
 
-/**
- * Perfil do utilizador autenticado. Usa os dados reais da sessão e, para
- * professores/diretores, de `GET /api/auth/teachers/{id}/`; o resto continua
- * com os valores de demonstração até a API os disponibilizar.
- */
 export function ProfileView({ fallback, description }: ProfileViewProps) {
   const { user, teacher, canEdit, loading, error, update } = useCurrentProfile();
   const [editOpen, setEditOpen] = useState(false);
   const [passwordPending, setPasswordPending] = useState(false);
 
-  // Um professor que também dirige turmas: "Professor | Diretor de Turma IG".
   const baseRole = roleLabel(user?.role);
   const directorRole = directorRoleLabel(teacher);
   const role = baseRole && directorRole ? `${baseRole} | ${directorRole}` : baseRole ?? directorRole;
@@ -109,7 +98,6 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
 
   let personalInfo = fallback.personalInfo;
   personalInfo = replaceField(personalInfo, "Nome completo", displayName);
-  // BI é opcional: sem BI mostra "—" em vez do valor de demonstração.
   personalInfo = replaceField(
     personalInfo,
     "N.º do Bilhete de Identidade",
@@ -126,8 +114,6 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
     if (!email) return;
     setPasswordPending(true);
     try {
-      // A API não tem "alterar palavra-passe" autenticado: envia o link de
-      // redefinição para o email da conta.
       await requestPasswordReset({ email });
       notify.success(
         `Enviámos um link para ${email} para definir uma nova palavra-passe.`,
@@ -139,8 +125,6 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
     }
   }
 
-  // Sem endpoint (administrador) ou ainda a carregar: o botão informa em vez de
-  // não fazer nada.
   const openEdit = () => {
     if (canEdit && teacher) setEditOpen(true);
     else if (canEdit && loading) notify.info("Aguarde, os dados do perfil ainda estão a carregar.");
@@ -166,7 +150,6 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
           security={fallback.security}
           sessions={fallback.sessions}
           onChangePassword={() => {
-            // Sem email não há para onde enviar o link: o botão explica em vez de não fazer nada.
             if (email) void handleChangePassword();
             else
               notify.info(
@@ -224,9 +207,7 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
             return null;
           }}
           onSubmit={async (values) => {
-            // Envia só os campos alterados.
             const original = toValues(teacher);
-            // Email e BI vazios são enviados como null (campos opcionais).
             const changed = Object.fromEntries(
               Object.entries(values)
                 .filter(([key, value]) => original[key] !== value)

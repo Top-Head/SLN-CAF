@@ -35,14 +35,11 @@ const selectClass =
 
 const asText = (value: string | null) => (value === null ? "" : formatDecimal(value));
 
-/** Uma turma-disciplina que a folha pode abrir. */
 export type GradeSheetOption = {
-  /** ID da turma-disciplina. */
   id: string;
   turma: string;
   disciplina: string;
   classe: number;
-  /** "2026/2027" */
   ano_letivo: string;
   professor?: string;
 };
@@ -52,22 +49,14 @@ type GradeSheetProps = {
   status: "idle" | "loading" | "success" | "error";
   error?: string | null;
   initialTurmaDisciplina?: string;
-  /** Mostrado quando não há nenhuma turma-disciplina para escolher. */
   noOptionsMessage: string;
-  /** Ligação para a mini-pauta (o professor tem uma página própria). */
   miniPautaHref?: (turmaDisciplinaId: string) => string;
-  /** Filtros que estreitam `options` (ex.: na direcção). */
   toolbar?: ReactNode;
-  /** Professor: fora do prazo de lançamento a folha fica só de leitura. */
   enforceDeadlines?: boolean;
 };
 
 type View = "all" | "pending";
 
-/**
- * Folha de lançamento de uma turma-disciplina: alunos da mini-pauta da API,
- * MAC/PP/PT editáveis e guardadas (também offline) em `/api/avaliacoes/grades/`.
- */
 export function GradeSheet({
   options: rawOptions,
   status: optionsStatus,
@@ -109,7 +98,6 @@ export function GradeSheet({
   const trimester = yearTrimesters.find((t) => t.numero === numero) ?? null;
   const closed = trimester?.status === "FECHADO";
   const launch = useLaunchWindow(trimester?.id, turmaDisciplinaId);
-  // Fora do prazo só os professores ficam bloqueados; a direcção pode corrigir.
   const locked = closed || (enforceDeadlines && launch.locked);
 
   const { miniPauta, status, error, fallback } = useMiniPauta(
@@ -118,9 +106,6 @@ export function GradeSheet({
       : null,
   );
   const allStudents: MiniPautaStudent[] = miniPauta?.alunos ?? [];
-  // Ano de início da turma, para escolher a regra em vigor. Sem ano conhecido
-  // vale a regra mais recente. (Não usar `new Date()` aqui: a página é
-  // pré-renderizada e o Next recusa ler a hora durante o render.)
   const startYear = Number(current?.ano_letivo?.split("/")[0]) || Number.POSITIVE_INFINITY;
   const inForce = <R extends { effective_from?: number }>(rules: R[]) =>
     rules

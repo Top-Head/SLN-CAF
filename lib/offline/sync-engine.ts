@@ -511,9 +511,6 @@ async function pullDelta(db: OfflineDatabase, resources: ResourceName[], since: 
     const serverTime = typeof body.server_time === "string" ? body.server_time : null;
     const changes = parsePullChanges(body.changes);
 
-    // O que o utilizador pode ver mudou (ex.: passou a director de turma, ou
-    // dados antigos de outros professores): o delta não traz os registos
-    // antigos nem apaga os que deixaram de ser visíveis — descarrega tudo.
     const scopes = isObject(body.scopes) ? body.scopes : {};
     const metas = await db.sync_meta.bulkGet(resources);
     const rescoped = new Map<ResourceName, string>();
@@ -628,7 +625,6 @@ async function pullSnapshot(db: OfflineDatabase, resource: ResourceName, scope?:
         last_sync_at: new Date(startedAt - CLOCK_SKEW_MS).toISOString(),
         lastPullAt: new Date().toISOString(),
         lastError: null,
-        // Sem âmbito novo, mantém o que já se sabia (o snapshot vem da mesma lista filtrada).
         scope: scope ?? meta?.scope,
       });
     });

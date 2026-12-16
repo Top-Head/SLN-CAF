@@ -20,11 +20,6 @@ const ROLE_LABELS: Record<UserRole, string> = {
   TEACHER: "Professor",
 };
 
-/**
- * Contas de utilizador (`/api/auth/users/`): ver, mudar papel, ativar e
- * desativar. A criação faz-se em Professores (conta + perfil) e a API não
- * permite eliminar contas.
- */
 export function UsersManager() {
   const { user: me } = useAuth();
   const isMe = (u: AppUser) =>
@@ -132,7 +127,6 @@ export function UsersManager() {
       }}
       fetchOne={getAppUserById}
       onUpdate={(u, v, token) => {
-        // Evita que o administrador se bloqueie a si próprio.
         if (isMe(u) && (v.active === "false" || v.role !== "ADMIN")) {
           throw new Error("Não pode desativar nem retirar o papel de administrador à sua própria conta.");
         }

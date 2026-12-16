@@ -8,13 +8,10 @@ type ListHeaderProps = {
   addLabel: string;
   onAdd?: () => void;
   onFilter?: () => void;
-  /** Painel de filtros aberto (para `aria-expanded` e estado visual). */
   filterOpen?: boolean;
-  /** Número de filtros ativos, mostrado no botão. */
   filterCount?: number;
   onExport?: () => void;
   addIcon?: LucideIcon;
-  /** Botões extra, mostrados antes de "Filtrar" (ex.: Importar). */
   actions?: ReactNode;
 };
 

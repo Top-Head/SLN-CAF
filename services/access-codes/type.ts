@@ -34,9 +34,7 @@ export type StudentGrade = {
   turma: string;
   school_year: SchoolYearSummary;
   trimester: number;
-  /** MAC, PP ou PT (substituiu `assessment_number`). */
   component: GradeComponent;
-  /** Decimal serializado como string, ex.: "14.50". */
   value: string;
   teacher: string;
   created_at: string;
@@ -53,7 +51,6 @@ export type ValidateAccessCodePayload = {
   codigo: string;
 };
 
-/** Código emitido (gestão): nunca inclui o código em claro. */
 export type ManagedAccessCode = {
   id: string;
   student: string;

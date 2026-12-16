@@ -1,7 +1,6 @@
 import { API, toPaginated, withQuery } from "../data";
 import type { PaginatedTeacherClasses, TeacherPageParams } from "./type";
 
-/** `GET /api/teacher/minhas-turmas/` — turmas e disciplinas do professor. */
 export async function getTeacherClasses(
   params: TeacherPageParams = {},
   accessToken?: string,

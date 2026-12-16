@@ -12,7 +12,6 @@ export async function login(payload: LoginPayload): Promise<AuthSession> {
     password: payload.password,
   });
 
-  // Ao entrar com o telefone não há email conhecido para usar como recurso.
   const fallbackEmail = payload.identifier.includes("@") ? payload.identifier : "";
   const session = normalizeSession(response.data, fallbackEmail);
 

@@ -2,10 +2,8 @@ import type { Tone } from "@/components/shared/tone";
 import { day, daysBetween, formatShortDate, plural } from "@/lib/utils/format-date";
 import type { LaunchPeriod, LaunchState } from "@/services/launch-periods";
 
-/** Estado mostrado na interface: "A terminar" é um aberto com 2 dias ou menos. */
 export type PeriodStatus = "open" | "ending" | "closed" | "scheduled" | "blocked" | "free";
 
-/** Dias de prazo a partir dos quais passa a "A terminar". */
 const ENDING_THRESHOLD = 2;
 
 export const STATUS: Record<PeriodStatus, { label: string; tone: Tone }> = {
@@ -17,13 +15,11 @@ export const STATUS: Record<PeriodStatus, { label: string; tone: Tone }> = {
   free: { label: "Sem prazo", tone: "primary" },
 };
 
-/** "2026-10-06" → data local (sem horas). */
 export function parseDay(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
   return day(y, m, d);
 }
 
-/** Data local → "2026-10-06", o formato da API e dos campos de data. */
 export function toIsoDay(value: Date) {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
@@ -40,7 +36,6 @@ export function uiStatus(state: LaunchState, end: string | null, today: Date): P
   return "open";
 }
 
-/** Estado de um prazo individual (mesmas regras que a API usa para lançar). */
 export function periodState(
   period: Pick<LaunchPeriod, "data_inicio" | "data_fim" | "encerrado">,
   blocked: boolean,
@@ -71,7 +66,6 @@ export function remainingLabel(status: PeriodStatus, start: string | null, end: 
   return `Faltam ${plural(left, "dia", "dias")}`;
 }
 
-/** Descrição do âmbito de um prazo individual: "Matemática · 10.ª classe". */
 export function scopeLabel(p: LaunchPeriod) {
   if (p.turma_disciplina_label) return p.turma_disciplina_label;
   return [

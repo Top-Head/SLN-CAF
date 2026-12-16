@@ -43,7 +43,6 @@ export function SettingsSection({
   );
 }
 
-/** Etiqueta pequena em maiúsculas que separa grupos dentro de uma secção. */
 export function SettingsGroupLabel({ children }: { children: React.ReactNode }) {
   return <h3 className="text-[11px] font-medium text-muted-foreground uppercase">{children}</h3>;
 }
@@ -144,7 +143,6 @@ export function SelectInput<T extends string>({
   );
 }
 
-/** Linha com título e descrição à esquerda e um controlo à direita. */
 export function OptionRow({
   title,
   description,
@@ -173,7 +171,6 @@ export function OptionRow({
   );
 }
 
-/** Opção com interruptor; `locked` mostra um cadeado e impede desligar. */
 export function ToggleOption({
   title,
   description,
@@ -198,7 +195,6 @@ export function ToggleOption({
   );
 }
 
-/** Chips arredondados que se ligam e desligam (canais, formatos). */
 export function ChipGroup({
   label,
   options,
@@ -242,7 +238,6 @@ export function ChipGroup({
 export const outlineButton =
   "flex h-[38px] shrink-0 items-center gap-2 rounded-md border bg-card px-3.5 text-[13px] font-medium transition-colors hover:bg-muted";
 
-/** Tabela simples com bordas, usada nas secções académicas. */
 export function SettingsTable({
   columns,
   children,

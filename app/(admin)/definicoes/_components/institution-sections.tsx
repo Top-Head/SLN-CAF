@@ -15,7 +15,6 @@ const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 export function IdentitySection({ value, onChange }: SectionProps<"identity">) {
   const fileRef = useRef<HTMLInputElement>(null);
 
-  // Liberta o URL temporário do logótipo quando é substituído ou removido.
   useEffect(() => {
     const logo = value.logo;
     return () => {

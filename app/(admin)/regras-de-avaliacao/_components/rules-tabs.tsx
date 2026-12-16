@@ -7,7 +7,6 @@ import {
 } from "@/components/shared/assessments/rules-managers";
 import { PageTabs } from "@/components/shared/page-tabs";
 
-/** Regras de avaliação versionadas por ano letivo (escala, classe, exame). */
 export function RulesTabs() {
   return (
     <PageTabs

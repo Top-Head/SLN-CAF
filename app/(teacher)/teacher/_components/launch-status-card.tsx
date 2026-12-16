@@ -13,7 +13,6 @@ const parse = (iso: string) => {
   return day(y, m, d);
 };
 
-/** Estado do período de lançamento do professor (as suas turmas-disciplinas), no fundo da navegação. */
 export function LaunchStatusCard() {
   const trimesters = useAllTrimesters();
   const [loaded, setLoaded] = useState<{ id: string; overview: LaunchOverview | null } | null>(null);
@@ -39,7 +38,6 @@ export function LaunchStatusCard() {
   }, [current?.id]);
 
   const overview = loaded && loaded.id === current?.id ? loaded.overview : null;
-  // Sem turmas-disciplinas atribuídas não há prazo a mostrar.
   if (!current || !overview || overview.rows.length === 0) return null;
 
   const rows = overview.rows;
@@ -49,7 +47,6 @@ export function LaunchStatusCard() {
   const expected = rows.reduce((n, r) => n + r.notas_esperadas, 0);
   const launchedPercent = expected > 0 ? Math.round((launched / expected) * 100) : 0;
   const today = parse(overview.hoje);
-  // Com vários prazos, mostra o que termina primeiro entre os abertos.
   const ends = (open ? openRows : rows)
     .map((r) => r.data_fim)
     .filter((d): d is string => !!d)
