@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  changePassword as changePasswordRequest,
   enrichTeacherUser,
   login as loginRequest,
   logout as logoutRequest,
@@ -11,6 +12,7 @@ import {
 import { ApiError, setAccessTokenRefresher } from "@/services/data";
 import type {
   AuthState,
+  ChangePasswordPayload,
   AuthUser,
   LoginPayload,
   RefreshResult,
@@ -239,6 +241,15 @@ async function refresh(): Promise<RefreshResult> {
   return refreshPromise;
 }
 
+async function changePassword(payload: ChangePasswordPayload) {
+  hydrate();
+  const accessToken = state.accessToken;
+  if (!accessToken) throw new ApiError("Sessão expirada. Inicie sessão novamente.", 401);
+
+  const result = await changePasswordRequest(payload, accessToken);
+  setState({ accessToken: result.access, refreshToken: result.refresh, status: "authenticated" });
+}
+
 function updateUser(patch: Partial<AuthUser>) {
   if (!state.user) return;
   setState({ user: { ...state.user, ...patch } });
@@ -260,6 +271,7 @@ export const authStore = {
   logout,
   refresh,
   clearSession,
+  changePassword,
   updateUser,
 };
 

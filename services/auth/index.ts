@@ -1,3 +1,4 @@
+export { changePassword } from "./change-password";
 export { confirmPassword } from "./confirm-password";
 export { enrichTeacherUser, isTeacherRole } from "./enrich-teacher-user";
 export { findTeacherForUser } from "./find-teacher-for-user";

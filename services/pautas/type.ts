@@ -1,4 +1,4 @@
-export type PautaResult = "APROVADO" | "RECURSO" | "REPROVADO" | "PENDENTE";
+export type PautaResult = "APROVADO" | "RECURSO" | "REPROVADO" | "PENDENTE" | "DESISTENTE";
 
 export type PautaGrade = {
   mac: string | null;
@@ -52,6 +52,7 @@ export type Pauta = {
     recurso: number;
     reprovados: number;
     pendentes: number;
+    desistentes: number;
     media_turma: string | null;
   };
 };

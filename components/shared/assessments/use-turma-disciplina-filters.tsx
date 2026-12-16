@@ -13,12 +13,15 @@ import { ListHeader } from "@/components/shared/list-header";
 import { useAllTurmaDisciplinas } from "@/hooks/academic/use-turma-disciplinas";
 import { useResourceAll } from "@/hooks/resources/use-resource";
 import { compareText } from "@/lib/utils/compare-text";
+import { SCHOOL_CYCLES, schoolCycleOf } from "@/lib/utils/school-cycle";
 import type { TurmaDisciplina } from "@/services/turma-disciplinas";
 import { gradesStore } from "@/stores/use-grades.store";
 
-type Filters = Partial<Record<"school_year" | "school_class" | "turma" | "subject" | "teacher", string>>;
+type Filters = Partial<
+  Record<"school_year" | "cycle" | "course" | "school_class" | "turma" | "subject" | "teacher", string>
+>;
 
-const ORDER = ["school_year", "school_class", "turma", "subject", "teacher"] as const;
+const ORDER = ["school_year", "cycle", "course", "school_class", "turma", "subject", "teacher"] as const;
 
 function optionsOf(
   items: TurmaDisciplina[],
@@ -45,7 +48,9 @@ export function useTurmaDisciplinaFilters() {
   const launchedIds = new Set(grades.items.map((grade) => grade.turma_disciplina));
   const launched = all.filter((td) => launchedIds.has(td.id));
   const inYear = launched.filter((td) => !filters.school_year || td.school_year === filters.school_year);
-  const inClass = inYear.filter((td) => !filters.school_class || td.school_class === filters.school_class);
+  const inCycle = inYear.filter((td) => !filters.cycle || schoolCycleOf(td.school_class_numero) === filters.cycle);
+  const inCourse = inCycle.filter((td) => !filters.course || td.course === filters.course);
+  const inClass = inCourse.filter((td) => !filters.school_class || td.school_class === filters.school_class);
   const inTurma = inClass.filter((td) => !filters.turma || td.turma === filters.turma);
   const inSubject = inTurma.filter((td) => !filters.subject || td.subject === filters.subject);
   const visible = inSubject.filter((td) => !filters.teacher || td.teacher === filters.teacher);
@@ -62,11 +67,29 @@ export function useTurmaDisciplinaFilters() {
       ],
     },
     {
+      key: "cycle",
+      label: "Ciclo",
+      options: [
+        { label: "Todos os ciclos", value: FILTER_ALL },
+        ...SCHOOL_CYCLES.filter((cycle) =>
+          inYear.some((td) => schoolCycleOf(td.school_class_numero) === cycle.value),
+        ),
+      ],
+    },
+    {
+      key: "course",
+      label: "Curso",
+      options: [
+        { label: "Todos os cursos", value: FILTER_ALL },
+        ...optionsOf(inCycle, (td) => td.course, (td) => td.course_nome),
+      ],
+    },
+    {
       key: "school_class",
       label: "Classe",
       options: [
         { label: "Todas as classes", value: FILTER_ALL },
-        ...optionsOf(inYear, (td) => td.school_class, (td) =>
+        ...optionsOf(inCourse, (td) => td.school_class, (td) =>
           td.school_class_numero ? `${td.school_class_numero}.ª classe` : null,
         ),
       ],

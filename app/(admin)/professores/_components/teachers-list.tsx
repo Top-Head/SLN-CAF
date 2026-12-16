@@ -1,12 +1,14 @@
 "use client";
 
-import { X } from "lucide-react";
+import { KeyRound, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { FilterSelect } from "@/components/shared/filter-select";
 import { ListHeader } from "@/components/shared/list-header";
 import { ListPagination } from "@/components/shared/list-pagination";
 import { ListTableHeader } from "@/components/shared/list-table-header";
+import { PasswordDialog } from "@/components/shared/profile/password-dialog";
+import { currentAccessToken } from "@/components/shared/resource/resource-manager";
 import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import { SearchCard } from "@/components/shared/search-card";
 import {
@@ -18,7 +20,7 @@ import {
 import { getInitials } from "@/lib/utils/get-initials";
 import { useTeachers } from "@/hooks/teachers/use-teachers";
 import { teacherOptionsStore } from "@/stores/use-teacher-options.store";
-import type { Teacher, TeacherListParams } from "@/services/teachers";
+import { setTeacherPassword, type Teacher, type TeacherListParams } from "@/services/teachers";
 import { notify } from "@/lib/notify";
 
 import { TeacherDialog } from "./teacher-dialog";
@@ -94,6 +96,7 @@ export function TeachersList() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedTeacher, setSelectedTeacher] = useState<Teacher | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [passwordTeacher, setPasswordTeacher] = useState<Teacher | null>(null);
 
   const activeFilters = Object.values(filters).filter(Boolean).length;
   const params = useMemo(
@@ -261,6 +264,9 @@ export function TeachersList() {
                         onView={() => openDialog("view", teacher)}
                         onEdit={() => openDialog("edit", teacher)}
                         onDelete={() => void handleDelete(teacher)}
+                        extraActions={[
+                          { label: "Redefinir palavra-passe", icon: KeyRound, onSelect: () => setPasswordTeacher(teacher) },
+                        ]}
                         triggerClassName={
                           deletingId === teacher.id ? "pointer-events-none opacity-50" : ""
                         }
@@ -304,6 +310,19 @@ export function TeachersList() {
         onOpenChange={setDialogOpen}
         onSaved={() => {
           void refetch();
+        }}
+      />
+
+      <PasswordDialog
+        open={passwordTeacher !== null}
+        onOpenChange={(open) => !open && setPasswordTeacher(null)}
+        title="Redefinir palavra-passe"
+        description={`Defina uma nova palavra-passe para ${passwordTeacher?.nome ?? "o professor"} e entregue-lha. As sessões abertas dele terminam e, depois de entrar, pode alterá-la no perfil.`}
+        submitLabel="Redefinir"
+        onSubmit={async (values) => {
+          if (!passwordTeacher) return;
+          await setTeacherPassword(passwordTeacher.id, values, currentAccessToken());
+          notify.success(`Palavra-passe de ${passwordTeacher.nome} redefinida.`);
         }}
       />
     </div>

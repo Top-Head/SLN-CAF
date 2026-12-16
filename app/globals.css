@@ -363,6 +363,25 @@ html {
   }
 }
 
+@media screen {
+  .print-sheet {
+    display: none;
+  }
+}
+
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+
+  .print-sheet {
+    color: #000;
+    background: #fff;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
 html.pull-refresh-enabled,
 html.pull-refresh-enabled body {
   overscroll-behavior-y: contain;

@@ -185,7 +185,7 @@ export function AcademicFlow() {
           state: countState(enrollments.status, activeEnrollments),
           summary: `${plural(activeEnrollments, "matrícula ativa", "matrículas ativas")} de ${students.count} estudantes`,
           href: "/turmas?tab=matriculas",
-          hrefLabel: "Turmas → Matrículas",
+          hrefLabel: "Turmas → Alunos por turma",
         },
         {
           title: "Turma-disciplina (professor por disciplina)",

@@ -1,30 +1,16 @@
 "use client";
 
-import {
-  BookOpen,
-  ClipboardList,
-  GraduationCap,
-  Hash,
-  Layers,
-  ListChecks,
-  School,
-  UserRound,
-  UsersRound,
-} from "lucide-react";
-import { useRef, useState } from "react";
+import { BookOpen, GraduationCap, Layers, ListChecks, School, UserRound } from "lucide-react";
+import { useRef } from "react";
 
 import {
   ResourceManager,
   type ResourceFilter,
 } from "@/components/shared/resource/resource-manager";
-import { StatusBadge } from "@/components/shared/status-badge";
-import type { Tone } from "@/components/shared/tone";
 import { useAllCourses } from "@/hooks/academic/use-courses";
 import { useAllCurriculumSubjects } from "@/hooks/academic/use-curriculum-subjects";
-import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 import { useAllSchoolClasses } from "@/hooks/academic/use-school-classes";
 import { useAllSchoolYears } from "@/hooks/academic/use-school-years";
-import { useStudentOptions } from "@/hooks/academic/use-student-options";
 import { useAllSubjects } from "@/hooks/academic/use-subjects";
 import { useAllTurmas } from "@/hooks/academic/use-turmas";
 import { useTeacherOptions } from "@/hooks/teachers/use-teacher-options";
@@ -33,43 +19,18 @@ import {
   type CurriculumSubject,
 } from "@/services/curriculum-subjects";
 import {
-  getEnrollmentById,
-  type Enrollment,
-  type EnrollmentStatus,
-} from "@/services/enrollments";
-import {
   getTurmaDisciplinaById,
   type TurmaDisciplina,
 } from "@/services/turma-disciplinas";
 import type { Turma } from "@/services/turmas";
 import { curriculumSubjectsStore } from "@/stores/use-curriculum-subjects.store";
-import { enrollmentsStore } from "@/stores/use-enrollments.store";
 import { turmaDisciplinasStore } from "@/stores/use-turma-disciplinas.store";
 
 import { splitValues } from "@/components/shared/resource/multi-select-field";
 import type { FormValues } from "@/components/shared/resource/resource-form-dialog";
 
-import { BulkEnrollDialog } from "./bulk-enroll-dialog";
 import { compareText } from "@/lib/utils/compare-text";
 import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
-
-export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
-  ATIVA: "Ativa",
-  TRANSFERIDA: "Transferida",
-  CONCLUIDA: "Concluída",
-  ANULADA: "Anulada",
-};
-
-const ENROLLMENT_TONES: Record<EnrollmentStatus, Tone> = {
-  ATIVA: "positive",
-  TRANSFERIDA: "info",
-  CONCLUIDA: "neutral",
-  ANULADA: "negative",
-};
-
-const statusOptions = (Object.keys(ENROLLMENT_STATUS_LABELS) as EnrollmentStatus[]).map(
-  (value) => ({ value, label: ENROLLMENT_STATUS_LABELS[value] }),
-);
 
 export const turmaOptionLabel = (t: Turma) => turmaLabel(t);
 
@@ -107,230 +68,6 @@ function useFilterOptions() {
     courseOptions: courses.items.map((c) => ({ value: c.id, label: c.nome })).sort(byLabel),
     subjectOptions: subjects.items.map((s) => ({ value: s.id, label: s.nome })).sort(byLabel),
   };
-}
-
-export function EnrollmentsManager() {
-  const { turmas, options: turmaOptions, loading: turmasLoading } = useTurmaOptions();
-  const filterOptions = useFilterOptions();
-  const students = useStudentOptions();
-  const enrollments = useAllEnrollments();
-  const [bulkOpen, setBulkOpen] = useState(false);
-
-  const studentOptions = students.items
-    .map((s) => ({ value: s.id, label: `${s.nome} · ${s.numero_processo}` }))
-    .sort(byLabel);
-  const turmaOf = (id: string) => turmas.find((t) => t.id === id);
-  const activeStudents = new Set(
-    enrollments.items.filter((e) => (e.status ?? "ATIVA") === "ATIVA").map((e) => e.student),
-  );
-  const enrollmentFilters: ResourceFilter<Enrollment>[] = [
-    {
-      key: "school_year",
-      label: "Ano letivo",
-      allLabel: "Todos os anos",
-      options: filterOptions.yearOptions,
-      match: (e, value) => e.school_year === value,
-    },
-    {
-      key: "school_class",
-      label: "Classe",
-      allLabel: "Todas as classes",
-      options: filterOptions.classOptions,
-      match: (e, value) => turmaOf(e.turma)?.school_class === value,
-    },
-    {
-      key: "turma",
-      label: "Turma",
-      allLabel: "Todas as turmas",
-      options: turmaOptions,
-      match: (e, value) => e.turma === value,
-    },
-    {
-      key: "status",
-      label: "Estado",
-      allLabel: "Todos os estados",
-      options: statusOptions,
-      match: (e, value) => (e.status ?? "ATIVA") === value,
-    },
-  ];
-
-  return (
-    <>
-      <ResourceManager<Enrollment>
-        title="Matrículas"
-        noun="matrículas"
-        addLabel="Nova matrícula"
-        icon={ClipboardList}
-        searchPlaceholder="Pesquise por aluno, n.º de processo ou turma"
-        emptyMessage="Ainda não existem matrículas. Matricule os alunos nas turmas para poderem ter notas."
-        store={enrollmentsStore}
-        filters={enrollmentFilters}
-        toolbar={
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-5 py-3 text-xs text-muted-foreground">
-            <span>
-              {activeStudents.size} de {students.items.length} estudantes com matrícula ativa. Cada
-              aluno só pode ter uma matrícula ativa.
-            </span>
-            <button
-              type="button"
-              onClick={() => setBulkOpen(true)}
-              className="flex h-9 items-center gap-2 rounded-md border bg-card px-3.5 text-[13px] font-medium text-foreground transition-colors hover:bg-muted"
-            >
-              <UsersRound className="size-4 text-primary" />
-              Matricular vários numa turma
-            </button>
-          </div>
-        }
-        columns={[
-          {
-            label: "Ordem",
-            className: "w-[70px]",
-            render: (e) => (e.numero_ordem ?? "—"),
-          },
-          {
-            label: "Estudante",
-            render: (e) => (
-              <span className="flex flex-col">
-                <span className="font-medium">{e.student_nome}</span>
-                <span className="text-xs text-muted-foreground">{e.student_numero_processo}</span>
-              </span>
-            ),
-          },
-          {
-            label: "Turma",
-            className: "w-[150px]",
-            render: (e) =>
-              e.school_class_numero ? `${e.school_class_numero}.ª · ${e.turma_nome}` : e.turma_nome,
-          },
-          { label: "Ano letivo", className: "w-[110px]", render: (e) => e.school_year_label },
-          {
-            label: "Estado",
-            className: "w-[120px]",
-            render: (e) => (
-              <StatusBadge tone={ENROLLMENT_TONES[e.status ?? "ATIVA"]}>
-                {ENROLLMENT_STATUS_LABELS[e.status ?? "ATIVA"]}
-              </StatusBadge>
-            ),
-          },
-        ]}
-        getLabel={(e) => `a matrícula de ${e.student_nome}`}
-        searchText={(e) => [
-          e.student_nome,
-          e.student_numero_processo,
-          e.turma_nome,
-          e.school_class_numero ? `${e.school_class_numero}.ª` : "",
-        ]}
-        compare={(a, b) =>
-          compareText(a.turma_nome, b.turma_nome, "pt", { numeric: true }) ||
-          (a.numero_ordem ?? 9999) - (b.numero_ordem ?? 9999) ||
-          compareText(a.student_nome, b.student_nome, "pt")
-        }
-        dialog={{
-          titles: { create: "Nova matrícula", edit: "Editar matrícula", view: "Dados da matrícula" },
-          descriptions: {
-            create: "Matricule o aluno numa turma. O ano letivo é o da turma.",
-            edit: "Altere a turma, o n.º de ordem ou o estado (ex.: transferida, anulada).",
-            view: "Consulte a matrícula.",
-          },
-          submitLabel: "Matricular",
-          fields: [
-            {
-              name: "student",
-              label: "Estudante",
-              type: "select",
-              icon: UserRound,
-              required: true,
-              wide: true,
-              options: studentOptions,
-              optionsLoading: students.status === "loading",
-              placeholder: studentOptions.length ? "Selecione o estudante" : "Sem estudantes",
-            },
-            {
-              name: "turma",
-              label: "Turma",
-              type: "select",
-              icon: School,
-              required: true,
-              wide: true,
-              options: turmaOptions,
-              optionsLoading: turmasLoading,
-            },
-            {
-              name: "numero_ordem",
-              label: "N.º de ordem na pauta",
-              type: "number",
-              icon: Hash,
-              min: 1,
-              max: 200,
-              placeholder: "Opcional",
-            },
-            {
-              name: "status",
-              label: "Estado",
-              type: "select",
-              icon: ListChecks,
-              required: true,
-              options: statusOptions,
-            },
-          ],
-          emptyValues: { student: "", turma: "", numero_ordem: "", status: "ATIVA" },
-          toValues: (e) => ({
-            student: e.student,
-            turma: e.turma,
-            numero_ordem: e.numero_ordem === null ? "" : String(e.numero_ordem),
-            status: e.status ?? "ATIVA",
-          }),
-          validate: (values) => {
-            if (!values.student || !values.turma) return "Selecione o estudante e a turma.";
-            if (values.numero_ordem && !/^\d+$/.test(values.numero_ordem)) {
-              return "O n.º de ordem deve ser um número inteiro.";
-            }
-            return null;
-          },
-        }}
-        messages={{
-          created: () => "Aluno matriculado com sucesso.",
-          updated: (e) => `Matrícula de ${e.student_nome} atualizada.`,
-          deleted: (e) => `Matrícula de ${e.student_nome} eliminada.`,
-        }}
-        fetchOne={getEnrollmentById}
-        onCreate={(values) => {
-          const turma = turmaOf(values.turma);
-          if (!turma) throw new Error("Turma não encontrada.");
-          return enrollmentsStore.create(
-            {
-              student: values.student,
-              turma: turma.id,
-              school_year: turma.school_year,
-              numero_ordem: values.numero_ordem ? Number(values.numero_ordem) : null,
-              status: values.status as EnrollmentStatus,
-            },
-          );
-        }}
-        onUpdate={(e, values) => {
-          const turma = turmaOf(values.turma);
-          return enrollmentsStore.update(
-            e.id,
-            {
-              student: values.student,
-              turma: values.turma,
-              school_year: turma?.school_year ?? e.school_year,
-              numero_ordem: values.numero_ordem ? Number(values.numero_ordem) : null,
-              status: values.status as EnrollmentStatus,
-            },
-          );
-        }}
-        onDelete={(e) => enrollmentsStore.remove(e.id)}
-      />
-
-      <BulkEnrollDialog
-        open={bulkOpen}
-        onOpenChange={setBulkOpen}
-        turmas={turmas}
-        students={students.items.filter((s) => !activeStudents.has(s.id))}
-      />
-    </>
-  );
 }
 
 export function TurmaDisciplinasManager() {

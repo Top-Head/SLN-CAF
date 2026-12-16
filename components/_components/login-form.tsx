@@ -6,7 +6,6 @@ import { Label } from "@/components/ui/label";
 import { notify } from "@/lib/notify";
 import { useLogin } from "@/hooks/auth/use-auth";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
@@ -168,14 +167,8 @@ export function LoginForm() {
       </Button>
 
       <div className="space-y-3 text-center text-[16px] text-[#999999]">
-        <p>
-          Ainda lembra da tua senha?{" "}
-          <Link
-            href="/forgot-password"
-            className="font-semibold text-primary hover:underline"
-          >
-            Recuperar senha
-          </Link>
+        <p className="text-[14px]">
+          Esqueceu a senha? Peça à direcção para a redefinir.
         </p>
       </div>
     </form>

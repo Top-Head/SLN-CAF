@@ -9,7 +9,7 @@ import {
 } from "@/components/shared/resource/resource-form-dialog";
 import { useCurrentProfile } from "@/hooks/auth/use-current-profile";
 import { notify } from "@/lib/notify";
-import { requestPasswordReset } from "@/services/auth";
+import { authStore } from "@/stores/use-auth.store";
 import { directorRoleLabel, type Teacher, type TeacherGender } from "@/services/teachers";
 import type {
   ActiveSession,
@@ -18,6 +18,7 @@ import type {
   SecuritySettings,
 } from "@/types/profile.types";
 
+import { PasswordDialog } from "./password-dialog";
 import { PersonalInfoCard } from "./personal-info-card";
 import { ProfileOverview } from "./profile-overview";
 import { SecurityCard } from "./security-card";
@@ -79,7 +80,7 @@ function toValues(teacher: Teacher): FormValues {
 export function ProfileView({ fallback, description }: ProfileViewProps) {
   const { user, teacher, canEdit, loading, error, update } = useCurrentProfile();
   const [editOpen, setEditOpen] = useState(false);
-  const [passwordPending, setPasswordPending] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const baseRole = roleLabel(user?.role);
   const directorRole = directorRoleLabel(teacher);
@@ -110,21 +111,6 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
   );
   personalInfo = replaceField(personalInfo, "Cargo", role);
 
-  async function handleChangePassword() {
-    if (!email) return;
-    setPasswordPending(true);
-    try {
-      await requestPasswordReset({ email });
-      notify.success(
-        `Enviámos um link para ${email} para definir uma nova palavra-passe.`,
-      );
-    } catch (cause) {
-      notify.error(cause, "Não foi possível enviar o link de redefinição.");
-    } finally {
-      setPasswordPending(false);
-    }
-  }
-
   const openEdit = () => {
     if (canEdit && teacher) setEditOpen(true);
     else if (canEdit && loading) notify.info("Aguarde, os dados do perfil ainda estão a carregar.");
@@ -149,17 +135,23 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
         <SecurityCard
           security={fallback.security}
           sessions={fallback.sessions}
-          onChangePassword={() => {
-            if (email) void handleChangePassword();
-            else
-              notify.info(
-                "A sua conta não tem email. Adicione um email em Editar perfil ou peça à direcção para redefinir a palavra-passe.",
-              );
-          }}
-          passwordPending={passwordPending}
+          onChangePassword={() => setPasswordOpen(true)}
         />
       </div>
       <SignOutCard />
+
+      <PasswordDialog
+        open={passwordOpen}
+        onOpenChange={setPasswordOpen}
+        askCurrent
+        title="Alterar palavra-passe"
+        description="Indique a palavra-passe actual e escolha uma nova. As sessões abertas noutros dispositivos terminam."
+        submitLabel="Alterar palavra-passe"
+        onSubmit={async (values) => {
+          await authStore.changePassword(values);
+          notify.success("Palavra-passe alterada com sucesso.");
+        }}
+      />
 
       {teacher && (
         <ResourceFormDialog<Teacher>
