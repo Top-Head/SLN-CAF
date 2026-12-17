@@ -1,22 +1,18 @@
 "use client";
 
-import {
-  Calendar,
-  ChevronDown,
-  ChevronLeft,
-  ChevronRight,
-  FileDown,
-  Info,
-  Pencil,
-  Printer,
-  Search,
-} from "lucide-react";
+import { Calendar, ChevronRight, FileDown, Info, Pencil, Printer, Search } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { formatDecimal } from "@/components/shared/assessments/labels";
+import { FilterSelect } from "@/components/shared/filter-select";
+import { ListPagination } from "@/components/shared/list-pagination";
+import { ListTabs } from "@/components/shared/list-tabs";
 import { currentAccessToken } from "@/components/shared/resource/resource-manager";
+import { StatusBadge } from "@/components/shared/status-badge";
+import type { Tone } from "@/components/shared/tone";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMiniPauta } from "@/hooks/teacher-dashboard/use-mini-pauta";
 import { useAllTrimesters } from "@/hooks/assessments/use-trimesters";
 import { paginate } from "@/hooks/catalog/use-catalog-state";
@@ -32,13 +28,15 @@ import { compareText } from "@/lib/utils/compare-text";
 const PAGE_SIZE = 8;
 const SEARCH_DELAY_MS = 400;
 const TRIMESTERS = [1, 2, 3] as const;
+const OPEN_TRIMESTER = "aberto";
 
-type ResultTone = "positive" | "negative" | "pending";
+const buttonClass =
+  "flex h-10 items-center gap-2 rounded-md border bg-card pr-4 pl-3.5 text-[13px] transition-colors hover:bg-muted disabled:opacity-50";
+const primaryButtonClass =
+  "flex h-10 items-center gap-2 rounded-md bg-primary pr-4 pl-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50";
+const headClass = "h-11 bg-table-head text-[11px] font-medium text-muted-foreground";
 
-const selectClass =
-  "h-9 appearance-none rounded-xl border border-gray-200 bg-white pl-3 pr-8 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 focus:outline-none focus:ring-1 focus:ring-primary";
-
-function toneOf(resultado: string): ResultTone | null {
+function toneOf(resultado: string): Tone | null {
   const value = resultado.trim().toLowerCase();
   if (value.startsWith("posit") || value.startsWith("aprov")) return "positive";
   if (value.startsWith("negat") || value.startsWith("reprov")) return "negative";
@@ -46,21 +44,17 @@ function toneOf(resultado: string): ResultTone | null {
   return null;
 }
 
-function estadoStyle(estado: string) {
+function estadoTone(estado: string): Tone {
   const value = estado.toLowerCase();
-  if (value.includes("conclu") || value.includes("fechad")) {
-    return { className: "bg-emerald-50 text-emerald-600", dot: "bg-emerald-500" };
-  }
-  if (value.includes("inici") || value.includes("aguard")) {
-    return { className: "bg-gray-100 text-gray-500", dot: "bg-gray-400" };
-  }
-  return { className: "bg-amber-50 text-amber-600", dot: "bg-amber-500" };
+  if (value.includes("conclu") || value.includes("fechad")) return "positive";
+  if (value.includes("inici") || value.includes("aguard")) return "neutral";
+  return "pending";
 }
 
-function GradeText({ value }: { value: string | null }) {
-  if (value === null || value === "") return <span className="text-gray-300">—</span>;
+function GradeText({ value, strong = false }: { value: string | null; strong?: boolean }) {
+  if (value === null || value === "") return <span className="text-muted-foreground">—</span>;
   return (
-    <span className={Number(value) < 10 ? "font-bold text-negative" : "text-gray-800"}>
+    <span className={cn(strong && "font-semibold", Number(value) < 10 ? "text-negative" : "text-foreground")}>
       {formatDecimal(value)}
     </span>
   );
@@ -150,8 +144,6 @@ export function MiniPautaView({
   const totalPages = Math.max(1, Math.ceil(students.length / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
   const rows = paginate(students, currentPage, PAGE_SIZE);
-  const firstRow = students.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const lastRow = Math.min(currentPage * PAGE_SIZE, students.length);
   const launchHref = launchHrefOf(turmaDisciplinaId || undefined);
 
   const loading =
@@ -187,86 +179,70 @@ export function MiniPautaView({
         { label: "Curso", value: miniPauta.curso || "—" },
         { label: "Disciplina", value: miniPauta.disciplina },
         { label: "Período", value: miniPauta.periodo || "—" },
-        { label: "Média da turma", value: formatDecimal(miniPauta.media_turma) },
+        {
+          label: "Média da turma",
+          value: <GradeText value={miniPauta.media_turma} />,
+        },
       ]
     : [];
-  const estado = miniPauta ? estadoStyle(miniPauta.estado) : null;
 
   return (
     <div className="flex flex-col gap-6">
       {toolbar && <div className="print:hidden">{toolbar}</div>}
 
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-base font-medium tracking-[0.32px] text-foreground">
             {miniPauta ? miniPauta.titulo || `${miniPauta.disciplina} · ${miniPauta.turma}` : "Mini-pauta"}
           </h2>
-          <p className="mt-0.5 text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             {miniPauta
               ? `${miniPauta.periodo || "Trimestre aberto"} · ${miniPauta.total} alunos`
               : loading
-                ? "A carregar a mini-pauta..."
+                ? "A carregar a mini-pauta…"
                 : "Sem mini-pauta disponível para esta seleção"}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 print:hidden">
-          <span className="flex h-9 items-center gap-2 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 shadow-sm">
-            <Calendar className="size-3.5 text-gray-400" />
-            <span>{miniPauta?.ano_letivo || options[0]?.ano_letivo || "—"}</span>
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 print:hidden">
+          <span className="flex h-10 items-center gap-2 rounded-md border bg-card px-3.5 text-[13px]">
+            <Calendar className="size-4 text-muted-foreground" />
+            {miniPauta?.ano_letivo || options[0]?.ano_letivo || "—"}
           </span>
 
-          <label className="relative">
-            <span className="sr-only">Trimestre</span>
-            <select
-              value={trimestre}
-              onChange={(event) => {
-                setTrimestre(event.target.value ? Number(event.target.value) : "");
-                setPage(1);
-              }}
-              className={selectClass}
-            >
-              <option value="">Trimestre aberto</option>
-              {TRIMESTERS.map((t) => (
-                <option key={t} value={t}>
-                  {t}.º Trimestre
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-gray-400" />
-          </label>
+          <FilterSelect
+            label="Trimestre"
+            value={trimestre ? String(trimestre) : OPEN_TRIMESTER}
+            options={[
+              { label: "Trimestre aberto", value: OPEN_TRIMESTER },
+              ...TRIMESTERS.map((t) => ({ label: `${t}.º trimestre`, value: String(t) })),
+            ]}
+            onChange={(value) => {
+              setTrimestre(value === OPEN_TRIMESTER ? "" : Number(value));
+              setPage(1);
+            }}
+          />
 
-          <label className="relative">
-            <span className="sr-only">Turma e disciplina</span>
-            <select
-              value={turmaDisciplinaId}
-              onChange={(event) => {
-                setSelectedId(event.target.value);
-                setPage(1);
-              }}
-              disabled={options.length === 0}
-              className={selectClass}
-            >
-              {options.length === 0 && <option value="">Sem turmas e disciplinas</option>}
-              {options.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.classe ? `${item.classe}.ª ` : ""}
-                  {item.turma} · {item.disciplina}
-                  {item.professor ? ` · ${item.professor}` : ""}
-                </option>
-              ))}
-            </select>
-            <ChevronDown className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 text-gray-400" />
-          </label>
+          <FilterSelect
+            label="Turma e disciplina"
+            value={turmaDisciplinaId}
+            placeholder="Sem turmas e disciplinas"
+            disabled={options.length === 0}
+            options={options.map((item) => ({
+              value: item.id,
+              label: `${item.classe ? `${item.classe}.ª ` : ""}${item.turma} · ${item.disciplina}${
+                item.professor ? ` · ${item.professor}` : ""
+              }`,
+            }))}
+            onChange={(value) => {
+              setSelectedId(value);
+              setPage(1);
+            }}
+          />
 
-          <button
-            type="button"
-            onClick={() => window.print()}
-            disabled={!miniPauta}
-            className="flex h-9 items-center gap-1.5 rounded-xl border border-gray-200 bg-white px-3 text-xs font-semibold text-gray-700 shadow-sm transition hover:bg-gray-50 disabled:opacity-50"
-          >
-            <Printer className="size-3.5 text-gray-500" />
-            <span>Imprimir</span>
+          <button type="button" onClick={() => window.print()} disabled={!miniPauta} className={buttonClass}>
+            <Printer className="size-4 text-muted-foreground" />
+            Imprimir
           </button>
 
           <button
@@ -274,88 +250,67 @@ export function MiniPautaView({
             onClick={() => void downloadPdf()}
             disabled={!miniPauta || downloading || fallback}
             title={fallback ? "O PDF depende da mini-pauta da API, que está indisponível" : undefined}
-            className="flex h-9 items-center gap-1.5 rounded-xl bg-primary px-4 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-50"
+            className={primaryButtonClass}
           >
-            <FileDown className="size-3.5" />
-            <span>{downloading ? "A gerar..." : "Exportar PDF"}</span>
+            <FileDown className="size-4" />
+            {downloading ? "A gerar…" : "Exportar PDF"}
           </button>
         </div>
       </div>
 
-{fallback && (
-        <p role="status" className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-700">
-          A mini-pauta da API está indisponível (erro no servidor). A lista abaixo vem das
-          matrículas e das notas lançadas; a MT e o resultado aparecem quando a API voltar.
+      {fallback && (
+        <p role="status" className="rounded-lg border bg-pending-soft px-4 py-3 text-[13px] text-pending">
+          A mini-pauta da API está indisponível (erro no servidor). A lista abaixo vem das matrículas e das notas
+          lançadas; a MT e o resultado aparecem quando a API voltar.
         </p>
       )}
       {(error || optionsError) && (
-        <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
+        <p role="alert" className="rounded-lg border bg-negative-soft px-4 py-3 text-[13px] text-negative">
           {error ?? optionsError}
         </p>
       )}
 
-      <div className="grid grid-cols-2 gap-4 rounded-2xl border border-gray-100 bg-white p-4 text-xs shadow-sm md:grid-cols-6">
-        {miniPauta && estado ? (
-          <>
-            {metadata.map((item) => (
-              <div key={item.label}>
-                <p className="text-[10px] font-semibold text-gray-400 uppercase">{item.label}</p>
-                <p className="mt-1 truncate font-bold text-gray-900">{item.value}</p>
-              </div>
-            ))}
-            <div>
-              <p className="text-[10px] font-semibold text-gray-400 uppercase">Estado</p>
-              <span
-                className={cn(
-                  "mt-1 inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-semibold",
-                  estado.className,
-                )}
-              >
-                <span className={cn("size-1.5 rounded-full", estado.dot)} />
-                {miniPauta.estado || "—"}
-              </span>
+      {miniPauta ? (
+        <dl className="grid grid-cols-2 gap-x-5 gap-y-4 rounded-lg border bg-card px-4 py-[18px] sm:flex sm:flex-wrap sm:items-center sm:gap-x-0 sm:gap-y-3 sm:px-6">
+          {metadata.map((item, i) => (
+            <div
+              key={item.label}
+              className={cn("flex min-w-0 flex-col gap-1 sm:flex-1 sm:pl-5 sm:whitespace-nowrap", i > 0 && "sm:border-l", i === 0 && "sm:pl-0")}
+            >
+              <dt className="text-[11px] text-muted-foreground">{item.label}</dt>
+              <dd className="truncate text-sm font-medium">{item.value}</dd>
             </div>
-          </>
-        ) : (
-          <p className="col-span-2 text-xs text-gray-400 md:col-span-6">
-            {loading
-              ? "A carregar..."
-              : options.length === 0
-                ? noOptionsMessage
-                : "Escolha outro trimestre ou turma para ver a mini-pauta."}
-          </p>
-        )}
-      </div>
-
-      <div className="space-y-4 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-        <div className="flex flex-col justify-between gap-4 border-b border-gray-100 pb-4 sm:flex-row sm:items-center">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-xs font-medium">
-            <ViewTab label="Todos" count={miniPauta?.total ?? 0} active={view === "todos"} onClick={() => changeView("todos")} />
-            <ViewTab
-              label="Positivos"
-              count={miniPauta?.positivas ?? 0}
-              active={view === "positivas"}
-              onClick={() => changeView("positivas")}
-              tone="positive"
-            />
-            <ViewTab
-              label="Negativos"
-              count={miniPauta?.negativas ?? 0}
-              active={view === "negativas"}
-              onClick={() => changeView("negativas")}
-              tone="negative"
-            />
-            <ViewTab
-              label="Pendentes"
-              count={miniPauta?.pendentes ?? 0}
-              active={view === "pendentes"}
-              onClick={() => changeView("pendentes")}
-              tone="pending"
-            />
+          ))}
+          <div className="flex flex-col gap-1 sm:border-l sm:pl-5">
+            <dt className="text-[11px] text-muted-foreground">Estado</dt>
+            <dd>
+              <StatusBadge tone={estadoTone(miniPauta.estado)}>{miniPauta.estado || "—"}</StatusBadge>
+            </dd>
           </div>
+        </dl>
+      ) : (
+        <p className="rounded-lg border bg-card px-6 py-[18px] text-[13px] text-muted-foreground">
+          {loading
+            ? "A carregar…"
+            : options.length === 0
+              ? noOptionsMessage
+              : "Escolha outro trimestre ou turma para ver a mini-pauta."}
+        </p>
+      )}
 
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-gray-400" />
+      <section className="overflow-hidden rounded-lg border bg-card">
+        <ListTabs<MiniPautaResultFilter>
+          value={view}
+          onChange={changeView}
+          tabs={[
+            { key: "todos", label: "Todos", count: miniPauta?.total ?? 0, tone: "primary" },
+            { key: "positivas", label: "Positivos", count: miniPauta?.positivas ?? 0, tone: "positive" },
+            { key: "negativas", label: "Negativos", count: miniPauta?.negativas ?? 0, tone: "negative" },
+            { key: "pendentes", label: "Pendentes", count: miniPauta?.pendentes ?? 0, tone: "pending" },
+          ]}
+        >
+          <label className="ml-auto flex h-9 w-full shrink-0 items-center gap-2 rounded-md border bg-card px-3 sm:w-56 print:hidden">
+            <Search className="size-4 shrink-0 text-muted-foreground" />
             <input
               type="search"
               value={query}
@@ -364,203 +319,124 @@ export function MiniPautaView({
                 setPage(1);
               }}
               placeholder="Pesquisar nome ou processo"
-              className="w-full rounded-xl border border-gray-200 py-1.5 pr-3 pl-9 text-xs text-gray-700 placeholder:text-gray-400 focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              className="w-full bg-transparent text-xs outline-none placeholder:text-muted-foreground"
             />
-          </div>
-        </div>
+          </label>
+        </ListTabs>
 
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-gray-100 bg-gray-50/80 text-[10px] font-bold tracking-wider text-gray-400 uppercase">
-                <th className="px-3 py-2.5">N.º</th>
-                <th className="px-3 py-2.5">Estudante</th>
-                <th className="px-3 py-2.5 text-center">Sexo</th>
+        <div className="overflow-x-auto px-4 pt-4 sm:px-6">
+          <Table className="text-[13px]">
+            <TableHeader className="[&_tr]:border-0">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className={cn(headClass, "w-12 rounded-l-md pl-4")}>N.º</TableHead>
+                <TableHead className={cn(headClass, "min-w-52 uppercase")}>Estudante</TableHead>
+                <TableHead className={cn(headClass, "w-14 text-center")}>SEXO</TableHead>
                 {[
                   ["MAC", "aval. contínua"],
                   ["PP", "prova professor"],
                   ["PT", "prova trimestre"],
                 ].map(([label, description]) => (
-                  <th key={label} className="px-3 py-2.5 text-center">
-                    <div>{label}</div>
-                    <div className="text-[8px] font-normal text-gray-400 lowercase">{description}</div>
-                  </th>
+                  <TableHead key={label} className={cn(headClass, "w-20 text-center")}>
+                    <span className="flex flex-col items-center gap-px leading-tight">
+                      <span className="font-semibold text-foreground">{label}</span>
+                      <span className="text-[10px] font-normal">{description}</span>
+                    </span>
+                  </TableHead>
                 ))}
-                <th className="px-3 py-2.5 text-center">MT</th>
-                <th className="px-3 py-2.5 text-center">Resultado</th>
-                <th className="px-3 py-2.5"></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-100 text-xs">
+                <TableHead className={cn(headClass, "w-16 text-center")}>MT</TableHead>
+                <TableHead className={cn(headClass, "w-28 text-center")}>RESULTADO</TableHead>
+                <TableHead className={cn(headClass, "w-12 rounded-r-md pr-4")}>
+                  <span className="sr-only">Lançamento</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((student) => {
                 const tone = toneOf(student.resultado);
                 return (
-                  <tr
+                  <TableRow
                     key={student.enrollment_id}
-                    className={cn("transition hover:bg-gray-50/50", tone === "pending" && "bg-amber-50/20")}
+                    className={cn("h-12", tone === "pending" && "bg-pending-soft/35")}
                   >
-                    <td className="px-3 py-3 font-semibold text-gray-400">
+                    <TableCell className="pl-4 text-xs text-muted-foreground tabular-nums">
                       {String(student.numero).padStart(2, "0")}
-                    </td>
-                    <td className="px-3 py-3">
-                      <p className="font-bold text-gray-900">{student.aluno}</p>
-                      <p className="text-[10px] text-gray-400">{student.numero_processo}</p>
-                    </td>
-                    <td className="px-3 py-3 text-center font-medium text-gray-500">
-                      {student.sexo || "—"}
-                    </td>
-                    <td className="px-3 py-3 text-center font-semibold"><GradeText value={student.mac} /></td>
-                    <td className="px-3 py-3 text-center font-semibold"><GradeText value={student.pp} /></td>
-                    <td className="px-3 py-3 text-center font-semibold"><GradeText value={student.pt} /></td>
-                    <td className="px-3 py-3 text-center font-black"><GradeText value={student.mt} /></td>
-                    <td className="px-3 py-3 text-center">
+                    </TableCell>
+                    <TableCell>
+                      <span className="flex flex-col gap-0.5">
+                        <span className="font-medium">{student.aluno}</span>
+                        <span className="text-[11px] text-muted-foreground">{student.numero_processo}</span>
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-center text-xs text-muted-foreground">{student.sexo || "—"}</TableCell>
+                    <TableCell className="text-center">
+                      <GradeText value={student.mac} />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <GradeText value={student.pp} />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <GradeText value={student.pt} />
+                    </TableCell>
+                    <TableCell className="text-center">
+                      <GradeText value={student.mt} strong />
+                    </TableCell>
+                    <TableCell className="text-center">
                       {tone ? (
-                        <ResultBadge tone={tone}>{student.resultado || "Pendente"}</ResultBadge>
+                        <StatusBadge tone={tone}>{student.resultado || "Pendente"}</StatusBadge>
                       ) : (
-                        <span className="text-gray-500">{student.resultado}</span>
+                        <span className="text-xs text-muted-foreground">{student.resultado}</span>
                       )}
-                    </td>
-                    <td className="px-3 py-3 text-right">
+                    </TableCell>
+                    <TableCell className="pr-4 text-right">
                       <Link
                         href={launchHref}
-                        className="inline-flex size-8 items-center justify-center rounded-lg text-gray-300 transition hover:bg-gray-100 hover:text-gray-600"
+                        className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
                         aria-label={`Ver lançamento de ${student.aluno}`}
                       >
                         <ChevronRight className="size-4" />
                       </Link>
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
-
-          {rows.length === 0 && (
-            <p className="py-10 text-center text-xs text-gray-400">
-              {loading ? "A carregar estudantes..." : "Nenhum estudante encontrado."}
-            </p>
-          )}
+              {rows.length === 0 && (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={9} className="h-24 text-center text-muted-foreground">
+                    {loading ? "A carregar estudantes…" : "Nenhum estudante encontrado."}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-3 border-t border-gray-100 pt-3 text-xs text-gray-400 sm:flex-row">
-          <p>
-            {firstRow}–{lastRow} de {students.length} estudantes · Negativas (abaixo de 10) a
-            vermelho · — nota em falta
+        <div className="mt-4">
+          <ListPagination
+            page={currentPage}
+            pageSize={PAGE_SIZE}
+            total={students.length}
+            noun="estudantes"
+            note="negativas (abaixo de 10) a vermelho · — nota em falta"
+            onPageChange={setPage}
+          />
+        </div>
+      </section>
+
+      <section className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-6 py-4 print:hidden">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-info-soft">
+          <Info className="size-[18px] text-info" />
+        </span>
+        <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+          <p className="text-[13px] font-semibold">Mini-pauta só de leitura</p>
+          <p className="text-xs text-muted-foreground">
+            Para alterar notas, volte ao lançamento enquanto o período estiver aberto.
           </p>
-
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              disabled={currentPage === 1}
-              onClick={() => setPage((value) => Math.max(1, value - 1))}
-              className="flex size-7 items-center justify-center rounded-lg border border-gray-200 text-gray-400 transition hover:bg-gray-50 disabled:opacity-50"
-              aria-label="Página anterior"
-            >
-              <ChevronLeft className="size-3.5" />
-            </button>
-
-            {Array.from({ length: totalPages }, (_, index) => index + 1).map((value) => (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setPage(value)}
-                className={cn(
-                  "flex size-7 items-center justify-center rounded-lg text-xs transition",
-                  value === currentPage
-                    ? "bg-accent font-bold text-primary"
-                    : "border border-gray-100 text-gray-600 hover:bg-gray-50",
-                )}
-              >
-                {value}
-              </button>
-            ))}
-
-            <button
-              type="button"
-              disabled={currentPage === totalPages}
-              onClick={() => setPage((value) => Math.min(totalPages, value + 1))}
-              className="flex size-7 items-center justify-center rounded-lg border border-gray-200 text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
-              aria-label="Página seguinte"
-            >
-              <ChevronRight className="size-3.5" />
-            </button>
-          </div>
         </div>
-      </div>
-
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm sm:flex-row print:hidden">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-gray-100 bg-gray-50 text-gray-400">
-            <Info className="size-5" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-gray-800">Mini-pauta só de leitura</p>
-            <p className="text-[11px] text-gray-400">
-              Para alterar notas, volte ao lançamento enquanto o período estiver aberto.
-            </p>
-          </div>
-        </div>
-
-        <div className="flex w-full items-center justify-end gap-2.5 sm:w-auto">
-          <Link
-            href={launchHref}
-            className="flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-primary/90"
-          >
-            <Pencil className="size-3.5" />
-            <span>Ir para lançamento</span>
-          </Link>
-        </div>
-      </div>
+        <Link href={launchHref} className={primaryButtonClass}>
+          <Pencil className="size-4" />
+          Ir para lançamento
+        </Link>
+      </section>
     </div>
-  );
-}
-
-function ViewTab({
-  label,
-  count,
-  active,
-  onClick,
-  tone = "all",
-}: {
-  label: string;
-  count: number;
-  active: boolean;
-  onClick: () => void;
-  tone?: "all" | "positive" | "negative" | "pending";
-}) {
-  const badge = {
-    all: "bg-accent text-primary",
-    positive: "bg-emerald-50 text-emerald-600",
-    negative: "bg-negative-soft text-negative",
-    pending: "bg-amber-50 text-amber-600",
-  }[tone];
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "flex items-center gap-1 pb-1 transition",
-        active ? "border-b-2 border-primary font-semibold text-primary" : "text-gray-500 hover:text-gray-700",
-      )}
-    >
-      <span>{label}</span>
-      <span className={cn("rounded-full px-1.5 py-px text-[10px] font-bold", badge)}>{count}</span>
-    </button>
-  );
-}
-
-function ResultBadge({ tone, children }: { tone: ResultTone; children: React.ReactNode }) {
-  const styles = {
-    positive: "bg-emerald-50 text-emerald-600 [&>span]:bg-emerald-500",
-    negative: "bg-negative-soft text-negative [&>span]:bg-negative",
-    pending: "bg-amber-50 text-amber-600 [&>span]:bg-amber-500",
-  }[tone];
-
-  return (
-    <span className={cn("inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold", styles)}>
-      <span className="size-1.5 rounded-full" />
-      {children}
-    </span>
   );
 }
