@@ -11,6 +11,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useBrand } from "@/lib/brand/brand-store";
 import { errorMessage } from "@/lib/notify";
 
 export type PasswordValues = {
@@ -48,6 +49,7 @@ function PasswordForm({
   onSubmit,
 }: PasswordDialogProps) {
   const id = useId();
+  const minLength = useBrand().min_password_length;
   const [values, setValues] = useState(EMPTY);
   const [visible, setVisible] = useState(false);
   const [pending, setPending] = useState(false);
@@ -61,7 +63,9 @@ function PasswordForm({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     if (askCurrent && !values.currentPassword) return setError("Indique a palavra-passe actual.");
-    if (values.newPassword.length < 8) return setError("A nova palavra-passe deve ter pelo menos 8 caracteres.");
+    if (values.newPassword.length < minLength) {
+      return setError(`A nova palavra-passe deve ter pelo menos ${minLength} caracteres.`);
+    }
     if (values.newPassword !== values.confirmPassword) return setError("As palavras-passe não coincidem.");
     setPending(true);
     try {
@@ -118,7 +122,7 @@ function PasswordForm({
             </label>
           ))}
           <p className="text-xs text-muted-foreground">
-            Use pelo menos 8 caracteres, misturando letras e números. Evite palavras-passe comuns.
+            Use pelo menos {minLength} caracteres, misturando letras e números. Evite palavras-passe comuns.
           </p>
           {error && (
             <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-xs text-red-600">

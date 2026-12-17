@@ -1,23 +1,25 @@
 "use client";
 
-import { Check, MessageCircle, Minus } from "lucide-react";
+import { Check, Lock, MessageCircle, Minus } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { StatusBadge } from "@/components/shared/status-badge";
+import { cn } from "@/lib/utils";
 import { generateAccessCode } from "@/lib/utils/access-code";
 
 import {
   ADMINS,
-  CHANNELS,
+  INACTIVITY_OPTIONS,
   OPTIONS,
   PERMISSION_ROLES,
   PERMISSIONS,
   type Permission,
+  REMINDER_OPTIONS,
   type SectionProps,
+  type SettingsFormProps,
 } from "../_lib/settings";
 import {
-  ChipGroup,
   Divider,
   Field,
   OptionRow,
@@ -93,10 +95,45 @@ export function UsersSection() {
   );
 }
 
-export function SecuritySection({ value, onChange }: SectionProps<"security">) {
-  const toNumber = (text: string, min: number, max: number) =>
-    Math.max(min, Math.min(max, Number(text.replace(/\D/g, "")) || min));
+function NumberSetting({
+  id,
+  value,
+  min,
+  max,
+  suffix,
+  onChange,
+}: {
+  id: string;
+  value: number;
+  min: number;
+  max: number;
+  suffix: string;
+  onChange: (value: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft === null) return;
+    const parsed = Number(draft.replace(/\D/g, ""));
+    onChange(Math.max(min, Math.min(max, Number.isFinite(parsed) && draft.trim() ? parsed : value)));
+    setDraft(null);
+  };
+  return (
+    <TextInput
+      id={id}
+      inputMode="numeric"
+      className="w-40"
+      suffix={suffix}
 
+      value={draft ?? value}
+      onChange={setDraft}
+      onBlur={commit}
+      onKeyDown={(event) => event.key === "Enter" && commit()}
+      title={`Entre ${min} e ${max}`}
+    />
+  );
+}
+
+export function SecuritySection({ value, onChange }: SettingsFormProps) {
   return (
     <SettingsSection
       id="seguranca"
@@ -106,57 +143,61 @@ export function SecuritySection({ value, onChange }: SectionProps<"security">) {
       <ToggleOption
         title="Verificação em dois passos para administradores"
         description="Pede um código por SMS ou email ao entrar como director"
-        checked={value.twoFactor}
-        onChange={(twoFactor) => onChange({ twoFactor })}
+        checked={false}
+        soon
       />
       <Divider />
       <OptionRow
         title="Terminar sessão por inactividade"
-        description="Sai automaticamente quando a conta fica parada"
+        description="Sai automaticamente quando a conta fica parada, mesmo com a app fechada"
         labelFor="inactividade"
       >
         <SelectInput
           id="inactividade"
           className="w-40"
-          value={value.inactivity}
-          options={OPTIONS.inactivity}
-          onChange={(inactivity) => onChange({ inactivity })}
+          value={String(value.inactivity_minutes)}
+          options={
+            INACTIVITY_OPTIONS.some((o) => o.value === String(value.inactivity_minutes))
+              ? INACTIVITY_OPTIONS
+              : [...INACTIVITY_OPTIONS, { value: String(value.inactivity_minutes), label: `${value.inactivity_minutes} minutos` }]
+          }
+          onChange={(minutes) => onChange({ inactivity_minutes: Number(minutes) })}
         />
       </OptionRow>
       <Divider />
       <OptionRow
         title="Tamanho mínimo da palavra-passe"
-        description="Com letras e números. Aplica-se a professores e administradores"
+        description="Entre 6 e 64. Vale para novas palavras-passe de professores e administradores"
         labelFor="palavra-passe-minimo"
       >
-        <TextInput
+        <NumberSetting
           id="palavra-passe-minimo"
-          inputMode="numeric"
-          className="w-40"
+          min={6}
+          max={64}
           suffix="caracteres"
-          value={value.minPassword}
-          onChange={(text) => onChange({ minPassword: toNumber(text, 6, 64) })}
+          value={value.min_password_length}
+          onChange={(min_password_length) => onChange({ min_password_length })}
         />
       </OptionRow>
       <Divider />
       <OptionRow
         title="Bloquear após tentativas falhadas"
-        description="A conta fica bloqueada 15 minutos depois de várias tentativas erradas"
+        description="A conta fica bloqueada 15 minutos. Redefinir a palavra-passe desbloqueia-a"
         labelFor="tentativas"
       >
-        <TextInput
+        <NumberSetting
           id="tentativas"
-          inputMode="numeric"
-          className="w-40"
+          min={1}
+          max={20}
           suffix="tentativas"
-          value={value.maxAttempts}
-          onChange={(text) => onChange({ maxAttempts: toNumber(text, 1, 20) })}
+          value={value.max_login_attempts}
+          onChange={(max_login_attempts) => onChange({ max_login_attempts })}
         />
       </OptionRow>
       <Divider />
       <OptionRow
         title="Encriptação de dados"
-        description="Palavras-passe, códigos de acesso e dados sensíveis são guardados e transmitidos cifrados"
+        description="Palavras-passe e códigos de acesso são guardados cifrados e a ligação usa HTTPS"
       >
         <StatusBadge tone="positive">Sempre activa</StatusBadge>
       </OptionRow>
@@ -248,20 +289,62 @@ export function CodesSection({ value, onChange }: SectionProps<"codes">) {
   );
 }
 
-export function NotificationsSection({ value, onChange }: SectionProps<"notifications">) {
+function ChannelChip({
+  label,
+  on,
+  locked,
+  soon,
+  onToggle,
+}: {
+  label: string;
+  on: boolean;
+  locked?: boolean;
+  soon?: boolean;
+  onToggle?: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      disabled={locked || soon}
+      onClick={onToggle}
+      title={locked ? "Sempre activo" : soon ? "Em breve" : undefined}
+      className={cn(
+        "flex h-[30px] items-center gap-1.5 rounded-2xl border px-3 text-xs font-medium transition-colors",
+        on ? "border-primary bg-accent text-primary" : "bg-card text-neutral hover:bg-muted",
+        soon && "cursor-not-allowed opacity-55 hover:bg-card",
+        locked && "cursor-default",
+      )}
+    >
+      {on ? <Check className="size-3.5" /> : <MessageCircle className="size-3.5" />}
+      {label}
+      {locked && <Lock aria-hidden className="size-3" />}
+      {soon && <span className="text-[10px] font-normal">· Em breve</span>}
+    </button>
+  );
+}
+
+export function NotificationsSection({ value, onChange }: SettingsFormProps) {
   return (
     <SettingsSection
       id="notificacoes"
       title="Notificações"
       description="Avisos automáticos enviados a professores e directores"
     >
-      <ChipGroup
-        label="Canais"
-        options={CHANNELS}
-        value={value.channels}
-        offIcon={MessageCircle}
-        onChange={(channels) => onChange({ channels })}
-      />
+      <div role="group" aria-label="Canais" className="flex flex-wrap items-center gap-2.5">
+        <span className="text-xs font-medium text-neutral">Canais:</span>
+        <ChannelChip label="No sistema" on locked />
+        <ChannelChip
+          label="Push (telemóvel e computador)"
+          on={value.push_notifications}
+          onToggle={() => onChange({ push_notifications: !value.push_notifications })}
+        />
+        <ChannelChip label="Email" on={false} soon />
+        <ChannelChip label="SMS" on={false} soon />
+      </div>
+      <p className="-mt-2 text-xs text-muted-foreground">
+        O push chega mesmo com a app fechada, a quem o activar no sino de notificações.
+      </p>
       <div className="flex flex-col gap-3.5">
         <OptionRow
           title="Lembrar professores antes do fim do prazo"
@@ -271,31 +354,35 @@ export function NotificationsSection({ value, onChange }: SectionProps<"notifica
           <SelectInput
             id="lembrete"
             className="w-40"
-            value={value.reminder}
-            options={OPTIONS.reminders}
-            onChange={(reminder) => onChange({ reminder })}
+            value={String(value.reminder_days)}
+            options={
+              REMINDER_OPTIONS.some((o) => o.value === String(value.reminder_days))
+                ? REMINDER_OPTIONS
+                : [...REMINDER_OPTIONS, { value: String(value.reminder_days), label: `${value.reminder_days} dias antes` }]
+            }
+            onChange={(days) => onChange({ reminder_days: Number(days) })}
           />
         </OptionRow>
         <Divider />
         <ToggleOption
           title="Avisar os directores quando uma pauta fica completa"
           description="Inclui a ligação directa para rever e publicar"
-          checked={value.pautaComplete}
-          onChange={(pautaComplete) => onChange({ pautaComplete })}
+          checked={false}
+          soon
         />
         <Divider />
         <ToggleOption
           title="Alertar alterações de notas fora do prazo"
           description="Notifica os outros directores sempre que uma nota é corrigida depois do prazo"
-          checked={value.lateChanges}
-          onChange={(lateChanges) => onChange({ lateChanges })}
+          checked={false}
+          soon
         />
         <Divider />
         <ToggleOption
           title="Resumo semanal do lançamento"
           description="Email às segundas-feiras com o progresso por disciplina e turma"
-          checked={value.weeklySummary}
-          onChange={(weeklySummary) => onChange({ weeklySummary })}
+          checked={false}
+          soon
         />
       </div>
     </SettingsSection>

@@ -7,7 +7,7 @@ import { notify } from "@/lib/notify";
 import { useLogin } from "@/hooks/auth/use-auth";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 const ROLE_HOME: Record<string, string> = {
   admin: "/dashboard",
@@ -34,6 +34,14 @@ export function LoginForm() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("motivo") !== "inactividade") return;
+    notify.info("A sessão terminou por inactividade. Inicie sessão novamente.");
+    url.searchParams.delete("motivo");
+    window.history.replaceState(null, "", url);
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

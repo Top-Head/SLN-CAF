@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { Geist_Mono, Inter, Poppins } from "next/font/google";
+import { BrandRuntime } from "@/components/shared/brand/brand-runtime";
 import { OfflineRuntime } from "@/components/shared/offline/offline-runtime";
 import { InstallAppDialog } from "@/components/shared/pwa/install-app-dialog";
 import { PullToRefresh } from "@/components/shared/pull-to-refresh";
 import { Toaster } from "@/components/ui/toaster";
+import { THEME_BOOT_SCRIPT } from "@/lib/brand/theme";
 
 import "./globals.css";
 
@@ -42,6 +44,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="pt"
       className={`${inter.variable} ${poppins.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <a
           href="#conteudo"
@@ -52,6 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <Toaster />
         <OfflineRuntime />
+        <BrandRuntime />
         <InstallAppDialog />
         <PullToRefresh />
       </body>

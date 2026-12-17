@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 
+import { logoSrc, useBrand } from "@/lib/brand/brand-store";
 import type { Pauta, PautaResult, PautaStudent } from "@/services/pautas";
 
 const ROMAN = ["", "I", "II", "III"];
@@ -73,6 +74,7 @@ const subscribe = () => () => {};
 
 export function PautaPrintSheet({ pauta }: { pauta: Pauta }) {
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const brand = useBrand();
   if (!mounted) return null;
 
   const passing = Number(pauta.scale.passing);
@@ -88,11 +90,11 @@ export function PautaPrintSheet({ pauta }: { pauta: Pauta }) {
       <style>{`@page { size: A4 landscape; margin: 6mm 5mm; }`}</style>
 
       <header className="mb-2 flex items-center gap-4 border border-black px-3 py-1.5">
-        <Image src="/logo/colegio-arvore-da-felicidade.png" alt="" width={64} height={64} className="h-16 w-16 object-contain" />
+        <Image src={logoSrc(brand)} alt="" width={64} height={64} unoptimized={Boolean(brand.logo)} className="h-16 w-16 object-contain" />
         <div className="flex-1 text-center leading-tight">
           <p className="text-[13pt] font-bold">GOVERNO DA PROVÍNCIA DE LUANDA</p>
           <p className="text-[12pt] font-bold" style={{ color: "#833C0B" }}>
-            COLÉGIO ÁRVORE DA FELICIDADE
+            {brand.institution_name.toLocaleUpperCase("pt")}
           </p>
           <p className="text-[10pt] font-bold italic">ENSINO PARTICULAR</p>
         </div>
