@@ -177,21 +177,26 @@ export function ToggleOption({
   checked,
   onChange,
   locked,
+  soon,
 }: {
   title: string;
   description: string;
   checked: boolean;
   onChange?: (checked: boolean) => void;
   locked?: boolean;
+  soon?: boolean;
 }) {
   const id = useId();
   return (
-    <OptionRow title={title} description={description} labelFor={id}>
-      {locked && (
-        <Lock aria-label="Obrigatório, não pode ser desligado" className="size-3.5 text-muted-foreground" />
-      )}
-      <ToggleSwitch id={id} checked={checked} onCheckedChange={onChange} disabled={locked} />
-    </OptionRow>
+    <div className={cn(soon && "opacity-55")}>
+      <OptionRow title={title} description={description} labelFor={id}>
+        {locked && (
+          <Lock aria-label="Obrigatório, não pode ser desligado" className="size-3.5 text-muted-foreground" />
+        )}
+        {soon && <SoonBadge />}
+        <ToggleSwitch id={id} checked={checked} onCheckedChange={onChange} disabled={locked || soon} />
+      </OptionRow>
+    </div>
   );
 }
 
@@ -231,6 +236,30 @@ export function ChipGroup({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+export function SoonBadge({ className }: { className?: string }) {
+  return (
+    <span
+      className={cn(
+        "shrink-0 rounded-sm bg-neutral-soft px-2 py-[3px] text-[11px] font-medium whitespace-nowrap text-neutral",
+        className,
+      )}
+    >
+      Em breve
+    </span>
+  );
+}
+
+export function ComingSoon({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <SoonBadge className="absolute top-6 right-6 z-10" />
+      <div inert aria-disabled className="pointer-events-none opacity-55 select-none">
+        {children}
+      </div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
   type Role,
 } from "@/constants/navigation";
 import { useClassDirection } from "@/hooks/auth/use-directed-class";
+import { logoSrc, useBrand } from "@/lib/brand/brand-store";
 import { cn } from "@/lib/utils";
 
 import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "./mobile-nav";
@@ -91,6 +92,7 @@ function SidebarContent({
   footer?: React.ReactNode;
   compact?: boolean;
 }) {
+  const brand = useBrand();
   const { isDirector } = useClassDirection();
   const navigation = getNavigation(role, { classDirector: role === "teacher" && isDirector });
   const saved = useNavGroups(role);
@@ -110,17 +112,19 @@ function SidebarContent({
       <div className="flex items-center gap-3 pr-10 lg:pr-0">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1">
           <Image
-            src="/logo/colegio-arvore-da-felicidade.png"
+            src={logoSrc(brand)}
             alt=""
             width={36}
             height={36}
+            unoptimized={Boolean(brand.logo)}
             priority={!compact}
+            className="size-9 object-contain"
           />
         </span>
-        <div className="flex flex-col gap-1">
-          <span className="text-xl font-bold text-white">SLN CAF</span>
-          <span className="text-xs text-sidebar-muted">
-            Lançamento de Notas
+        <div className="flex min-w-0 flex-col gap-1">
+          <span className="truncate text-xl font-bold text-white">{brand.system_name}</span>
+          <span className="truncate text-xs text-sidebar-muted">
+            {brand.system_subtitle}
           </span>
         </div>
       </div>
@@ -212,7 +216,7 @@ function SidebarContent({
       </div>
 
       <span className="pt-4 text-[10px] text-sidebar-muted">
-        Colégio Árvore da Felicidade
+        {brand.institution_name}
       </span>
     </>
   );

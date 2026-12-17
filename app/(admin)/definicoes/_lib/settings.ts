@@ -102,21 +102,21 @@ export const DEFAULT_SETTINGS: Settings = {
   audit: { requireReason: true, retention: "5 anos" },
 };
 
-export type SettingsSectionMeta = { id: string; label: string; icon: LucideIcon; key?: SettingsKey };
+export type SettingsSectionMeta = { id: string; label: string; icon: LucideIcon; key?: SettingsKey; soon?: boolean };
 
 export const SECTIONS: SettingsSectionMeta[] = [
   { id: "identidade", label: "Identidade da instituição", icon: Building2, key: "identity" },
   { id: "ano-lectivo", label: "Ano lectivo", icon: Calendar, key: "year" },
-  { id: "classes", label: "Classes e escalas", icon: Layers },
-  { id: "formulas", label: "Fórmulas de cálculo", icon: Sigma, key: "formulas" },
-  { id: "arredondamento", label: "Arredondamento", icon: Hash, key: "rounding" },
-  { id: "aprovacao", label: "Regras de aprovação", icon: CircleCheck, key: "approval" },
-  { id: "utilizadores", label: "Utilizadores e permissões", icon: UsersRound },
   { id: "seguranca", label: "Segurança", icon: Lock, key: "security" },
-  { id: "codigos", label: "Códigos de acesso", icon: KeyRound, key: "codes" },
   { id: "notificacoes", label: "Notificações", icon: Bell, key: "notifications" },
-  { id: "dados", label: "Dados e cópias de segurança", icon: Database, key: "data" },
-  { id: "auditoria", label: "Auditoria e versões", icon: History, key: "audit" },
+  { id: "classes", label: "Classes e escalas", icon: Layers, soon: true },
+  { id: "formulas", label: "Fórmulas de cálculo", icon: Sigma, key: "formulas", soon: true },
+  { id: "arredondamento", label: "Arredondamento", icon: Hash, key: "rounding", soon: true },
+  { id: "aprovacao", label: "Regras de aprovação", icon: CircleCheck, key: "approval", soon: true },
+  { id: "utilizadores", label: "Utilizadores e permissões", icon: UsersRound, soon: true },
+  { id: "codigos", label: "Códigos de acesso", icon: KeyRound, key: "codes", soon: true },
+  { id: "dados", label: "Dados e cópias de segurança", icon: Database, key: "data", soon: true },
+  { id: "auditoria", label: "Auditoria e versões", icon: History, key: "audit", soon: true },
 ];
 
 export const BRAND_COLORS = ["#1B7A34", "#8A5A2B", "#2666D9", "#119E07", "#CC7805", "#7C3AED", "#1C1C1C"];
@@ -140,10 +140,18 @@ export const OPTIONS = {
   auditRetention: ["1 ano", "5 anos", "10 anos"],
 };
 
-export const CHANNELS = [
-  { value: "email", label: "Email" },
-  { value: "system", label: "No sistema" },
-  { value: "sms", label: "SMS" },
+export const INACTIVITY_OPTIONS = [
+  { value: "15", label: "15 minutos" },
+  { value: "30", label: "30 minutos" },
+  { value: "60", label: "60 minutos" },
+  { value: "120", label: "2 horas" },
+  { value: "0", label: "Nunca" },
+];
+
+export const REMINDER_OPTIONS = [
+  { value: "1", label: "1 dia antes" },
+  { value: "3", label: "3 dias antes" },
+  { value: "7", label: "7 dias antes" },
 ];
 
 export const EXPORT_FORMATS = [
@@ -227,4 +235,9 @@ export const ROUNDING_EXAMPLES = [9.5, 9.4, 14.7, 12.2];
 export type SectionProps<K extends SettingsKey> = {
   value: Settings[K];
   onChange: (patch: Partial<Settings[K]>) => void;
+};
+
+export type SettingsFormProps = {
+  value: import("@/services/settings").SystemSettings;
+  onChange: (patch: import("@/services/settings").SystemSettingsPatch) => void;
 };
