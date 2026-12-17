@@ -35,3 +35,21 @@ export async function markAllNotificationsRead(accessToken?: string) {
 export async function deleteNotification(id: string, accessToken?: string) {
   await API.delete(detail(id), { accessToken });
 }
+
+export type PushConfig = { enabled: boolean; public_key: string };
+
+export async function getPushConfig(accessToken?: string) {
+  return (await API.get<PushConfig>(`${BASE}push/public-key/`, { accessToken, cache: "no-store" })).data;
+}
+
+export async function subscribePush(subscription: PushSubscriptionJSON, accessToken?: string) {
+  await API.post(`${BASE}push/subscribe/`, { endpoint: subscription.endpoint, keys: subscription.keys }, { accessToken });
+}
+
+export async function unsubscribePush(endpoint: string, accessToken?: string) {
+  await API.post(`${BASE}push/unsubscribe/`, { endpoint }, { accessToken });
+}
+
+export async function sendTestPush(accessToken?: string) {
+  await API.post(`${BASE}push/test/`, {}, { accessToken });
+}
