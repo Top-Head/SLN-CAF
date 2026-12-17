@@ -134,11 +134,14 @@ function isAccessTokenExpired(token: string): boolean {
   return exp * 1000 <= Date.now() + 30_000;
 }
 
-function shouldRefreshAccessToken(status: number, token: string): boolean {
-  if (status === 401) return true;
-  if (status === 403) return isAccessTokenExpired(token);
+const TOKEN_REJECTED = new Set(["Token expirado.", "Token inválido.", "Tipo de token inválido."]);
 
-  return false;
+function shouldRefreshAccessToken(status: number, token: string, data: unknown): boolean {
+  if (status === 401) return true;
+  if (status !== 403) return false;
+
+  const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
+  return (typeof detail === "string" && TOKEN_REJECTED.has(detail)) || isAccessTokenExpired(token);
 }
 
 const looksLikeHtml = (text: string) => /^\s*<(!doctype|html)/i.test(text);
@@ -275,7 +278,7 @@ async function send<T>(
       !isRetry &&
       config.accessToken &&
       refresher &&
-      shouldRefreshAccessToken(response.status, config.accessToken)
+      shouldRefreshAccessToken(response.status, config.accessToken, data)
     ) {
       const accessToken = await refresher();
 
