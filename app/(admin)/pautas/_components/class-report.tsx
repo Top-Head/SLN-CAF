@@ -543,38 +543,6 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                       </TableRow>
                     )}
                   </TableBody>
-                  {students.length > 0 && (
-                    <TableFooter className="bg-transparent">
-                      <TableRow className="text-xs hover:bg-transparent">
-                        <TableCell colSpan={4} className="pl-4 font-medium text-muted-foreground">
-                          Média da disciplina · positivas / negativas
-                        </TableCell>
-                        {pauta.subjects.map((s) => (
-                          <TableCell
-                            key={s.turma_disciplina_id}
-                            colSpan={showComponents.length + 1}
-                            className="px-1 text-center"
-                            title={s.professor ? `Professor: ${s.professor}` : undefined}
-                          >
-                            <span className="flex flex-col items-center gap-px">
-                              <span className={cn("font-semibold", gradeColor(num(s.media)))}>
-                                {formatGrade(num(s.media))}
-                              </span>
-                              <span className="text-[10px] text-muted-foreground">
-                                <span className="text-positive">{s.positivas}</span> /{" "}
-                                <span className="text-negative">{s.negativas}</span>
-                                {s.pendentes > 0 && <span className="text-pending"> · {s.pendentes}?</span>}
-                              </span>
-                            </span>
-                          </TableCell>
-                        ))}
-                        <TableCell className={cn("text-center font-bold", gradeColor(num(pauta.summary.media_turma)))}>
-                          {formatGrade(num(pauta.summary.media_turma))}
-                        </TableCell>
-                        <TableCell />
-                      </TableRow>
-                    </TableFooter>
-                  )}
                 </Table>
               </div>
             )}
