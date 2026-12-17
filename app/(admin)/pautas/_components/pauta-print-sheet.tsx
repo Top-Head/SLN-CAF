@@ -28,7 +28,7 @@ export function shortSubjectName(name: string) {
   return word.length <= 8 ? word : `${word.slice(0, 7)}.`;
 }
 
-function sexOf(student: PautaStudent) {
+export function sexOf(student: PautaStudent) {
   const value = (student.genero ?? "").trim().toLocaleUpperCase("pt");
   return value.startsWith("F") ? "F" : value.startsWith("M") ? "M" : "";
 }
@@ -157,7 +157,8 @@ export function PautaPrintSheet({ pauta }: { pauta: Pauta }) {
         </thead>
         <tbody>
           {pauta.students.map((student) => {
-            const media = num(student.media);
+            const raw = num(student.media);
+            const media = raw === null ? null : Math.round(raw);
             const observation = OBSERVATION[student.resultado];
             return (
               <tr key={student.enrollment_id} className="break-inside-avoid">

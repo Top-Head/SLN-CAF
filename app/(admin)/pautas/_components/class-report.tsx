@@ -27,37 +27,45 @@ import { matchesSearch } from "@/lib/utils/matches-search";
 import { compareTurmas, turmaLabel } from "@/lib/utils/turma-label";
 import { getPauta, type Pauta, type PautaResult, type PautaStudent } from "@/services/pautas";
 
-import { PautaPrintSheet } from "./pauta-print-sheet";
+import { PautaPrintSheet, sexOf, shortSubjectName } from "./pauta-print-sheet";
 
 type View = "all" | PautaResult;
 type Selection = Partial<Record<"school_year" | "school_class" | "course" | "turma" | "trimestre", string>>;
 type RowFilters = Partial<Record<"genero" | "negativa", string>>;
 
 const RESULTS: Record<PautaResult, { label: string; tone: Tone }> = {
-  APROVADO: { label: "Aprovado", tone: "positive" },
+  APROVADO: { label: "Transita", tone: "positive" },
   RECURSO: { label: "Recurso", tone: "pending" },
-  REPROVADO: { label: "Reprovado", tone: "negative" },
+  REPROVADO: { label: "Não transita", tone: "negative" },
   PENDENTE: { label: "Pendente", tone: "neutral" },
-  DESISTENTE: { label: "Desistente", tone: "info" },
+  DESISTENTE: { label: "Desistiu", tone: "info" },
 };
 
 const num = (value: string | null | undefined) => (value === null || value === undefined ? null : Number(value));
-
-function abbreviation(name: string) {
-  const words = name.split(/\s+/).filter((w) => w.length > 2);
-  const text = words.length > 1 ? words.map((w) => w[0]).join("") : name.slice(0, 3);
-  return text.toLocaleUpperCase("pt");
-}
+const rounded = (value: string | null | undefined) => {
+  const n = num(value);
+  return n === null ? null : Math.round(n);
+};
 
 function downloadCsv(pauta: Pauta, students: PautaStudent[]) {
   const cell = (value: string | number | null | undefined) => {
     const text = value === null || value === undefined ? "" : String(value).replace(".", ",");
     return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
   };
-  const header = ["N.º", "Processo", "Estudante", ...pauta.subjects.map((s) => s.nome), "Média", "Negativas", "Resultado"];
+  const header = [
+    "Nº Ord.",
+    "Nº Proc.",
+    "Sexo",
+    "Nomes",
+    ...pauta.subjects.map((s) => s.nome),
+    `MFT${pauta.trimester.numero}`,
+    "Negativas",
+    "Observação",
+  ];
   const rows = students.map((s) => [
     s.numero,
     s.numero_processo,
+    sexOf(s),
     s.nome,
     ...pauta.subjects.map((sub) => s.grades[sub.turma_disciplina_id]?.mt),
     s.media,
@@ -238,6 +246,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
   const activeCount =
     Object.values(selection).filter(Boolean).length + Object.values(rowFilters).filter(Boolean).length;
   const showComponents = detailed ? (["mac", "pp", "pt"] as const) : [];
+  const subjectColumns = Math.max(1, (pauta?.subjects.length ?? 0) * (showComponents.length + 1));
 
   return (
     <div className="flex flex-col gap-6">
@@ -340,9 +349,9 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
               onChange={setView}
               tabs={[
                 { key: "all", label: "Todos", count: filtered.length, tone: "primary" },
-                { key: "APROVADO", label: "Aprovados", count: countOf("APROVADO"), tone: "positive" },
+                { key: "APROVADO", label: "Transitam", count: countOf("APROVADO"), tone: "positive" },
                 { key: "RECURSO", label: "Recurso", count: countOf("RECURSO"), tone: "pending" },
-                { key: "REPROVADO", label: "Reprovados", count: countOf("REPROVADO"), tone: "negative" },
+                { key: "REPROVADO", label: "Não transitam", count: countOf("REPROVADO"), tone: "negative" },
                 { key: "PENDENTE", label: "Pendentes", count: countOf("PENDENTE"), tone: "neutral" },
                 ...(countOf("DESISTENTE") > 0
                   ? [{ key: "DESISTENTE" as const, label: "Desistentes", count: countOf("DESISTENTE"), tone: "info" as const }]
@@ -381,54 +390,104 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                 <Table className="text-[13px]">
                   <TableHeader className="[&_tr]:border-0">
                     <TableRow className="hover:bg-transparent">
-                      <TableHead className="h-11 w-11 rounded-l-md bg-table-head pl-4 text-[11px] font-medium text-muted-foreground">
-                        N.º
+                      <TableHead
+                        colSpan={3}
+                        className="h-9 rounded-tl-md border-b border-background bg-table-head pl-4 text-[11px] font-medium text-muted-foreground uppercase"
+                      >
+                        <span className="font-semibold text-foreground">{pauta.turma.classe}.ª</span> classe
                       </TableHead>
-                      <TableHead className="min-w-52 bg-table-head text-[11px] font-medium text-muted-foreground uppercase">
-                        Estudante
+                      <TableHead
+                        colSpan={subjectColumns + 1}
+                        className="h-9 border-x border-b border-background bg-table-head text-center text-[11px] font-medium text-muted-foreground uppercase"
+                      >
+                        Turma:{" "}
+                        <span className="font-semibold text-foreground">
+                          {pauta.turma.classe}.ª {pauta.turma.nome}
+                        </span>
                       </TableHead>
+                      <TableHead
+                        colSpan={2}
+                        className="h-9 rounded-tr-md border-b border-background bg-table-head pr-4 text-right text-[11px] font-medium text-muted-foreground uppercase"
+                      >
+                        Curso: <span className="font-semibold text-foreground">{pauta.turma.curso}</span>
+                      </TableHead>
+                    </TableRow>
+                    <TableRow className="hover:bg-transparent">
+                      <TableHead
+                        rowSpan={2}
+                        className="w-12 rounded-bl-md bg-table-head pl-4 text-[11px] font-medium text-muted-foreground"
+                      >
+                        Nº ORD.
+                      </TableHead>
+                      <TableHead rowSpan={2} className="w-16 bg-table-head text-[11px] font-medium text-muted-foreground">
+                        Nº PROC.
+                      </TableHead>
+                      <TableHead
+                        rowSpan={2}
+                        className="w-12 bg-table-head text-center text-[11px] font-medium text-muted-foreground"
+                      >
+                        SEXO
+                      </TableHead>
+                      <TableHead
+                        rowSpan={2}
+                        className="min-w-56 border-r border-background bg-table-head text-[11px] font-medium text-muted-foreground"
+                      >
+                        NOMES
+                      </TableHead>
+                      <TableHead
+                        colSpan={subjectColumns}
+                        className="h-8 border-b border-background bg-table-head text-center text-[11px] font-medium tracking-wide text-muted-foreground"
+                      >
+                        DISCIPLINAS
+                      </TableHead>
+                      <TableHead
+                        rowSpan={2}
+                        className="w-16 border-l border-background bg-table-head text-center text-[11px] font-medium text-muted-foreground"
+                      >
+                        MFT{pauta.trimester.numero}
+                      </TableHead>
+                      <TableHead
+                        rowSpan={2}
+                        className="w-32 rounded-br-md bg-table-head pr-4 text-center text-[11px] font-medium text-muted-foreground"
+                      >
+                        OBSERVAÇÃO
+                      </TableHead>
+                    </TableRow>
+                    <TableRow className="hover:bg-transparent">
                       {pauta.subjects.map((s) => (
                         <TableHead
                           key={s.turma_disciplina_id}
                           colSpan={showComponents.length + 1}
-                          className="bg-table-head px-1 text-center"
+                          className="h-10 bg-table-head px-1 text-center"
                         >
                           <span className="flex flex-col items-center gap-px leading-tight">
                             <abbr title={s.nome} className="text-[11px] font-semibold text-foreground no-underline">
-                              {abbreviation(s.nome)}
+                              {shortSubjectName(s.nome)}
                             </abbr>
-                            <span className="max-w-24 truncate text-[10px] font-normal text-muted-foreground">
-                              {detailed ? "MAC · PP · PT · MT" : s.nome}
-                            </span>
+                            {detailed && (
+                              <span className="text-[10px] font-normal text-muted-foreground">MAC · PP · PT · MT</span>
+                            )}
                           </span>
                         </TableHead>
                       ))}
-                      <TableHead className="w-16 bg-table-head text-center text-[11px] font-medium text-muted-foreground">
-                        MÉDIA
-                      </TableHead>
-                      <TableHead className="w-12 bg-table-head text-center text-[11px] font-medium text-muted-foreground">
-                        NEG.
-                      </TableHead>
-                      <TableHead className="w-28 rounded-r-md bg-table-head pr-4 text-center text-[11px] font-medium text-muted-foreground">
-                        RESULTADO
-                      </TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {visible.map((student) => (
                       <TableRow
                         key={student.enrollment_id}
-                        className={cn("h-12", student.resultado === "PENDENTE" && "bg-pending-soft/35")}
+                        className={cn("h-11", student.resultado === "PENDENTE" && "bg-pending-soft/35")}
                       >
-                        <TableCell className="pl-4 text-xs text-muted-foreground">
+                        <TableCell className="pl-4 text-xs text-muted-foreground tabular-nums">
                           {String(student.numero).padStart(2, "0")}
                         </TableCell>
-                        <TableCell>
-                          <span className="flex flex-col gap-0.5">
-                            <span className="font-medium">{student.nome}</span>
-                            <span className="text-[11px] text-muted-foreground">{student.numero_processo}</span>
-                          </span>
+                        <TableCell className="text-xs text-muted-foreground tabular-nums">
+                          {student.numero_processo}
                         </TableCell>
+                        <TableCell className="text-center text-xs text-muted-foreground">
+                          {sexOf(student) || "—"}
+                        </TableCell>
+                        <TableCell className="font-medium">{student.nome}</TableCell>
                         {pauta.subjects.map((s) => {
                           const grade = student.grades[s.turma_disciplina_id];
                           const mt = num(grade?.mt);
@@ -454,15 +513,20 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                             </TableCell>,
                           ];
                         })}
-                        <TableCell className={cn("text-center font-bold", gradeColor(num(student.media)))}>
-                          {formatGrade(num(student.media))}
+                        <TableCell
+                          title={student.media === null ? undefined : `Média: ${formatGrade(num(student.media))}`}
+                          className={cn("text-center font-bold", gradeColor(rounded(student.media)))}
+                        >
+                          {formatGrade(rounded(student.media), 0)}
                         </TableCell>
                         <TableCell
-                          className={cn("text-center", student.negativas > 0 ? "text-negative" : "text-muted-foreground")}
+                          className="pr-4 text-center"
+                          title={
+                            student.negativas > 0
+                              ? `${student.negativas} ${student.negativas === 1 ? "negativa" : "negativas"}`
+                              : undefined
+                          }
                         >
-                          {student.negativas}
-                        </TableCell>
-                        <TableCell className="pr-4 text-center">
                           <StatusBadge tone={RESULTS[student.resultado].tone}>
                             {RESULTS[student.resultado].label}
                           </StatusBadge>
@@ -471,10 +535,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                     ))}
                     {visible.length === 0 && (
                       <TableRow className="hover:bg-transparent">
-                        <TableCell
-                          colSpan={pauta.subjects.length * (showComponents.length + 1) + 5}
-                          className="h-24 text-center text-muted-foreground"
-                        >
+                        <TableCell colSpan={subjectColumns + 6} className="h-24 text-center text-muted-foreground">
                           {students.length === 0
                             ? "Esta turma não tem estudantes com matrícula ativa."
                             : "Nenhum estudante corresponde aos filtros."}
@@ -485,7 +546,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                   {students.length > 0 && (
                     <TableFooter className="bg-transparent">
                       <TableRow className="text-xs hover:bg-transparent">
-                        <TableCell colSpan={2} className="pl-4 font-medium text-muted-foreground">
+                        <TableCell colSpan={4} className="pl-4 font-medium text-muted-foreground">
                           Média da disciplina · positivas / negativas
                         </TableCell>
                         {pauta.subjects.map((s) => (
@@ -510,7 +571,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                         <TableCell className={cn("text-center font-bold", gradeColor(num(pauta.summary.media_turma)))}>
                           {formatGrade(num(pauta.summary.media_turma))}
                         </TableCell>
-                        <TableCell colSpan={2} />
+                        <TableCell />
                       </TableRow>
                     </TableFooter>
                   )}
@@ -518,10 +579,10 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
               </div>
             )}
             <p className="px-6 py-4 text-xs text-muted-foreground">
-              MT = média trimestral de {pauta.required_components.join(", ")}, arredondada pela escala (
+              MFT = média final do trimestre · MT = média trimestral de {pauta.required_components.join(", ")}, arredondada pela escala (
               {formatGrade(num(pauta.scale.min), 0)}–{formatGrade(num(pauta.scale.max), 0)}). Abaixo de{" "}
               {formatGrade(passing, 0)} a vermelho · — nota em falta. O resultado segue as regras da{" "}
-              {pauta.turma.classe}.ª classe. Desistente: sem nenhuma nota no trimestre.
+              {pauta.turma.classe}.ª classe. Desistiu: sem nenhuma nota no trimestre.
             </p>
           </section>
 
