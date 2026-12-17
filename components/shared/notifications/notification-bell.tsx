@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { notify } from "@/lib/notify";
+import { playNotificationSound, unlockNotificationSound } from "@/lib/pwa/notification-sound";
+import { enablePush, syncPush } from "@/lib/pwa/push";
 import { cn } from "@/lib/utils";
 import {
   getNotifications,
@@ -20,6 +22,8 @@ import {
   type AppNotification,
   type NotificationLevel,
 } from "@/services/notifications";
+
+import { PushToggle } from "./push-toggle";
 
 const REFRESH_MS = 60_000;
 
@@ -55,10 +59,11 @@ export function NotificationBell() {
     try {
       const data = await getNotifications(currentAccessToken());
       if (seen.current) {
-        const fresh = data.results.find(
-          (n) => !n.read && !seen.current!.has(n.id) && (n.level === "danger" || n.level === "warning"),
-        );
-        if (fresh) notify.info(fresh.title);
+        const fresh = data.results.find((n) => !n.read && !seen.current!.has(n.id));
+        if (fresh) {
+          playNotificationSound();
+          notify.info(fresh.title);
+        }
       }
       seen.current = new Set(data.results.map((n) => n.id));
       setState({ items: data.results, unread: data.unread_count, now: Date.now(), loaded: true });
@@ -71,11 +76,22 @@ export function NotificationBell() {
     const first = window.setTimeout(() => void load(), 0);
     const timer = window.setInterval(() => void load(), REFRESH_MS);
     const onFocus = () => void load();
+    const onMessage = (event: MessageEvent) => {
+      if (event.data?.type === "notification") void load();
+      if (event.data?.type === "push-resubscribe" && Notification.permission === "granted") {
+        void enablePush(currentAccessToken()).catch(() => undefined);
+      }
+    };
     window.addEventListener("focus", onFocus);
+    window.addEventListener("pointerdown", unlockNotificationSound, { once: true });
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    void syncPush(currentAccessToken()).catch(() => undefined);
     return () => {
       window.clearTimeout(first);
       window.clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      window.removeEventListener("pointerdown", unlockNotificationSound);
+      navigator.serviceWorker?.removeEventListener("message", onMessage);
     };
   }, [load]);
 
@@ -184,6 +200,7 @@ export function NotificationBell() {
             })
           )}
         </div>
+        <PushToggle />
       </DropdownMenuContent>
     </DropdownMenu>
   );

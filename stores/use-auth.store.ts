@@ -9,6 +9,7 @@ import {
   logout as logoutRequest,
   refresh as refreshRequest,
 } from "@/services/auth";
+import { forgetPushOnServer } from "@/lib/pwa/push";
 import { ApiError, setAccessTokenRefresher } from "@/services/data";
 import type {
   AuthState,
@@ -194,6 +195,7 @@ async function logout() {
   const refreshToken = state.refreshToken;
 
   try {
+    if (state.accessToken) await forgetPushOnServer(state.accessToken);
     if (refreshToken) await logoutRequest(refreshToken);
   } finally {
     clearSession();

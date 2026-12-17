@@ -171,3 +171,65 @@ self.addEventListener("fetch", (event) => {
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") self.skipWaiting();
 });
+
+const PUSH_ICON = "/icons/pwa/icon-192.png";
+
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { title: event.data ? event.data.text() : "" };
+  }
+  const title = data.title || "SLN CAF";
+  const url = data.url || "/";
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const focused = windows.find((client) => client.focused && client.visibilityState === "visible");
+      if (focused) {
+        focused.postMessage({ type: "notification", notification: data });
+        return;
+      }
+      await self.registration.showNotification(title, {
+        body: data.body || "",
+        icon: PUSH_ICON,
+        badge: PUSH_ICON,
+        tag: data.tag || data.id,
+        renotify: true,
+        silent: false,
+        requireInteraction: data.level === "danger",
+        vibrate: [200, 100, 200],
+        timestamp: Date.now(),
+        data: { url, id: data.id },
+      });
+    })(),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const target = new URL(event.notification.data?.url || "/", self.location.origin).href;
+
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+      const existing = windows.find((client) => new URL(client.url).origin === self.location.origin);
+      if (existing) {
+        await existing.focus();
+        if ("navigate" in existing) await existing.navigate(target).catch(() => undefined);
+        return;
+      }
+      await self.clients.openWindow(target);
+    })(),
+  );
+});
+
+self.addEventListener("pushsubscriptionchange", (event) => {
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((windows) => windows.forEach((client) => client.postMessage({ type: "push-resubscribe" }))),
+  );
+});
