@@ -16,3 +16,8 @@ export function decodeJwtClaims(
     return null;
   }
 }
+
+export function isTokenExpired(token: string): boolean {
+  const exp = decodeJwtClaims(token)?.exp;
+  return typeof exp !== "number" || exp * 1000 <= Date.now() + 30_000;
+}

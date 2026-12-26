@@ -20,6 +20,11 @@ const ROLE_HOME: Record<string, string> = {
   diretor_de_turma: "/teacher/dashboard",
 };
 
+const SESSION_ENDED: Record<string, string> = {
+  inactividade: "A sessão terminou por inactividade. Inicie sessão novamente.",
+  expirada: "A sua sessão expirou. Inicie sessão novamente.",
+};
+
 function getHomePath(role?: string) {
   if (!role) return "/dashboard";
 
@@ -37,8 +42,9 @@ export function LoginForm() {
 
   useEffect(() => {
     const url = new URL(window.location.href);
-    if (url.searchParams.get("motivo") !== "inactividade") return;
-    notify.info("A sessão terminou por inactividade. Inicie sessão novamente.");
+    const message = SESSION_ENDED[url.searchParams.get("motivo") ?? ""];
+    if (!message) return;
+    notify.info(message);
     url.searchParams.delete("motivo");
     window.history.replaceState(null, "", url);
   }, []);

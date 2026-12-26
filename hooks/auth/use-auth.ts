@@ -4,7 +4,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import {
   confirmPassword,
-  register,
   registerTeacher,
   requestPasswordReset,
 } from "@/services/auth";
@@ -12,7 +11,6 @@ import type {
   ConfirmPasswordPayload,
   LoginPayload,
   PasswordResetPayload,
-  RegisterPayload,
 } from "@/services/auth";
 import type { CreateTeacherPayload } from "@/services/teachers";
 import { authStore, useAuthState } from "@/stores/use-auth.store";
@@ -102,15 +100,6 @@ export function useRequestPasswordReset() {
   >(requestPasswordReset);
 
   return { requestPasswordReset: run, isPending, error, resetError };
-}
-
-export function useRegister() {
-  const { run, isPending, error, resetError } = useAsyncAction<
-    [RegisterPayload],
-    void
-  >(register);
-
-  return { register: run, isPending, error, resetError };
 }
 
 export function useRegisterTeacher() {

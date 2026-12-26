@@ -20,12 +20,11 @@ import { cn } from "@/lib/utils";
 import { matchesSearch } from "@/lib/utils/matches-search";
 
 import {
-  ACADEMIC_YEARS,
   STATUS_LABEL,
   TRIMESTERS,
   type ClassStatus,
   type TeacherClass,
-} from "../_lib/mock-data";
+} from "../_lib/classes";
 
 type View = "all" | ClassStatus;
 
@@ -169,13 +168,13 @@ function ClassCard({ item }: { item: TeacherClass }) {
 
 export function MyClasses({
   classes,
-  years = ACADEMIC_YEARS,
+  years,
   trimesters = TRIMESTERS,
   initialTrimester,
   status,
 }: {
   classes: TeacherClass[];
-  years?: string[];
+  years: string[];
   trimesters?: string[];
   initialTrimester?: string;
   status?: string | null;

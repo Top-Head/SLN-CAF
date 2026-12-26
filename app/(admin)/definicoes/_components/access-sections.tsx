@@ -1,7 +1,6 @@
 "use client";
 
 import { Check, Lock, MessageCircle, Minus } from "lucide-react";
-import Link from "next/link";
 import { useState } from "react";
 
 import { StatusBadge } from "@/components/shared/status-badge";
@@ -9,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { generateAccessCode } from "@/lib/utils/access-code";
 
 import {
-  ADMINS,
   INACTIVITY_OPTIONS,
   OPTIONS,
   PERMISSION_ROLES,
@@ -24,7 +22,6 @@ import {
   Field,
   OptionRow,
   SelectInput,
-  SettingsGroupLabel,
   SettingsSection,
   SettingsTable,
   TextInput,
@@ -49,28 +46,6 @@ export function UsersSection() {
       title="Utilizadores e permissões"
       description="Cada perfil só acede às funções e aos dados que lhe cabem"
     >
-      <div className="flex flex-col gap-2.5">
-        <div className="flex items-center gap-4">
-          <SettingsGroupLabel>Administradores · Directores</SettingsGroupLabel>
-          <Link href="/professores" className="ml-auto text-[13px] font-medium text-primary hover:underline">
-            Gerir professores
-          </Link>
-        </div>
-        <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {ADMINS.map((admin) => (
-            <li key={admin.email} className="flex items-center gap-2.5 rounded-lg border px-3 py-2.5">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent text-xs font-semibold text-primary">
-                {admin.initials}
-              </span>
-              <span className="flex min-w-0 flex-col gap-0.5">
-                <span className="truncate text-[13px] font-medium">{admin.name}</span>
-                <span className="truncate text-[11px] text-muted-foreground">{admin.email}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
-
       <SettingsTable
         columns={[
           { label: "Permissão" },

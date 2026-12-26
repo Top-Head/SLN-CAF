@@ -2,7 +2,6 @@
 
 import { LogOut } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -38,12 +37,14 @@ export function SignOutCard() {
           Sai da sua conta neste dispositivo. Vai precisar de iniciar sessão novamente.
         </p>
       </div>
-      <Link
-        href="/login"
-        className="flex h-[34px] items-center rounded-md border bg-card px-3.5 text-[13px] font-medium transition-colors hover:bg-muted"
+      <button
+        type="button"
+        disabled
+        title="Em breve"
+        className="flex h-[34px] cursor-not-allowed items-center rounded-md border bg-card px-3.5 text-[13px] font-medium opacity-50"
       >
-        Terminar em todos os dispositivos
-      </Link>
+        Terminar em todos os dispositivos · Em breve
+      </button>
       <button
         type="button"
         onClick={() => void handleSignOut()}

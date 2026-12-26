@@ -1,4 +1,4 @@
-import { decodeJwtClaims } from "./auth/jwt";
+import { isTokenExpired } from "./auth/jwt";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
 
@@ -125,15 +125,6 @@ function parseBody(text: string): unknown {
   }
 }
 
-function isAccessTokenExpired(token: string): boolean {
-  const claims = decodeJwtClaims(token);
-  const exp = claims?.exp;
-
-  if (typeof exp !== "number") return true;
-
-  return exp * 1000 <= Date.now() + 30_000;
-}
-
 const TOKEN_REJECTED = new Set(["Token expirado.", "Token inválido.", "Tipo de token inválido."]);
 
 function shouldRefreshAccessToken(status: number, token: string, data: unknown): boolean {
@@ -141,7 +132,7 @@ function shouldRefreshAccessToken(status: number, token: string, data: unknown):
   if (status !== 403) return false;
 
   const detail = data && typeof data === "object" ? (data as { detail?: unknown }).detail : undefined;
-  return (typeof detail === "string" && TOKEN_REJECTED.has(detail)) || isAccessTokenExpired(token);
+  return (typeof detail === "string" && TOKEN_REJECTED.has(detail)) || isTokenExpired(token);
 }
 
 const looksLikeHtml = (text: string) => /^\s*<(!doctype|html)/i.test(text);
