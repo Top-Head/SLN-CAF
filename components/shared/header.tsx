@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { MOBILE_NAV_ID, mobileNav, useMobileNavOpen } from "@/components/shared/mobile-nav";
 import { NotificationBell } from "@/components/shared/notifications/notification-bell";
 import { SyncStatusIndicator } from "@/components/shared/offline/sync-status-indicator";
+import { TourButton } from "@/components/shared/tour/tour-button";
 import { getPageTitle, roleFromPath, type Role } from "@/constants/navigation";
 import { useAuth } from "@/hooks/auth/use-auth";
 import { getInitials } from "@/lib/utils/get-initials";
@@ -29,12 +30,14 @@ export function Header({ role }: HeaderProps) {
         <h1 className="truncate font-sans text-lg font-bold sm:text-xl lg:text-2xl">{title}</h1>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2 sm:gap-4 lg:gap-6">
+      <div className="flex shrink-0 items-center gap-0.5 sm:gap-4 lg:gap-6">
         <SyncStatusIndicator />
 
         <NotificationBell />
 
-        <div className="flex items-center gap-3">
+        <TourButton role={inferredRole} />
+
+        <div data-tour="conta" className="flex items-center gap-3">
           <div
             aria-hidden
             className="flex size-9 items-center justify-center rounded-full border-2 border-gray-100 text-sm font-semibold text-muted-foreground lg:size-9.5 lg:text-[16px]"
@@ -58,6 +61,7 @@ function MenuButton() {
   const open = useMobileNavOpen();
   return (
     <button
+      data-tour="menu-movel"
       type="button"
       onClick={mobileNav.toggle}
       aria-label="Abrir menu de navegação"

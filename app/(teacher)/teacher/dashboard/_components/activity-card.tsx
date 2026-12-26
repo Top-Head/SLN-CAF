@@ -22,7 +22,7 @@ export function ActivityCard({
   emptyMessage?: string;
 }) {
   return (
-    <div className="space-y-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+    <div data-tour="atividade" className="space-y-4 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <h3 className="text-sm font-bold text-gray-900">Actividade recente</h3>
 
       <div className="space-y-3">

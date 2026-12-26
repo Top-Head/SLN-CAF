@@ -44,7 +44,7 @@ export function SystemStatusCard({ overview, today, busy, onEditDates, onToggleB
   ];
 
   return (
-    <section className="flex flex-col gap-5 rounded-[10px] border bg-card px-6 py-[22px]">
+    <section data-tour="prazo-geral" className="flex flex-col gap-5 rounded-[10px] border bg-card px-6 py-[22px]">
       <div className="flex flex-wrap items-center gap-4">
         <span
           className={cn(

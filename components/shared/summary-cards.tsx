@@ -26,7 +26,7 @@ export function SummaryCards({ stats, className }: SummaryCardsProps) {
 
 export function StatsCards({ stats, className }: SummaryCardsProps) {
   return (
-    <div className={cn("grid grid-cols-2 gap-2 sm:gap-1.5 xl:grid-cols-4", className)}>
+    <div data-tour="resumo" className={cn("grid grid-cols-2 gap-2 sm:gap-1.5 xl:grid-cols-4", className)}>
       {stats.map(({ label, value, icon: Icon, avatar, tone = "primary", iconSize = 18, hint }) => (
         <div
           key={label}

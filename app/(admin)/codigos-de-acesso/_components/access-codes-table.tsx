@@ -83,7 +83,7 @@ export function AccessCodesTable({
   const rows = paginate(filtered, page, PAGE_SIZE);
 
   return (
-    <section className="overflow-hidden rounded-lg border bg-card">
+    <section data-tour="codigos" className="overflow-hidden rounded-lg border bg-card">
       <ListTabs
         value={view}
         onChange={(next) => {

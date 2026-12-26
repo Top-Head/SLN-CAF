@@ -56,6 +56,7 @@ function Table({
   return (
     <div
       data-slot="table-container"
+      data-tour="tabela"
       className={cn("relative w-full overflow-x-auto", stack && "table-stack")}
     >
       <table

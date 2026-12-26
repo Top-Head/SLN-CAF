@@ -50,7 +50,7 @@ export function PerformanceTable({
         : "bg-primary";
 
   return (
-    <section className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6">
+    <section data-tour="desempenho" className="flex flex-col gap-4 rounded-lg border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="font-sans text-[15px] font-semibold">{title}</h2>

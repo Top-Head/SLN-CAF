@@ -180,6 +180,7 @@ export function AccessCodesWorkspace() {
           }}
         />
         <button
+          data-tour="codigos-exportar"
           type="button"
           onClick={() => {
             if (!turma) return;
@@ -193,6 +194,7 @@ export function AccessCodesWorkspace() {
           Exportar lista
         </button>
         <button
+          data-tour="codigos-gerar"
           type="button"
           onClick={() => void generateForTurma()}
           disabled={!turma || pending !== null}

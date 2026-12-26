@@ -28,6 +28,7 @@ export function ListTabs<T extends string>({
   return (
     <div className="flex min-h-[60px] flex-wrap items-center gap-x-6 gap-y-2 border-b px-4 sm:flex-nowrap sm:px-6">
       <div
+        data-tour="estados"
         role="tablist"
         onKeyDown={(event) => moveTabFocus(event, tabs.map((t) => t.key), value, onChange)}
         className="flex h-[60px] max-w-full snap-x gap-6 overflow-x-auto scrollbar-none"

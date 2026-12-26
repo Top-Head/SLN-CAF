@@ -104,11 +104,12 @@ export function TurmaStudentsManager() {
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => setImportOpen(true)} className={buttonClass}>
+            <button data-tour="importar" type="button" onClick={() => setImportOpen(true)} className={buttonClass}>
               <FileSpreadsheet className="size-4 text-primary" />
               Importar lista nominal
             </button>
             <button
+              data-tour="adicionar"
               type="button"
               onClick={() => setAddOpen(true)}
               disabled={!turma}
@@ -120,7 +121,7 @@ export function TurmaStudentsManager() {
           </div>
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div data-tour="turma-escolha" className="grid gap-3 sm:grid-cols-3">
           <FilterSelect
             label="Ano letivo"
             icon={CalendarDays}

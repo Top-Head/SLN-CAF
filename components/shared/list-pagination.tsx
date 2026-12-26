@@ -37,7 +37,7 @@ export function ListPagination({
   );
 
   return (
-    <div className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-2 sm:px-6">
+    <div data-tour="paginacao" className="flex min-h-[52px] flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-2 sm:px-6">
       <p className="text-xs text-muted-foreground" aria-live="polite">
         {first}–{last} de {total.toLocaleString("pt-PT")} {noun}
         {note && ` · ${note}`}

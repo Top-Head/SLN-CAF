@@ -77,7 +77,7 @@ export function PeriodsTable({ periods, rows, blocked, today, busy, extensionDay
   const visible = paginate(filtered, currentPage, PAGE_SIZE);
 
   return (
-    <section className="overflow-hidden rounded-lg border bg-card">
+    <section data-tour="prazos" className="overflow-hidden rounded-lg border bg-card">
       <ListTabs
         value={view}
         onChange={(next) => {

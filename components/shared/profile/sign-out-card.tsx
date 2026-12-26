@@ -27,7 +27,7 @@ export function SignOutCard() {
   }
 
   return (
-    <section className="flex flex-wrap items-center gap-3.5 rounded-lg border bg-card px-6 py-4">
+    <section data-tour="perfil-sair" className="flex flex-wrap items-center gap-3.5 rounded-lg border bg-card px-6 py-4">
       <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-accent">
         <LogOut className="size-[18px] text-primary" />
       </span>

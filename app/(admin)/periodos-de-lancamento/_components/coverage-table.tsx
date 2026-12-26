@@ -139,7 +139,7 @@ export function CoverageTable({
   }
 
   return (
-    <section className="flex flex-col gap-4">
+    <section data-tour="cobertura" className="flex flex-col gap-4">
       <ListHeader
         title="Situação por turma e disciplina"
         count={filtered.length}

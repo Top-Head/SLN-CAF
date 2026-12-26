@@ -26,6 +26,7 @@ export function PageTabs({
   return (
     <div className="flex flex-col gap-6">
       <div
+        data-tour="separadores"
         role="tablist"
         aria-label={label}
         onKeyDown={(event) => moveTabFocus(event, tabs.map((t) => t.key), active.key, setTab)}

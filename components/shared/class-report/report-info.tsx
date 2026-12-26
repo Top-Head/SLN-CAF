@@ -37,7 +37,7 @@ export function ReportInfo({
   ];
 
   return (
-    <dl className="flex flex-wrap items-center gap-y-3 rounded-lg border bg-card px-6 py-[18px]">
+    <dl data-tour="pauta-dados" className="flex flex-wrap items-center gap-y-3 rounded-lg border bg-card px-6 py-[18px]">
       {items.map(({ label, value, className: itemClass }, i) => (
         <div
           key={label}

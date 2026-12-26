@@ -16,7 +16,7 @@ type Phase = "idle" | "pulling" | "ready" | "refreshing";
 function blockedByScroll(target: EventTarget | null) {
   let node = target instanceof Element ? target : null;
   while (node && node !== document.body) {
-    if (node.closest("[role=dialog], [data-radix-popper-content-wrapper], [data-no-pull-refresh]")) return true;
+    if (node.closest("[role=dialog], [data-radix-popper-content-wrapper], [data-no-pull-refresh], .driver-overlay")) return true;
     const style = getComputedStyle(node);
     if (/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight && node.scrollTop > 0) {
       return true;

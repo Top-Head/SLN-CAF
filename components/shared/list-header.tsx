@@ -35,6 +35,7 @@ export function ListHeader({
       <div className="flex flex-wrap items-center gap-2 sm:gap-4">
         {onExport && (
           <button
+            data-tour="exportar"
             type="button"
             onClick={onExport}
             className="flex h-10 items-center gap-2 rounded-md border border-catalog-border bg-card px-4 text-[13px] text-catalog-text transition-colors hover:bg-muted sm:-mr-2"
@@ -46,6 +47,7 @@ export function ListHeader({
         {actions}
         {onFilter && (
         <button
+          data-tour="filtrar"
           type="button"
           onClick={onFilter}
           aria-expanded={filterOpen}
@@ -66,6 +68,7 @@ export function ListHeader({
         )}
         {onAdd && (
         <button
+          data-tour="adicionar"
           type="button"
           onClick={onAdd}
           className="flex h-10 flex-1 items-center justify-center gap-1.5 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 sm:flex-none sm:px-3 sm:text-xs"

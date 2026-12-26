@@ -129,6 +129,7 @@ export function NotificationBell() {
     >
       <DropdownMenuTrigger asChild>
         <button
+          data-tour="notificacoes"
           type="button"
           aria-label={unread > 0 ? `Notificações (${unread} por ler)` : "Notificações"}
           className="relative flex size-10 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground data-[state=open]:bg-muted"

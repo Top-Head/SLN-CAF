@@ -74,7 +74,7 @@ export function PerformanceChart({
 
   return (
     <div className="flex flex-col gap-4">
-      <section className="rounded-lg border bg-card px-4 pt-[22px] pb-6 sm:px-8">
+      <section data-tour="grafico" className="rounded-lg border bg-card px-4 pt-[22px] pb-6 sm:px-8">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 flex-col gap-0.5">
             <h2 className="font-sans text-sm font-semibold">

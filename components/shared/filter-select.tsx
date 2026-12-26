@@ -41,6 +41,7 @@ export function FilterSelect({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-tour={`filtro:${label}`}
         aria-label={label}
         disabled={disabled}
         className="flex h-10 shrink-0 items-center gap-2 rounded-md border bg-card pr-3 pl-3.5 text-[13px] text-foreground transition-colors hover:bg-muted data-[state=open]:bg-muted disabled:opacity-50"

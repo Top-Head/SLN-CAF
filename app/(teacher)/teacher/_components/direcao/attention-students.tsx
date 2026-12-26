@@ -6,7 +6,7 @@ export type AttentionStudent = { name: string; subjects: string[] };
 
 export function AttentionStudents({ rule, students }: { rule: string; students: AttentionStudent[] }) {
   return (
-    <section className="flex flex-col rounded-lg border bg-card px-5 pt-[18px] pb-2.5">
+    <section data-tour="direcao-atencao" className="flex flex-col rounded-lg border bg-card px-5 pt-[18px] pb-2.5">
       <div className="flex items-center gap-2 pb-1.5">
         <TriangleAlert className="size-4 shrink-0 text-pending" />
         <div className="flex flex-col gap-0.5">

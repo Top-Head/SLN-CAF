@@ -48,7 +48,7 @@ function ClassCard({ item }: { item: TeacherClass }) {
         : "Editar notas";
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border bg-card p-5 shadow-sm transition-colors hover:border-neutral/40">
+    <article data-tour="turma-cartao" className="flex flex-col justify-between rounded-xl border bg-card p-5 shadow-sm transition-colors hover:border-neutral/40">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="flex min-w-0 gap-3">
@@ -261,6 +261,7 @@ export function MyClasses({
             <div className="relative min-w-0 basis-full sm:w-64 sm:flex-none sm:basis-auto">
               <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
               <input
+                data-tour="turmas-pesquisa"
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -273,6 +274,7 @@ export function MyClasses({
         </div>
 
         <div
+          data-tour="estados"
           role="tablist"
           aria-label="Filtrar turmas por estado"
           className="flex items-center gap-6 overflow-x-auto border-b text-xs font-medium"

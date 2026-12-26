@@ -270,6 +270,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                 Atualizar
               </button>
               <button
+                data-tour="pauta-imprimir"
                 type="button"
                 onClick={() => window.print()}
                 disabled={!pauta}
@@ -279,6 +280,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
                 Imprimir / PDF
               </button>
               <button
+                data-tour="pauta-excel"
                 type="button"
                 onClick={() => pauta && downloadCsv(pauta, visible)}
                 disabled={!pauta}
@@ -359,7 +361,7 @@ export function ClassReport({ turmas: allowed }: ClassReportProps = {}) {
               ]}
             >
               <div className="ml-auto flex shrink-0 items-center gap-3 print:hidden">
-                <label className="flex items-center gap-2 text-xs text-muted-foreground">
+                <label data-tour="pauta-componentes" className="flex items-center gap-2 text-xs text-muted-foreground">
                   <input
                     type="checkbox"
                     checked={detailed}

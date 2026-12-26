@@ -23,7 +23,7 @@ export function WelcomeBanner({
   classesHref = "/teacher/turmas",
 }: WelcomeBannerProps) {
   return (
-    <section className="relative isolate min-h-[181px] overflow-hidden rounded-xl bg-primary px-6 py-6 text-white sm:px-8 sm:py-7">
+    <section data-tour="boas-vindas" className="relative isolate min-h-[181px] overflow-hidden rounded-xl bg-primary px-6 py-6 text-white sm:px-8 sm:py-7">
       <div
         aria-hidden
         className="pointer-events-none absolute right-11 top-15.5 -z-10 h-62.5 w-62.5 rounded-full bg-leaf"
