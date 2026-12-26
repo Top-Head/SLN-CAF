@@ -39,7 +39,7 @@ function SecurityItem({
 
 export function SecurityCard({ onChangePassword }: { onChangePassword: () => void }) {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border bg-card p-6">
+    <section data-tour="perfil-seguranca" className="flex flex-col gap-4 rounded-lg border bg-card p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-sans text-[15px] font-semibold">Segurança</h2>
         <p className="text-xs text-muted-foreground">Proteja o acesso à sua conta</p>

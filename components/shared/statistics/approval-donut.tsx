@@ -33,7 +33,7 @@ export function ApprovalDonut({
   ];
 
   return (
-    <section className="flex flex-col gap-5 rounded-lg border bg-card p-6">
+    <section data-tour="grafico-aprovacao" className="flex flex-col gap-5 rounded-lg border bg-card p-6">
       <div className="flex flex-col gap-1">
         <h2 className="font-sans text-[15px] font-semibold">Taxa de aprovação</h2>
         <p className="text-xs text-muted-foreground">

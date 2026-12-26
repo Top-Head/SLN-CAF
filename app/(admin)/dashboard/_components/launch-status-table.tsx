@@ -130,7 +130,7 @@ export function LaunchStatusTable({
     : null;
 
   return (
-    <section className="overflow-hidden rounded-lg border bg-card">
+    <section data-tour="lancamentos" className="overflow-hidden rounded-lg border bg-card">
       <ListTabs tabs={tabs} value={tab} onChange={resetPage(setTab)}>
         <Link
           href="/lancamento-de-notas"

@@ -271,7 +271,7 @@ export function AcademicFlow() {
         />
       </div>
 
-      <section className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-4 py-4 sm:px-6">
+      <section data-tour="fluxo-progresso" className="flex flex-wrap items-center gap-4 rounded-lg border bg-card px-4 py-4 sm:px-6">
         <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col gap-1">
           <span className="text-sm font-semibold">
             {done} de {tracked} etapas da plataforma com dados
@@ -296,7 +296,7 @@ export function AcademicFlow() {
       </section>
 
       {phases.map((phase) => (
-        <section key={phase.title} className="flex flex-col gap-3">
+        <section data-tour="fluxo-fase" key={phase.title} className="flex flex-col gap-3">
           <h2 className="font-sans text-[15px] font-semibold">{phase.title}</h2>
           <ol className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
             {phase.steps.map((step) => (
@@ -322,7 +322,7 @@ function StepCard({ step }: { step: Step }) {
   const style = STATE_STYLES[step.state];
 
   return (
-    <li className="flex flex-col gap-3 rounded-lg border bg-card p-4">
+    <li data-tour="fluxo-etapa" className="flex flex-col gap-3 rounded-lg border bg-card p-4">
       <div className="flex items-start gap-3">
         <span
           className={cn(

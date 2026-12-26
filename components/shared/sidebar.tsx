@@ -109,7 +109,7 @@ function SidebarContent({
 
   return (
     <>
-      <div className="flex items-center gap-3 pr-10 lg:pr-0">
+      <div data-tour="marca" className="flex items-center gap-3 pr-10 lg:pr-0">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-lg bg-white p-1">
           <Image
             src={logoSrc(brand)}
@@ -138,7 +138,7 @@ function SidebarContent({
           const id = `nav-${compact ? "m" : "d"}-${group.label}`;
           const hasActive = group.label === activeGroup;
           return (
-            <div key={group.label} className="flex flex-col">
+            <div key={group.label} data-tour={`menu:${group.label}`} className="flex flex-col">
               <button
                 type="button"
                 id={`${id}-toggle`}

@@ -20,7 +20,7 @@ export function ClassHighlight({
   average,
 }: ClassHighlightProps) {
   return (
-    <section className="relative isolate flex flex-wrap items-center gap-6 overflow-hidden rounded-[10px] bg-primary px-5 py-6 text-white sm:px-8 sm:py-[26px]">
+    <section data-tour="direcao-destaque" className="relative isolate flex flex-wrap items-center gap-6 overflow-hidden rounded-[10px] bg-primary px-5 py-6 text-white sm:px-8 sm:py-[26px]">
       <span
         aria-hidden
         className="absolute -right-24 -bottom-36 -z-10 size-[260px] rounded-full bg-leaf sm:top-[70px] sm:right-auto sm:bottom-auto sm:left-[73%]"

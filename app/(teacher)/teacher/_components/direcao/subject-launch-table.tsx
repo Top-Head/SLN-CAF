@@ -26,7 +26,7 @@ export function SubjectLaunchTable({
   passing: number;
 }) {
   return (
-    <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
+    <section data-tour="direcao-disciplinas" className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-lg border bg-card">
       <div className="flex items-center justify-between gap-4 px-5 pt-[18px] pb-3.5">
         <div className="flex flex-col gap-[3px]">
           <h2 className="font-sans text-[15px] font-semibold text-foreground">

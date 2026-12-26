@@ -39,6 +39,8 @@ function subscribe(listener: () => void) {
 }
 
 export const navGroups = {
+  snapshot: (role: string) => read(role),
+  restore: (role: string, state: GroupState) => write(role, state),
   set(role: string, label: string, open: boolean) {
     const current = read(role);
     if (current[label] === open) return;

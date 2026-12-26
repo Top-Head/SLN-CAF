@@ -28,6 +28,7 @@ export function SettingsNav() {
 
   return (
     <nav
+      data-tour="definicoes-menu"
       aria-label="Secções das definições"
       className="sticky top-24 hidden w-[220px] shrink-0 self-start rounded-lg border bg-card p-2 lg:block"
     >

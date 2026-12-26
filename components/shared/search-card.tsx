@@ -19,6 +19,7 @@ export function SearchCard({
 
   return (
     <form
+      data-tour="pesquisa"
       role="search"
       onSubmit={(event) => {
         event.preventDefault();

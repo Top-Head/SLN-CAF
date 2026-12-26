@@ -42,7 +42,7 @@ export function StatisticsFilters({
   const trimesterLabel = trimesters.find((o) => o.value === trimester)?.label;
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div data-tour="estatisticas-filtros" className="flex flex-wrap items-center gap-3">
       <PageContext
         title="Visão geral"
         subtitle={trimesterLabel ? `Ano lectivo ${yearLabel} · ${trimesterLabel.toLowerCase()}` : `Ano lectivo ${yearLabel}`}

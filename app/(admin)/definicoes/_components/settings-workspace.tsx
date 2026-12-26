@@ -119,6 +119,7 @@ export function SettingsWorkspace() {
   const saveButton = (
     <button
       type="button"
+      data-tour="definicoes-guardar"
       onClick={save}
       disabled={!changed.length || saving}
       className="flex h-[38px] items-center gap-2 rounded-md bg-primary px-3.5 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
@@ -135,7 +136,7 @@ export function SettingsWorkspace() {
           title="Definições do sistema"
           subtitle={`Instituição, calendário, acessos e notificações · ${formatSaved(saved)}`}
         />
-        <button type="button" onClick={resetDefaults} className={outlineButton}>
+        <button data-tour="definicoes-repor" type="button" onClick={resetDefaults} className={outlineButton}>
           <RotateCcw className="size-4 text-neutral" />
           Repor padrão
         </button>

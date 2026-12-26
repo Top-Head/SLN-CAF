@@ -55,7 +55,7 @@ export function LaunchStatusCard() {
   const daysLeft = end ? daysBetween(today, parse(end)) : null;
 
   return (
-    <div className="flex w-full flex-col gap-2.5 rounded-lg border border-[#333] bg-[#262626] p-3.5">
+    <div data-tour="estado-lancamento" className="flex w-full flex-col gap-2.5 rounded-lg border border-[#333] bg-[#262626] p-3.5">
       <p className="flex items-center gap-2 text-xs font-semibold text-white">
         <span className={cn("size-2 rounded-full", open ? "bg-[#22c55e]" : "bg-[#6b6b6b]")} />
         {open ? "Lançamento aberto" : overview.trimester.lancamento_bloqueado ? "Lançamento bloqueado" : "Lançamento encerrado"}

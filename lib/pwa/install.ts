@@ -96,12 +96,14 @@ export function startInstallWatcher() {
 }
 
 function maybeOpenFirstTime() {
+  if (document.body.classList.contains("driver-active")) return;
   if (!state.ready || state.installed || state.modalOpen || hasSeen()) return;
   if (state.platform === "unsupported" && !state.canPrompt) return;
   update({ modalOpen: true });
 }
 
 export const installApp = {
+  openFirstTime: maybeOpenFirstTime,
   open() {
     if (!state.installed) update({ modalOpen: true });
   },

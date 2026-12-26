@@ -33,7 +33,7 @@ export function MiniPautasCard({
   const columnCount = showPrazo ? 7 : 6;
 
   return (
-    <div className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-800 shadow-sm">
+    <div data-tour="mini-pautas" className="w-full overflow-hidden rounded-2xl border border-gray-100 bg-white text-gray-800 shadow-sm">
       <div className="flex items-center justify-between gap-4 px-6 pt-6">
         <div>
           <h3 className="text-base font-bold text-gray-900">As minhas mini-pautas</h3>

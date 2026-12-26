@@ -7,7 +7,7 @@ import { ValidateCodeForm } from "@/components/shared/report-card/validate-code-
 
 export function ValidateCodeCard() {
   return (
-    <section className="flex flex-col gap-4 rounded-lg border bg-card px-6 py-5">
+    <section data-tour="codigos-validar" className="flex flex-col gap-4 rounded-lg border bg-card px-6 py-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="font-sans text-sm font-semibold">Validar um código</h2>

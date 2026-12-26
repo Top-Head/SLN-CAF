@@ -36,6 +36,7 @@ export function RowActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
+        data-tour="acoes-linha"
         aria-label={`Acções de ${label}`}
         className={cn(
           "flex size-10 items-center justify-center rounded-md border bg-card text-neutral transition-colors hover:bg-muted data-[state=open]:bg-muted sm:size-8",

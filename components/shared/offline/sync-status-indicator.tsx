@@ -83,6 +83,7 @@ export function SyncStatusIndicator() {
   return (
     <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
+        data-tour="sincronizacao"
         aria-label={`Estado da sincronização: ${label}`}
         className={cn(
           "flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-colors",

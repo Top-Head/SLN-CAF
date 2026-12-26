@@ -291,6 +291,7 @@ export function PeriodsWorkspace() {
           Atualizar
         </button>
         <button
+          data-tour="prazo-individual"
           type="button"
           onClick={() => newPeriodFor()}
           disabled={!overview || busy || overview.trimester.status === "FECHADO"}

@@ -240,12 +240,13 @@ export function MiniPautaView({
             }}
           />
 
-          <button type="button" onClick={() => window.print()} disabled={!miniPauta} className={buttonClass}>
+          <button data-tour="mini-pauta-imprimir" type="button" onClick={() => window.print()} disabled={!miniPauta} className={buttonClass}>
             <Printer className="size-4 text-muted-foreground" />
             Imprimir
           </button>
 
           <button
+            data-tour="mini-pauta-pdf"
             type="button"
             onClick={() => void downloadPdf()}
             disabled={!miniPauta || downloading || fallback}
@@ -271,7 +272,7 @@ export function MiniPautaView({
       )}
 
       {miniPauta ? (
-        <dl className="grid grid-cols-2 gap-x-5 gap-y-4 rounded-lg border bg-card px-4 py-[18px] sm:flex sm:flex-wrap sm:items-center sm:gap-x-0 sm:gap-y-3 sm:px-6">
+        <dl data-tour="mini-pauta-dados" className="grid grid-cols-2 gap-x-5 gap-y-4 rounded-lg border bg-card px-4 py-[18px] sm:flex sm:flex-wrap sm:items-center sm:gap-x-0 sm:gap-y-3 sm:px-6">
           {metadata.map((item, i) => (
             <div
               key={item.label}

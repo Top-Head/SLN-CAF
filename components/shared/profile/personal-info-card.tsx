@@ -18,7 +18,7 @@ export function PersonalInfoCard({
   );
 
   return (
-    <section className="flex flex-col gap-5 rounded-lg border bg-card p-6">
+    <section data-tour="perfil-dados" className="flex flex-col gap-5 rounded-lg border bg-card p-6">
       <div className="flex items-start gap-3">
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <h2 className="font-sans text-[15px] font-semibold">Informações pessoais</h2>

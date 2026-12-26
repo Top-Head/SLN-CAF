@@ -281,7 +281,7 @@ export function GradeSheet({
   return (
     <div className="flex flex-col gap-6 max-sm:pb-20">
       {toolbar}
-      <section className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:px-6">
+      <section data-tour="folha-escolha" className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-4 sm:flex-row sm:flex-wrap sm:items-end sm:px-6">
         <label className="relative flex min-w-0 flex-1 flex-col gap-2 sm:min-w-[240px]">
           <span className="text-xs font-medium text-[#1e1e1e]">Turma e disciplina</span>
           <select
@@ -319,7 +319,7 @@ export function GradeSheet({
           <ChevronDown className="pointer-events-none absolute right-2.5 bottom-3 size-4 text-muted-foreground" />
         </label>
 
-        <div className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
+        <div data-tour="folha-guardar" className="fixed inset-x-0 bottom-0 z-20 flex gap-2 border-t bg-card/95 px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-4px_12px_rgb(0_0_0/0.06)] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none">
           <button
             type="button"
             onClick={() => setEdits({})}
@@ -375,7 +375,7 @@ export function GradeSheet({
         </p>
       )}
 
-      <section className="overflow-hidden rounded-lg border bg-card">
+      <section data-tour="folha-notas" className="overflow-hidden rounded-lg border bg-card">
         <header className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <div>
             <h2 className="font-sans text-[15px] font-semibold">
@@ -394,7 +394,7 @@ export function GradeSheet({
           )}
         </header>
         <div className="flex flex-col gap-3 border-t px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex gap-1 rounded-md bg-muted p-1 text-[13px]" role="tablist" aria-label="Estudantes a mostrar">
+          <div data-tour="folha-vista" className="flex gap-1 rounded-md bg-muted p-1 text-[13px]" role="tablist" aria-label="Estudantes a mostrar">
             {([
               ["all", `Todos (${allStudents.length})`],
               ["pending", `Com notas em falta (${pendingCount})`],

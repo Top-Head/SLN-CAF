@@ -113,7 +113,7 @@ export function StudentResults({ canDecide = false }: { canDecide?: boolean }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <section className="flex flex-wrap items-end gap-3 rounded-lg border bg-card px-6 py-4">
+      <section data-tour="resultados-escolha" className="flex flex-wrap items-end gap-3 rounded-lg border bg-card px-6 py-4">
         <Picker
           label="Turma"
           icon={<School className="size-4" />}

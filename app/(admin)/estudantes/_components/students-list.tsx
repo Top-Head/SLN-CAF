@@ -183,6 +183,7 @@ export function StudentsList() {
         filterCount={activeFilters}
         actions={
           <button
+            data-tour="importar"
             type="button"
             onClick={() => setImportOpen(true)}
             className="flex h-10 items-center gap-2 rounded-md border-2 border-[#e0e0e0] px-4 text-sm font-medium text-[#6b6b6b] transition-colors hover:bg-muted"

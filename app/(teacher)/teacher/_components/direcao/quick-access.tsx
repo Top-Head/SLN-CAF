@@ -18,7 +18,7 @@ const LINKS: { href: string; title: string; description: string; icon: LucideIco
 
 export function QuickAccess() {
   return (
-    <section className="flex flex-col gap-2.5 rounded-lg border bg-card px-5 py-[18px]">
+    <section data-tour="direcao-atalhos" className="flex flex-col gap-2.5 rounded-lg border bg-card px-5 py-[18px]">
       <h2 className="font-sans text-[15px] font-semibold text-foreground">Acesso rápido</h2>
       {LINKS.map(({ href, title, description, icon: Icon }) => (
         <Link

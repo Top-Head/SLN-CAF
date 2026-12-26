@@ -71,6 +71,7 @@ export function ClassStatistics() {
                 onChange={setSubject}
               />
               <button
+                data-tour="direcao-relatorio"
                 type="button"
                 onClick={() => window.print()}
                 className="flex h-10 items-center gap-2 rounded-md bg-primary px-4 text-[13px] font-medium text-primary-foreground transition-colors hover:bg-primary/90"

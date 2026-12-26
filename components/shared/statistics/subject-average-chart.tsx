@@ -36,7 +36,7 @@ export function SubjectAverageChart({
   const narrow = useMediaQuery("(max-width: 639px)") || data.length > 8;
 
   return (
-    <section className="flex flex-col gap-5 rounded-lg border bg-card p-4 sm:p-6">
+    <section data-tour="grafico-medias" className="flex flex-col gap-5 rounded-lg border bg-card p-4 sm:p-6">
       <div className="flex flex-wrap items-start gap-4">
         <div className="flex min-w-[min(100%,16rem)] flex-1 flex-col gap-1">
           <h2 className="font-sans text-[15px] font-semibold">Média por disciplina</h2>

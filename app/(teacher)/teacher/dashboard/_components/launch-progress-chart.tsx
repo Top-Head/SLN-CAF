@@ -45,7 +45,7 @@ export function LaunchProgressChart({
   const data = [{ lancadas: launched, emFalta: empty ? 1 : missing }];
 
   return (
-    <section className="w-full rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
+    <section data-tour="progresso" className="w-full rounded-2xl border border-gray-100 bg-white p-5 shadow-sm">
       <div>
         <h3 className="text-sm font-bold text-gray-900">
           Progresso do lançamento
