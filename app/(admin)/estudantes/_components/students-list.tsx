@@ -30,7 +30,7 @@ type DialogMode = "create" | "edit" | "view";
 
 type Filters = Pick<
   StudentListParams,
-  "genero" | "school_year" | "school_class" | "turma" | "enrollment"
+  "genero" | "school_year" | "school_class" | "turma"
 >;
 
 const PAGE_SIZE = 10;
@@ -111,15 +111,6 @@ export function StudentsList() {
         key: "turma" as const,
         label: "Turma",
         options: [{ label: "Todas as turmas", value: ALL }, ...turmaOptions],
-      },
-      {
-        key: "enrollment" as const,
-        label: "Matrícula",
-        options: [
-          { label: "Com e sem matrícula", value: ALL },
-          { label: "Com matrícula ativa", value: "with" },
-          { label: "Sem matrícula ativa", value: "without" },
-        ],
       },
     ];
   }, [years.items, classes.items, turmas.items, filters.school_year, filters.school_class]);

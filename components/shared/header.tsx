@@ -8,27 +8,16 @@ import { NotificationBell } from "@/components/shared/notifications/notification
 import { SyncStatusIndicator } from "@/components/shared/offline/sync-status-indicator";
 import { getPageTitle, roleFromPath, type Role } from "@/constants/navigation";
 import { useAuth } from "@/hooks/auth/use-auth";
-import type { User } from "@/types/user.types";
+import { getInitials } from "@/lib/utils/get-initials";
 
 type HeaderProps = {
-  user: User;
   role?: Role;
 };
 
-function getInitials(name: string) {
-  const parts = name.trim().split(/\s+/);
-  return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : ""))
-    .toUpperCase();
-}
-
-export function Header({ user: fallbackUser, role }: HeaderProps) {
+export function Header({ role }: HeaderProps) {
   const { user: sessionUser } = useAuth();
-  const user: User = sessionUser
-    ? {
-        name: sessionUser.name ?? sessionUser.nome ?? sessionUser.email,
-        email: sessionUser.email,
-      }
-    : fallbackUser;
+  const email = sessionUser?.email ?? "";
+  const user = { name: sessionUser?.name || sessionUser?.nome || sessionUser?.username || email, email };
   const pathname = usePathname();
   const inferredRole: Role = role ?? roleFromPath(pathname);
   const title = getPageTitle(pathname, inferredRole);

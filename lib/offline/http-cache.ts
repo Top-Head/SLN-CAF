@@ -5,7 +5,7 @@ import { setResponseCache } from "@/services/data";
 import { isReplicatedPath } from "./resources";
 import { getDb } from "./session";
 
-const NEVER_CACHE = [/^\/api\/auth\/(login|logout|refresh|register|password-reset|confirm-password)/];
+const NEVER_CACHE = [/^\/api\/auth\/(login|logout|refresh|password-reset|confirm-password)/];
 
 const MAX_ENTRIES = 300;
 

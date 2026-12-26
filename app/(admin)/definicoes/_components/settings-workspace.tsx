@@ -176,7 +176,7 @@ export function SettingsWorkspace() {
             <AuditSection value={DEFAULT_SETTINGS.audit} onChange={noop} />
           </ComingSoon>
           <ComingSoon>
-            <DangerZone year={DEFAULT_SETTINGS.year.active} onFactoryReset={noop} />
+            <DangerZone onFactoryReset={noop} />
           </ComingSoon>
 
           {changed.length > 0 && (

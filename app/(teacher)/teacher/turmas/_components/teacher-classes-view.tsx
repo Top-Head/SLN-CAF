@@ -13,7 +13,7 @@ import {
   trimesterLabel,
   turmaSuffix,
 } from "../../_lib/teacher-api";
-import { TRIMESTERS, type TeacherClass } from "../_lib/mock-data";
+import { TRIMESTERS, type TeacherClass } from "../_lib/classes";
 import { MyClasses } from "./my-classes";
 
 export function TeacherClassesView() {

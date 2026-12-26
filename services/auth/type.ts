@@ -14,12 +14,6 @@ export type LoginPayload = {
   remember?: boolean;
 };
 
-export type RegisterPayload = {
-  username: string;
-  email: string;
-  password: string;
-};
-
 export type AuthSession = {
   access: string;
   refresh: string;
@@ -49,10 +43,13 @@ export type ConfirmPasswordPayload = {
 
 export type AuthStatus = "authenticated" | "unauthenticated";
 
+export type SessionEnd = "logout" | "expired";
+
 export type AuthState = {
   user: AuthUser | null;
   accessToken: string | null;
   refreshToken: string | null;
   status: AuthStatus;
   hydrated: boolean;
+  endedBy: SessionEnd | null;
 };

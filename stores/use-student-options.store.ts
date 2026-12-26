@@ -16,7 +16,7 @@ type EnrollmentFacts = {
   status: EnrollmentStatus;
 };
 
-const ENROLLMENT_KEYS = ["school_year", "school_class", "turma", "enrollment"] as const;
+const ENROLLMENT_KEYS = ["school_year", "school_class", "turma"] as const;
 
 let index: Map<string, EnrollmentFacts[]> | null = null;
 let indexStarted = false;
@@ -66,21 +66,13 @@ function matchesFilters(student: Student, params: StudentListParams) {
   if (!needsEnrollmentIndex(params)) return true;
 
   const enrollments = index?.get(student.id) ?? [];
-  if (params.school_year || params.school_class || params.turma) {
-    const match = enrollments.some(
-      (e) =>
-        e.status !== "ANULADA" &&
-        (!params.school_year || e.school_year === params.school_year) &&
-        (!params.school_class || e.school_class === params.school_class) &&
-        (!params.turma || e.turma === params.turma),
-    );
-    if (!match) return false;
-  }
-  if (params.enrollment) {
-    const active = enrollments.some((e) => e.status === "ATIVA");
-    if (active !== (params.enrollment === "with")) return false;
-  }
-  return true;
+  return enrollments.some(
+    (e) =>
+      e.status !== "ANULADA" &&
+      (!params.school_year || e.school_year === params.school_year) &&
+      (!params.school_class || e.school_class === params.school_class) &&
+      (!params.turma || e.turma === params.turma),
+  );
 }
 
 export const studentOptionsStore = createResourceStore<Student, StudentListParams>({

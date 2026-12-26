@@ -17,22 +17,9 @@ import {
 export type RoundingRule = "half-up" | "down" | "up";
 
 export type Settings = {
-  identity: {
-    logo: string | null;
-    systemName: string;
-    systemSubtitle: string;
-    institution: string;
-    acronym: string;
-    email: string;
-    phone: string;
-    address: string;
-    color: string;
-  };
-  year: { active: string; trimester: string };
   formulas: { mfdWeight: number; examWeight: number };
   rounding: { rule: RoundingRule; scope: string; showRaw: boolean };
   approval: { allowAppeal: boolean };
-  security: { twoFactor: boolean; inactivity: string; minPassword: number; maxAttempts: number };
   codes: {
     format: string;
     charset: string;
@@ -40,13 +27,6 @@ export type Settings = {
     regenerateInvalidates: boolean;
     sameCode: boolean;
     allowPdf: boolean;
-  };
-  notifications: {
-    channels: string[];
-    reminder: string;
-    pautaComplete: boolean;
-    lateChanges: boolean;
-    weeklySummary: boolean;
   };
   data: {
     formats: string[];
@@ -61,22 +41,9 @@ export type Settings = {
 export type SettingsKey = keyof Settings;
 
 export const DEFAULT_SETTINGS: Settings = {
-  identity: {
-    logo: null,
-    systemName: "SLN CAF",
-    systemSubtitle: "Lançamento de Notas",
-    institution: "Colégio Árvore da Felicidade",
-    acronym: "CAF",
-    email: "secretaria@arvoredafelicidade.ao",
-    phone: "+244 923 000 111",
-    address: "Rua da Missão, n.º 45 · Talatona, Luanda",
-    color: "#1B7A34",
-  },
-  year: { active: "2026/2027", trimester: "1.º trimestre" },
   formulas: { mfdWeight: 40, examWeight: 60 },
   rounding: { rule: "half-up", scope: "Todas as médias calculadas (MT, MFD, MF)", showRaw: false },
   approval: { allowAppeal: true },
-  security: { twoFactor: true, inactivity: "30 minutos", minPassword: 8, maxAttempts: 5 },
   codes: {
     format: "XXXX-XXXX · 8 caracteres",
     charset: "Maiúsculas e números, sem 0, O, 1 e I",
@@ -84,13 +51,6 @@ export const DEFAULT_SETTINGS: Settings = {
     regenerateInvalidates: true,
     sameCode: true,
     allowPdf: true,
-  },
-  notifications: {
-    channels: ["email", "system"],
-    reminder: "3 dias antes",
-    pautaComplete: true,
-    lateChanges: true,
-    weeklySummary: false,
   },
   data: {
     formats: ["pdf", "xlsx"],
@@ -105,10 +65,10 @@ export const DEFAULT_SETTINGS: Settings = {
 export type SettingsSectionMeta = { id: string; label: string; icon: LucideIcon; key?: SettingsKey; soon?: boolean };
 
 export const SECTIONS: SettingsSectionMeta[] = [
-  { id: "identidade", label: "Identidade da instituição", icon: Building2, key: "identity" },
-  { id: "ano-lectivo", label: "Ano lectivo", icon: Calendar, key: "year" },
-  { id: "seguranca", label: "Segurança", icon: Lock, key: "security" },
-  { id: "notificacoes", label: "Notificações", icon: Bell, key: "notifications" },
+  { id: "identidade", label: "Identidade da instituição", icon: Building2 },
+  { id: "ano-lectivo", label: "Ano lectivo", icon: Calendar },
+  { id: "seguranca", label: "Segurança", icon: Lock },
+  { id: "notificacoes", label: "Notificações", icon: Bell },
   { id: "classes", label: "Classes e escalas", icon: Layers, soon: true },
   { id: "formulas", label: "Fórmulas de cálculo", icon: Sigma, key: "formulas", soon: true },
   { id: "arredondamento", label: "Arredondamento", icon: Hash, key: "rounding", soon: true },
@@ -122,19 +82,15 @@ export const SECTIONS: SettingsSectionMeta[] = [
 export const BRAND_COLORS = ["#1B7A34", "#8A5A2B", "#2666D9", "#119E07", "#CC7805", "#7C3AED", "#1C1C1C"];
 
 export const OPTIONS = {
-  years: ["2026/2027", "2025/2026"],
-  trimesters: ["1.º trimestre", "2.º trimestre", "3.º trimestre"],
   roundingRules: [
     { value: "half-up", label: "Meio para cima — décimas ≥ 0,5 sobem" },
     { value: "down", label: "Sempre para baixo — corta as décimas" },
     { value: "up", label: "Sempre para cima — qualquer décima sobe" },
   ] as { value: RoundingRule; label: string }[],
   roundingScopes: ["Todas as médias calculadas (MT, MFD, MF)", "Só a média final (MF)"],
-  inactivity: ["15 minutos", "30 minutos", "60 minutos", "Nunca"],
   codeFormats: ["XXXX-XXXX · 8 caracteres", "XXX-XXX · 6 caracteres"],
   codeCharsets: ["Maiúsculas e números, sem 0, O, 1 e I", "Só números"],
   codeValidity: ["Até ao fim do trimestre", "Até ao fim do ano lectivo", "30 dias"],
-  reminders: ["1 dia antes", "3 dias antes", "7 dias antes"],
   backupFrequency: ["Diária às 02:00", "Semanal ao domingo", "Mensal"],
   backupRetention: ["7 dias", "30 dias", "90 dias"],
   auditRetention: ["1 ano", "5 anos", "10 anos"],
@@ -159,12 +115,6 @@ export const EXPORT_FORMATS = [
   { value: "xlsx", label: "Excel (.xlsx)" },
   { value: "csv", label: "CSV" },
 ];
-
-export const TRIMESTER_DATES = [
-  { name: "1.º trimestre", start: "15/09/2026", end: "12/12/2026", status: "current" },
-  { name: "2.º trimestre", start: "05/01/2027", end: "27/03/2027", status: "upcoming" },
-  { name: "3.º trimestre", start: "12/04/2027", end: "18/06/2027", status: "upcoming" },
-] as const;
 
 export const GRADE_SCALES = [
   { grades: "1.ª – 5.ª", type: "Ensino primário", scale: "0 – 10", pass: 5, exam: false },
@@ -201,12 +151,6 @@ export const APPROVAL_RULES = [
   { grades: "10.ª", rule: "Aprova com, no máximo, duas negativas", maxNegatives: "2", appeal: "Com 2 negativas", confirmed: true },
   { grades: "11.ª", rule: "Negativa da 10.ª que fica positiva transita; se repetir, exame especial na 12.ª decidido pelo subdirector", maxNegatives: "—", appeal: "Exame especial", confirmed: false },
   { grades: "12.ª", rule: "Transita para a 13.ª com no máximo uma negativa, apenas em Projecto Tecnológico", maxNegatives: "1", appeal: "—", confirmed: true },
-];
-
-export const ADMINS = [
-  { name: "Otávio", email: "otavio@arvoredafelicidade.ao", initials: "OT" },
-  { name: "Edilson Capa (você)", email: "edilsoncapo@gmail.com", initials: "EC" },
-  { name: "Paulo", email: "paulo@arvoredafelicidade.ao", initials: "PA" },
 ];
 
 export type Permission = boolean | string;

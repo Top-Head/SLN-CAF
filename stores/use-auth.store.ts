@@ -10,6 +10,7 @@ import {
   refresh as refreshRequest,
 } from "@/services/auth";
 import { forgetPushOnServer } from "@/lib/pwa/push";
+import { isTokenExpired } from "@/services/auth/jwt";
 import { ApiError, setAccessTokenRefresher } from "@/services/data";
 import type {
   AuthState,
@@ -17,6 +18,7 @@ import type {
   AuthUser,
   LoginPayload,
   RefreshResult,
+  SessionEnd,
 } from "@/services/auth";
 
 const STORAGE_KEY = "sln-caf.auth";
@@ -31,6 +33,7 @@ const INITIAL_STATE: AuthState = {
   refreshToken: null,
   status: "unauthenticated",
   hydrated: false,
+  endedBy: null,
 };
 
 type PersistedSession = Pick<
@@ -83,16 +86,22 @@ function readPersistedSession(): PersistedSession | null {
   }
 }
 
+function currentStorage() {
+  return storageKind === "local" ? window.localStorage : window.sessionStorage;
+}
+
 function persist() {
   if (typeof window === "undefined") return;
 
-  window.localStorage.removeItem(STORAGE_KEY);
-  window.sessionStorage.removeItem(STORAGE_KEY);
+  if (!state.accessToken) {
+    window.localStorage.removeItem(STORAGE_KEY);
+    window.sessionStorage.removeItem(STORAGE_KEY);
+    return;
+  }
 
-  if (!state.accessToken) return;
-
-  const storage =
-    storageKind === "local" ? window.localStorage : window.sessionStorage;
+  const storage = currentStorage();
+  const other = storageKind === "local" ? window.sessionStorage : window.localStorage;
+  other.removeItem(STORAGE_KEY);
 
   storage.setItem(
     STORAGE_KEY,
@@ -110,7 +119,7 @@ function setState(patch: Partial<AuthState>) {
   notify();
 }
 
-function clearSession() {
+function clearSession(endedBy: SessionEnd = "expired") {
   storageKind = "local";
 
   setState({
@@ -119,19 +128,24 @@ function clearSession() {
     refreshToken: null,
     status: "unauthenticated",
     hydrated: true,
+    endedBy,
   });
 }
 
 function applyPersistedSession() {
   const session = readPersistedSession();
 
-  setState({
+  // Só lê: gravar aqui faria os separadores responderem uns aos outros sem parar.
+  state = {
+    ...state,
     user: session?.user ?? null,
     accessToken: session?.accessToken ?? null,
     refreshToken: session?.refreshToken ?? null,
     status: session?.accessToken ? "authenticated" : "unauthenticated",
     hydrated: true,
-  });
+    endedBy: null,
+  };
+  notify();
 }
 
 let userEnrichment: Promise<void> | null = null;
@@ -186,6 +200,7 @@ async function login(payload: LoginPayload) {
     refreshToken: session.refresh,
     status: "authenticated",
     hydrated: true,
+    endedBy: null,
   });
 
   return session;
@@ -198,15 +213,43 @@ async function logout() {
     if (state.accessToken) await forgetPushOnServer(state.accessToken);
     if (refreshToken) await logoutRequest(refreshToken);
   } finally {
-    clearSession();
+    clearSession("logout");
   }
+}
+
+function adoptStoredTokens() {
+  try {
+    const raw = currentStorage().getItem(STORAGE_KEY);
+    if (!raw) return;
+    const stored = JSON.parse(raw) as Partial<PersistedSession>;
+    if (!stored.accessToken || !stored.refreshToken) return;
+    if (stored.refreshToken === state.refreshToken) return;
+    if (String(stored.user?.id) !== String(state.user?.id)) return;
+    setState({ accessToken: stored.accessToken, refreshToken: stored.refreshToken });
+  } catch {}
+}
+
+// O servidor revoga todas as sessões se o mesmo refresh token for usado duas vezes,
+// por isso só um separador de cada vez pode renovar.
+function withRefreshLock<T>(run: () => Promise<T>): Promise<T> {
+  if (!navigator.locks) return run();
+  return navigator.locks.request("sln-caf.refresh", run) as Promise<T>;
 }
 
 async function refresh(): Promise<RefreshResult> {
   if (refreshPromise) return refreshPromise;
 
-  refreshPromise = (async () => {
+  const staleToken = state.accessToken;
+
+  refreshPromise = withRefreshLock(async () => {
     hydrate();
+    adoptStoredTokens();
+
+    // Outro separador renovou enquanto este esperava pela vez.
+    const { accessToken, refreshToken: currentRefresh } = state;
+    if (accessToken && currentRefresh && accessToken !== staleToken && !isTokenExpired(accessToken)) {
+      return { access: accessToken, refresh: currentRefresh };
+    }
 
     const refreshToken = state.refreshToken;
 
@@ -236,11 +279,18 @@ async function refresh(): Promise<RefreshResult> {
 
       throw error;
     }
-  })().finally(() => {
+  }).finally(() => {
     refreshPromise = null;
   });
 
   return refreshPromise;
+}
+
+/** Confirma no servidor uma sessão cujo token já expirou; se foi recusada, termina-a. */
+async function verifySession() {
+  if (state.status !== "authenticated" || !navigator.onLine) return;
+  if (state.accessToken && !isTokenExpired(state.accessToken)) return;
+  await refresh().catch(() => undefined);
 }
 
 async function changePassword(payload: ChangePasswordPayload) {
@@ -272,6 +322,7 @@ export const authStore = {
   login,
   logout,
   refresh,
+  verifySession,
   clearSession,
   changePassword,
   updateUser,
@@ -282,7 +333,8 @@ if (typeof window !== "undefined") {
     try {
       const result = await authStore.refresh();
       return result.access;
-    } catch {
+    } catch (error) {
+      if (state.status === "authenticated") throw error;
       return null;
     }
   });

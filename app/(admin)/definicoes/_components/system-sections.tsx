@@ -295,7 +295,7 @@ const dangerButton = cn(
   "flex h-[38px] shrink-0 items-center gap-2 rounded-md border border-primary bg-card px-3.5 text-[13px] font-medium text-primary transition-colors hover:bg-accent",
 );
 
-export function DangerZone({ year, onFactoryReset }: { year: string; onFactoryReset: () => void }) {
+export function DangerZone({ onFactoryReset }: { onFactoryReset: () => void }) {
   return (
     <SettingsSection
       danger
@@ -305,11 +305,11 @@ export function DangerZone({ year, onFactoryReset }: { year: string; onFactoryRe
       <div className="flex flex-col gap-3.5">
         <OptionRow
           title="Arquivar o ano lectivo"
-          description={`Fecha ${year} em modo de leitura. Pautas e boletins continuam disponíveis`}
+          description={"Fecha o ano activo em modo de leitura. Pautas e boletins continuam disponíveis"}
         >
           <button
             type="button"
-            onClick={() => window.confirm(`Arquivar o ano lectivo ${year}? Esta acção não pode ser desfeita aqui.`)}
+            onClick={() => window.confirm(`Arquivar o ano lectivo activo? Esta acção não pode ser desfeita aqui.`)}
             className={dangerButton}
           >
             <Archive className="size-4" />

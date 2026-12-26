@@ -8,15 +8,11 @@ import {
   type FormValues,
 } from "@/components/shared/resource/resource-form-dialog";
 import { useCurrentProfile } from "@/hooks/auth/use-current-profile";
+import { useBrand } from "@/lib/brand/brand-store";
 import { notify } from "@/lib/notify";
 import { authStore } from "@/stores/use-auth.store";
 import { directorRoleLabel, type Teacher, type TeacherGender } from "@/services/teachers";
-import type {
-  ActiveSession,
-  Profile,
-  ProfileField,
-  SecuritySettings,
-} from "@/types/profile.types";
+import type { Profile, ProfileField } from "@/types/profile.types";
 
 import { PasswordDialog } from "./password-dialog";
 import { PersonalInfoCard } from "./personal-info-card";
@@ -24,15 +20,7 @@ import { ProfileOverview } from "./profile-overview";
 import { SecurityCard } from "./security-card";
 import { SignOutCard } from "./sign-out-card";
 
-type ProfileViewProps = {
-  fallback: {
-    profile: Profile;
-    personalInfo: ProfileField[];
-    security: SecuritySettings;
-    sessions: ActiveSession[];
-  };
-  description?: string;
-};
+type ProfileViewProps = { description?: string };
 
 const ROLE_LABELS: Record<string, string> = {
   admin: "Administrador",
@@ -62,11 +50,6 @@ function formatPhone(phone: string) {
     : phone;
 }
 
-function replaceField(fields: ProfileField[], label: string, value?: string | null) {
-  if (!value) return fields;
-  return fields.map((f) => (f.label === label ? { ...f, value } : f));
-}
-
 function toValues(teacher: Teacher): FormValues {
   return {
     nome: teacher.nome,
@@ -77,7 +60,8 @@ function toValues(teacher: Teacher): FormValues {
   };
 }
 
-export function ProfileView({ fallback, description }: ProfileViewProps) {
+export function ProfileView({ description }: ProfileViewProps) {
+  const institution = useBrand().institution_name;
   const { user, teacher, canEdit, loading, error, update } = useCurrentProfile();
   const [editOpen, setEditOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -85,37 +69,32 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
   const baseRole = roleLabel(user?.role);
   const directorRole = directorRoleLabel(teacher);
   const role = baseRole && directorRole ? `${baseRole} | ${directorRole}` : baseRole ?? directorRole;
-  const displayName =
-    teacher?.nome ?? user?.name ?? user?.nome ?? fallback.profile.displayName;
-  const email = teacher?.email ?? user?.email ?? fallback.profile.email;
+  const displayName = teacher?.nome || user?.name || user?.nome || user?.username || user?.email || "";
+  const email = teacher?.email || user?.email || undefined;
+  const phone = teacher?.telefone ? formatPhone(teacher.telefone) : undefined;
 
-  const profile: Profile = {
-    ...fallback.profile,
-    displayName,
-    email,
-    role: role ?? fallback.profile.role,
-    phone: teacher?.telefone ? formatPhone(teacher.telefone) : fallback.profile.phone,
-  };
+  const profile: Profile = { displayName, email, phone, role: role ?? "", institution };
 
-  let personalInfo = fallback.personalInfo;
-  personalInfo = replaceField(personalInfo, "Nome completo", displayName);
-  personalInfo = replaceField(
-    personalInfo,
-    "N.º do Bilhete de Identidade",
-    teacher ? teacher.bi || "—" : undefined,
-  );
-  personalInfo = replaceField(
-    personalInfo,
-    "Género",
-    teacher ? GENDER_LABELS[teacher.genero] : null,
-  );
-  personalInfo = replaceField(personalInfo, "Cargo", role);
+  const field = (label: string, value?: string | null): ProfileField => ({ label, value: value || "—" });
+  const personalInfo: ProfileField[] = [
+    field("Nome completo", displayName),
+    ...(canEdit
+      ? [
+          field("N.º do Bilhete de Identidade", teacher?.bi),
+          field("Género", teacher && GENDER_LABELS[teacher.genero]),
+          field("Telefone", phone),
+        ]
+      : []),
+    field("Email", email),
+    field("Cargo", role),
+    field("Nome de utilizador", teacher?.username || user?.username),
+    field("Instituição", institution),
+  ];
 
   const openEdit = () => {
-    if (canEdit && teacher) setEditOpen(true);
-    else if (canEdit && loading) notify.info("Aguarde, os dados do perfil ainda estão a carregar.");
-    else if (canEdit) notify.error(error ?? "Não foi possível carregar o perfil para edição.");
-    else notify.info("A edição do perfil de administrador ainda não está disponível.");
+    if (teacher) setEditOpen(true);
+    else if (loading) notify.info("Aguarde, os dados do perfil ainda estão a carregar.");
+    else notify.error(error ?? "Não foi possível carregar o perfil para edição.");
   };
 
   return (
@@ -125,18 +104,14 @@ export function ProfileView({ fallback, description }: ProfileViewProps) {
           Não foi possível carregar os dados do perfil: {error}
         </p>
       )}
-      <ProfileOverview profile={profile} onEdit={openEdit} />
+      <ProfileOverview profile={profile} onEdit={canEdit ? openEdit : undefined} />
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <PersonalInfoCard
           fields={personalInfo}
           description={description}
-          onEdit={openEdit}
+          onEdit={canEdit ? openEdit : undefined}
         />
-        <SecurityCard
-          security={fallback.security}
-          sessions={fallback.sessions}
-          onChangePassword={() => setPasswordOpen(true)}
-        />
+        <SecurityCard onChangePassword={() => setPasswordOpen(true)} />
       </div>
       <SignOutCard />
 

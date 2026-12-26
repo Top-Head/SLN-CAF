@@ -15,7 +15,6 @@ export type StudentListParams = {
   school_year?: string;
   school_class?: string;
   turma?: string;
-  enrollment?: "with" | "without";
 };
 
 export type CreateStudentPayload = {

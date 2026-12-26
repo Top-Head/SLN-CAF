@@ -19,8 +19,6 @@ export type TeacherClass = {
   miniPautaHref?: string;
 };
 
-export const ACADEMIC_YEARS = ["2025/2026", "2024/2025"];
-
 export const TRIMESTERS = ["1.º Trimestre", "2.º Trimestre", "3.º Trimestre"];
 
 export const STATUS_LABEL: Record<ClassStatus, string> = {

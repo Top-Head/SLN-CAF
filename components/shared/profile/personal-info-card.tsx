@@ -24,13 +24,15 @@ export function PersonalInfoCard({
           <h2 className="font-sans text-[15px] font-semibold">Informações pessoais</h2>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        <button
-          type="button"
-          onClick={onEdit}
-          className="text-[13px] font-medium text-primary hover:underline"
-        >
-          Editar
-        </button>
+        {onEdit && (
+          <button
+            type="button"
+            onClick={onEdit}
+            className="text-[13px] font-medium text-primary hover:underline"
+          >
+            Editar
+          </button>
+        )}
       </div>
 
       <dl className="flex flex-col gap-4">

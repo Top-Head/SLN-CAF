@@ -63,14 +63,16 @@ export function ProfileOverview({
         )}
       </div>
 
-      <button
-        type="button"
-        onClick={onEdit}
-        className="absolute top-[136px] right-6 flex h-[38px] items-center gap-2 rounded-md border bg-card pr-4 pl-3.5 text-[13px] font-medium transition-colors hover:bg-muted md:right-[83px]"
-      >
-        <Pencil className="size-4 text-neutral" />
-        Editar perfil
-      </button>
+      {onEdit && (
+        <button
+          type="button"
+          onClick={onEdit}
+          className="absolute top-[136px] right-6 flex h-[38px] items-center gap-2 rounded-md border bg-card pr-4 pl-3.5 text-[13px] font-medium transition-colors hover:bg-muted md:right-[83px]"
+        >
+          <Pencil className="size-4 text-neutral" />
+          Editar perfil
+        </button>
+      )}
 
       <div className="grid grid-cols-1 gap-x-6 gap-y-8 px-[33px] pt-[72px] pb-9 md:grid-cols-[284px_minmax(0,283px)_1fr]">
         <div className="flex flex-col">
@@ -78,25 +80,29 @@ export function ProfileOverview({
           <p className="mt-1.5 text-sm font-medium text-neutral">{profile.role}</p>
           <p className="mt-3.5 flex items-center gap-2 text-sm text-muted-foreground">
             <Image src="/icons/location.svg" alt="" width={24} height={24} />
-            {profile.location}
+            {profile.institution}
           </p>
         </div>
-        <div className="md:pt-7">
-          <ContactItem
-            label="Telefone"
-            icon="/icons/call-white.svg"
-            value={profile.phone}
-            href={`tel:${profile.phone.replace(/\s/g, "")}`}
-          />
-        </div>
-        <div className="md:pt-7">
-          <ContactItem
-            label="Email"
-            icon="/icons/email-white.svg"
-            value={profile.email}
-            href={`mailto:${profile.email}`}
-          />
-        </div>
+        {profile.phone && (
+          <div className="md:pt-7">
+            <ContactItem
+              label="Telefone"
+              icon="/icons/call-white.svg"
+              value={profile.phone}
+              href={`tel:${profile.phone.replace(/\s/g, "")}`}
+            />
+          </div>
+        )}
+        {profile.email && (
+          <div className="md:pt-7">
+            <ContactItem
+              label="Email"
+              icon="/icons/email-white.svg"
+              value={profile.email}
+              href={`mailto:${profile.email}`}
+            />
+          </div>
+        )}
       </div>
     </section>
   );
