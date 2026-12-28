@@ -27,6 +27,7 @@ import {
 import { distinctOptions } from "./distinct-options";
 import { useCanModify } from "./use-can-modify";
 import { useAssessmentOptions } from "./use-assessment-options";
+import { useNamedGrades } from "./use-named-grades";
 import { compareText } from "@/lib/utils/compare-text";
 
 const typeOf = (e: ExamGrade): ExamType => e.exam_type ?? "SIMPLE";
@@ -59,8 +60,8 @@ function toPayload(values: Record<string, string>): ExamGradePayload {
 }
 
 export function ExamsManager() {
-  const { enrollmentOptions, subjectOptions, loading } = useAssessmentOptions();
-  const { items } = useResourceAll(examsStore);
+  const { enrollmentOptions, subjectOptions, subjectOptionsFor, loading } = useAssessmentOptions();
+  const items = useNamedGrades(useResourceAll(examsStore).items);
   const canModify = useCanModify();
   const filters: ResourceFilter<ExamGrade>[] = [
     {
@@ -98,6 +99,7 @@ export function ExamsManager() {
       searchPlaceholder="Pesquise por estudante ou disciplina"
       emptyMessage="Ainda não existem notas de exame lançadas."
       store={examsStore}
+      itemsOverride={items}
       columns={[
         {
           label: "Estudante",
@@ -153,7 +155,12 @@ export function ExamsManager() {
         submitLabel: "Lançar exame",
         fields: [
           idField("enrollment", "Estudante (matrícula)", UserRound, enrollmentOptions, loading),
-          idField("turma_disciplina", "Disciplina da turma", BookOpen, subjectOptions, loading),
+          {
+            ...idField("turma_disciplina", "Disciplina da turma", BookOpen, subjectOptions, loading),
+            optionsFor: ({ enrollment }) => subjectOptionsFor(enrollment),
+            emptyLabel: ({ enrollment }) =>
+              enrollment ? "A turma não tem disciplinas atribuídas" : "Escolha primeiro o estudante",
+          },
           {
             name: "exam_type",
             label: "Tipo de exame",

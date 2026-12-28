@@ -52,6 +52,9 @@ export type FieldDef = {
   required?: boolean;
   wide?: boolean;
   options?: SelectOption[];
+  /** Opções que dependem dos outros campos; substitui `options`. */
+  optionsFor?: (values: FormValues) => SelectOption[];
+  emptyLabel?: (values: FormValues) => string;
   optionsLoading?: boolean;
   noneLabel?: string;
   disabledOptions?: (values: FormValues) => Record<string, string>;
@@ -140,7 +143,12 @@ export function ResourceFormDialog<T>({
   );
 
   function updateField(name: string, value: string) {
-    setEdits((prev) => ({ ...prev, [name]: value }));
+    const next = { ...values, [name]: value };
+    const cleared = activeFields
+      .filter((f) => f.name !== name && f.optionsFor && next[f.name])
+      .filter((f) => !f.optionsFor!(next).some((option) => option.value === next[f.name]))
+      .map((f) => [f.name, ""]);
+    setEdits((prev) => ({ ...prev, [name]: value, ...Object.fromEntries(cleared) }));
     setError(null);
   }
 
@@ -265,6 +273,8 @@ function Field({
 }) {
   const id = `resource-field-${field.name}`;
   const Icon = field.icon;
+  const options = field.optionsFor?.(values) ?? field.options ?? [];
+  const empty = Boolean(field.optionsFor) && options.length === 0;
 
   return (
     <div className={cn("space-y-2", (field.wide || field.type === "multiselect") && "sm:col-span-2")}>
@@ -274,7 +284,7 @@ function Field({
       {field.type === "multiselect" ? (
         <MultiSelectField
           id={id}
-          options={field.options ?? []}
+          options={options}
           value={value}
           disabled={disabled}
           loading={field.optionsLoading}
@@ -283,9 +293,9 @@ function Field({
         />
       ) : field.type === "select" ? (
         <Select
-          value={value || (field.noneLabel ? NONE_VALUE : undefined)}
+          value={value || (field.noneLabel ? NONE_VALUE : "")}
           onValueChange={(next) => onChange(next === NONE_VALUE ? "" : next)}
-          disabled={disabled || field.optionsLoading}
+          disabled={disabled || field.optionsLoading || empty}
         >
           <SelectTrigger
             id={id}
@@ -295,7 +305,9 @@ function Field({
               placeholder={
                 field.optionsLoading
                   ? "A carregar..."
-                  : (field.placeholder ?? "Selecione")
+                  : empty
+                    ? (field.emptyLabel?.(values) ?? "Sem opções")
+                    : (field.placeholder ?? "Selecione")
               }
             />
           </SelectTrigger>
@@ -303,7 +315,7 @@ function Field({
             {field.noneLabel && (
               <SelectItem value={NONE_VALUE}>{field.noneLabel}</SelectItem>
             )}
-            {(field.options ?? []).map((option) => (
+            {options.map((option) => (
               <SelectItem key={option.value} value={option.value}>
                 {option.label}
               </SelectItem>
