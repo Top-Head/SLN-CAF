@@ -62,7 +62,7 @@ const yesNo = [
 const DEFAULT_YEAR = String(new Date().getFullYear());
 
 const isEffectiveYear = (value: string) =>
-  /^d+$/.test(value.trim()) && (Number(value) === 0 || (Number(value) >= 2000 && Number(value) <= 2100));
+  /^\d+$/.test(value.trim()) && (Number(value) === 0 || (Number(value) >= 2000 && Number(value) <= 2100));
 const yearLabel = (value?: number) => (value ? String(value) : "Sempre");
 
 const int = (value: string) => (value.trim() === "" ? null : Number(value));
@@ -326,9 +326,11 @@ export function ClassRulesManager() {
             return "Os limites de negativas devem ser números inteiros.";
           }
           if (!isWeight(v.mfd_weight) || !isWeight(v.exam_weight)) return "Os pesos são decimais entre 0 e 1 (ex.: 0,6).";
-          if (v.has_final_exam === "true") {
-            const sum = Number(toDecimal(v.mfd_weight)) + Number(toDecimal(v.exam_weight));
-            if (Math.abs(sum - 1) > 0.001) return "Com exame, os pesos da MFD e do exame devem somar 1.";
+          const sum = Number(toDecimal(v.mfd_weight)) + Number(toDecimal(v.exam_weight));
+          if (Math.abs(sum - 1) > 0.001) {
+            return v.has_final_exam === "true"
+              ? "Os pesos da MFD e do exame devem somar 1 (ex.: 0,4 e 0,6)."
+              : "Sem exame final, use peso 1 na MFD e 0 no exame.";
           }
           return null;
         },
