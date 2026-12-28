@@ -14,7 +14,7 @@
     "clsx": "^2.1.1",
     "dexie": "^4.4.7",
     "driver.js": "^1.14.0",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.94.0",
     "next": "16.5.1",
     "radix-ui": "^1.8.4",
     "react": "19.3.1",
