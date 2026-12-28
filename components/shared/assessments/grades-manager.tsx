@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAllEnrollments } from "@/hooks/academic/use-enrollments";
 import { useResourceAll } from "@/hooks/resources/use-resource";
+import { SyncBadge } from "@/components/shared/offline/sync-badge";
 import { RowActionsMenu } from "@/components/shared/row-actions-menu";
 import {
   ResourceFormDialog,
@@ -43,6 +44,7 @@ import {
 } from "./labels";
 import { distinctOptions } from "./distinct-options";
 import { useAssessmentOptions } from "./use-assessment-options";
+import { useNamedGrades } from "./use-named-grades";
 import { compareText } from "@/lib/utils/compare-text";
 
 const label = (g: Grade) => `${g.component ?? "MAC"} de ${g.student_nome}`;
@@ -113,6 +115,11 @@ function groupedStudents(disciplineRows: GradeRow[]): StudentGradeRow[] {
 
 function componentOf(row: GradeRow, component: GradeComponent) {
   return row.componentGrades[component];
+}
+
+function unsentGradeOf(rows: GradeRow[]) {
+  const grades = rows.flatMap((row) => Object.values(row.componentGrades)) as (Grade & { _sync?: string })[];
+  return grades.find((g) => g._sync === "failed") ?? grades.find((g) => g._sync === "pending");
 }
 
 function averageOfRow(row: GradeRow) {
@@ -330,6 +337,7 @@ function StudentGradesDialog({
                           <div>
                             <p className="font-medium text-foreground">
                               {row.subject_nome}
+                              <SyncBadge record={unsentGradeOf([row])} />
                             </p>
                             <p className="text-xs text-muted-foreground">
                               {row.school_class_numero
@@ -432,7 +440,7 @@ function StudentCardGrid({
             onClick={() => onSelect(student)}
             className="group relative flex aspect-square flex-col items-center justify-center rounded-xl border bg-card p-3 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
           >
-            <span className="absolute top-3 left-3 rounded-md bg-muted px-2 py-1 text-[10px] font-medium text-muted-foreground">
+            <span className="mb-3 self-start rounded-md bg-muted px-2 py-1 text-left text-[10px] font-medium text-muted-foreground">
               Nº processo:{" "}
               {processNumberByEnrollment.get(student.enrollment) }
             </span>
@@ -443,8 +451,12 @@ function StudentCardGrid({
               {studentNameOf(student)}
             </span>
             <span className="mt-1 text-[11px] text-muted-foreground">
-              {student.disciplineRows.length} disciplinas · {trimesterCount}{" "}
+              {student.disciplineRows.length}{" "}
+              {student.disciplineRows.length === 1 ? "disciplina" : "disciplinas"} · {trimesterCount}{" "}
               {trimesterCount === 1 ? "trimestre" : "trimestres"}
+            </span>
+            <span className="-ml-2">
+              <SyncBadge record={unsentGradeOf(student.disciplineRows)} />
             </span>
             <span className="mt-3 text-xs font-medium text-primary group-hover:underline">
               Ver notas
@@ -467,9 +479,15 @@ function toPayload(values: Record<string, string>): GradePayload {
 }
 
 export function GradesManager() {
-  const { enrollmentOptions, subjectOptions, trimesterOptions, loading } =
-    useAssessmentOptions();
-  const { items } = useResourceAll(gradesStore);
+  const {
+    enrollmentOptions,
+    subjectOptions,
+    subjectOptionsFor,
+    trimesterOptions,
+    trimesterOptionsFor,
+    loading,
+  } = useAssessmentOptions();
+  const items = useNamedGrades(useResourceAll(gradesStore).items);
   const enrollments = useAllEnrollments();
   const processNumberByEnrollment = useMemo(
     () =>
@@ -626,7 +644,12 @@ export function GradesManager() {
         submitLabel: "Lançar nota",
         fields: [
           idField("enrollment", "Estudante (matrícula)", UserRound, enrollmentOptions, loading),
-          idField("turma_disciplina", "Disciplina da turma", BookOpen, subjectOptions, loading),
+          {
+            ...idField("turma_disciplina", "Disciplina da turma", BookOpen, subjectOptions, loading),
+            optionsFor: ({ enrollment }) => subjectOptionsFor(enrollment),
+            emptyLabel: ({ enrollment }) =>
+              enrollment ? "A turma não tem disciplinas atribuídas" : "Escolha primeiro o estudante",
+          },
           {
             name: "trimester",
             label: "Trimestre",
@@ -634,6 +657,9 @@ export function GradesManager() {
             icon: CalendarDays,
             required: true,
             options: trimesterOptions,
+            optionsFor: ({ enrollment }) => trimesterOptionsFor(enrollment),
+            emptyLabel: ({ enrollment }) =>
+              enrollment ? "Sem trimestres neste ano letivo" : "Escolha primeiro o estudante",
             optionsLoading: loading && trimesterOptions.length === 0,
           },
           {

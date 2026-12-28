@@ -36,6 +36,8 @@ export function useAssessmentOptions(options?: { decisions?: boolean }) {
   const enrollments = new Map<string, string>();
   const subjects = new Map<string, string>();
   const enrollmentYear = new Map<string, string>();
+  const enrollmentTurma = new Map(enrollmentList.items.map((e) => [e.id, e.turma]));
+  const subjectTurma = new Map(turmaDisciplinas.items.map((td) => [td.id, td.turma]));
 
   for (const e of [...enrollmentList.items].sort((a, b) =>
     (a.status ?? "ATIVA") === "ATIVA" ? -1 : (b.status ?? "ATIVA") === "ATIVA" ? 1 : 0,
@@ -83,9 +85,26 @@ export function useAssessmentOptions(options?: { decisions?: boolean }) {
     .sort((a, b) => b.ano_inicio - a.ano_inicio)
     .map((y) => ({ value: y.id, label: `${y.ano_inicio}/${y.ano_fim}` }));
 
+  const subjectOptions = toOptions(subjects);
+
+  function subjectOptionsFor(enrollment: string) {
+    if (!enrollment) return [];
+    const turma = enrollmentTurma.get(enrollment);
+    return turma ? subjectOptions.filter((o) => subjectTurma.get(o.value) === turma) : subjectOptions;
+  }
+
+  function trimesterOptionsFor(enrollment: string) {
+    if (!enrollment) return [];
+    const year = enrollmentYear.get(enrollment);
+    const inYear = new Set(trimesters.items.filter((t) => t.school_year === year).map((t) => t.id));
+    return year ? trimesterOptions.filter((o) => inYear.has(o.value)) : trimesterOptions;
+  }
+
   return {
     enrollmentOptions: toOptions(enrollments),
-    subjectOptions: toOptions(subjects),
+    subjectOptions,
+    subjectOptionsFor,
+    trimesterOptionsFor,
     trimesterOptions,
     schoolYearOptions,
     enrollmentYear,
